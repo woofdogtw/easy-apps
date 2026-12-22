@@ -1,0 +1,11 @@
+# Rust
+/rust/target/
+# OAuth client data, see rust/apps/*/oauth/README.md
+/rust/apps/*/oauth/*.env
+
+# Editors and systems
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
