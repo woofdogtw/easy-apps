@@ -16,6 +16,13 @@ Enter the plain values. The build hides them, so that they cannot be found by se
 file. That is no real protection: whoever wants them can get them. Never use a secret here that has
 to stay secret, such as the one of a web application or the key of a service account.
 
+The releases on GitHub take them from the repository secrets with the prefix `EHR_`, such as
+`EHR_SYNC_GOOGLE_CLIENT_ID`, which the file can fill:
+
+```sh
+gh secret set -R woofdogtw/easy-apps -f <(sed 's/^SYNC_/EHR_SYNC_/' clients.env)
+```
+
 ## Google
 
 In the Google Cloud console, enable the Google Drive API and add the scope
@@ -33,7 +40,9 @@ While the publishing status is "Testing", users have to log in again every seven
 
 ## Microsoft
 
-In Microsoft Entra, register an application that supports personal Microsoft accounts. Under
-"Authentication", add the platform "Mobile and desktop applications" with the redirect URI
-`http://localhost`, and allow public client flows. Only the application (client) ID is needed. Do not
-create a secret.
+In Microsoft Entra, register an application for "Personal Microsoft accounts only", because the
+program logs in through the `consumers` endpoint. A personal account cannot register one outside a
+directory any more; a free Azure account comes with one. Under "Authentication", add the platform
+"Mobile and desktop applications" with the redirect URI `http://localhost`. That makes it a public
+client, so the switch "Allow public client flows" is not needed, and there must be no secret. Only
+the application (client) ID is needed.
