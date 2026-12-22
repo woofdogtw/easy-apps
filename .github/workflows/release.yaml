@@ -1,0 +1,159 @@
+name: Release
+on:
+  push:
+    tags:
+      - eca/v*
+      - ehr/v*
+      - evb/v*
+  # Dry run: builds the packages without publishing them.
+  pull_request:
+    paths:
+      - .github/workflows/release.yaml
+  workflow_dispatch:
+    inputs:
+      app:
+        description: App to build without publishing it
+        type: choice
+        options:
+          - easycashaccount
+          - easyhealthrecord
+          - easyvocabook
+        default: easyvocabook
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: always
+  DIST: dist
+jobs:
+  prepare:
+    name: Find the app
+    runs-on: ubuntu-26.04
+    outputs:
+      app: ${{ steps.app.outputs.app }}
+      prefix: ${{ steps.app.outputs.prefix }}
+      version: ${{ steps.app.outputs.version }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Find the app and its version
+        id: app
+        env:
+          TAG: ${{ github.ref_name }}
+          INPUT: ${{ inputs.app }}
+        run: |
+          if [ "${{ github.event_name }}" = push ]; then
+            prefix=${TAG%%/*}; tagged=${TAG#*/v}
+          else
+            prefix=; tagged=
+          fi
+          case "$prefix:$INPUT" in
+            eca:*|:easycashaccount) app=easycashaccount prefix=ECA ;;
+            ehr:*|:easyhealthrecord) app=easyhealthrecord prefix=EHR ;;
+            *) app=easyvocabook prefix=EVB ;;
+          esac
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' rust/apps/$app/Cargo.toml | head -1)
+          if [ -n "$tagged" ] && [ "$tagged" != "$version" ]; then
+            echo "::error::The tag says $tagged, but rust/apps/$app/Cargo.toml says $version"
+            exit 1
+          fi
+          echo "app=$app" >> $GITHUB_OUTPUT
+          echo "prefix=$prefix" >> $GITHUB_OUTPUT
+          echo "version=$version" >> $GITHUB_OUTPUT
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    # glibc 2.31: the program runs on Debian 11, Ubuntu 20.04 and later.
+    container: ${{ matrix.container }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x64
+            os: ubuntu-26.04
+            container: debian:11
+            arch: linux-x64
+          - name: Linux arm64
+            os: ubuntu-26.04-arm
+            container: debian:11
+            arch: linux-arm64
+          - name: Windows x64
+            os: windows-2025
+            arch: windows-x64
+          - name: Windows arm64
+            os: windows-11-arm
+            arch: windows-arm64
+    env:
+      APP: ${{ needs.prepare.outputs.app }}
+      PACKAGE: ${{ needs.prepare.outputs.app }}-${{ needs.prepare.outputs.version }}-${{ matrix.arch }}
+      SYNC_GOOGLE_CLIENT_ID: ${{ secrets[format('{0}_SYNC_GOOGLE_CLIENT_ID', needs.prepare.outputs.prefix)] }}
+      SYNC_GOOGLE_CLIENT_SECRET: ${{ secrets[format('{0}_SYNC_GOOGLE_CLIENT_SECRET', needs.prepare.outputs.prefix)] }}
+      SYNC_MICROSOFT_CLIENT_ID: ${{ secrets[format('{0}_SYNC_MICROSOFT_CLIENT_ID', needs.prepare.outputs.prefix)] }}
+    steps:
+      - name: Install Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          # Debian 11 is no longer supported; its packages are kept on archive.debian.org.
+          sed -i 's#//deb.debian.org/#//archive.debian.org/#' /etc/apt/sources.list
+          apt-get update
+          apt-get -y install --no-install-recommends ca-certificates curl build-essential \
+            pkg-config xz-utils libxkbcommon-x11-dev libxcb1-dev libwayland-dev libfontconfig-dev \
+            libfreetype-dev libvulkan-dev
+      # Without git in the container, this downloads the files only, which is all a build needs.
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        working-directory: rust
+        shell: bash
+        run: cargo build --profile dist -p $APP
+      - name: Pack for Linux
+        if: runner.os == 'Linux'
+        # Fails on errors in pipes too.
+        shell: bash
+        run: |
+          mkdir -p $DIST/$PACKAGE
+          cp rust/target/dist/$APP rust/apps/$APP/linux/* $DIST/$PACKAGE/
+          tar cf - -C $DIST $PACKAGE | xz -9 > $DIST/$PACKAGE.tar.xz
+          rm -r $DIST/$PACKAGE
+          objdump -T rust/target/dist/$APP | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
+      - name: Pack for Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force $env:DIST | Out-Null
+          Compress-Archive -Path rust/target/dist/$env:APP.exe -DestinationPath "$env:DIST/$env:PACKAGE.zip"
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.PACKAGE }}
+          path: ${{ env.DIST }}/*
+
+  release:
+    name: Publish GitHub Release
+    needs: [prepare, build]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ env.DIST }}
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          cd $DIST
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+      - name: Publish
+        # Only for tags; dry runs stop here.
+        if: github.event_name == 'push'
+        run: |
+          gh release create "${{ github.ref_name }}" $DIST/* --repo "${{ github.repository }}" \
+            --title "${{ needs.prepare.outputs.app }} ${{ needs.prepare.outputs.version }}" \
+            --notes "Windows 10 or later, Linux with glibc 2.31 or later (Debian 11, Ubuntu 20.04). The Windows program is not signed, so SmartScreen may warn about it."

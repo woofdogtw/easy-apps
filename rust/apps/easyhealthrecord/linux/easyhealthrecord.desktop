@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=EasyHealthRecord
+Name[zh_TW]=簡易健康紀錄簿
+Name[zh_CN]=简易健康纪录簿
+Comment=Record body weight, blood pressure and blood glucose
+Comment[zh_TW]=記錄體重、血壓和血糖
+Comment[zh_CN]=记录体重、血压和血糖
+Exec=easyhealthrecord
+Icon=easyhealthrecord
+StartupWMClass=easyhealthrecord
+Categories=Utility;MedicalSoftware;

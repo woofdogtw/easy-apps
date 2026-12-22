@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>簡易健康紀錄簿 · gpui-kit 互動原型</title>
+<style>
+/* ===== 外殼（討論用，不是 app 的一部分） ===== */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{--sh:#e3e7ec;--shp:#f3f5f8;--shl:#c8cfd8;--sht:#1d2733;--shm:#5b6878;--pin:#b45309;
+ background:var(--sh);color:var(--sht);display:flex;flex-direction:column;
+ font:14px/1.5 "Segoe UI","Microsoft JhengHei UI","Noto Sans TC",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 14px;background:var(--shp);border-bottom:1px solid var(--shl)}
+.bar h1{font-size:15px;margin:0 auto 0 0;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--shl);border-radius:6px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:4px 11px}
+.seg button+button{border-left:1px solid var(--shl)}
+.seg button[aria-pressed=true]{background:var(--sht);color:#fff}
+.work{flex:1;min-height:0;display:grid;grid-template-columns:210px minmax(0,1fr) 280px}
+.side{background:var(--shp);overflow:auto;padding:10px;border-right:1px solid var(--shl)}
+.side.r{border:0;border-left:1px solid var(--shl);display:flex;flex-direction:column;overflow:hidden;padding:0}
+.side h2{font-size:12px;color:var(--shm);margin:12px 6px 4px;font-weight:600}
+.side h2:first-child{margin-top:2px}
+.case{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 8px;border-radius:5px}
+.case:hover{background:#e4e9ef}
+.case[aria-current=true]{background:var(--sht);color:#fff}
+.case .new{font-size:11px;border:1px solid currentColor;border-radius:3px;padding:0 3px;margin-left:5px;opacity:.75}
+.stage{overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.hint{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;max-width:1000px}
+.hint b{font-weight:600;color:var(--shm)}
+.hint .ask{color:var(--pin)}.hint .dec{color:#166534}
+.tabs2{display:flex;border-bottom:1px solid var(--shl);flex:none}
+.tabs2 button{flex:1;border:0;background:none;padding:9px;border-bottom:2px solid transparent}
+.tabs2 button[aria-selected=true]{border-color:var(--sht);font-weight:600}
+.pane{overflow:auto;flex:1;padding:10px 12px}
+.note{padding:8px 6px;border-radius:6px;border-bottom:1px solid var(--shl)}
+.note:hover{background:#fff}
+.note h3{margin:0 0 3px;font-size:14px;display:flex;gap:7px;align-items:center}
+.num{background:var(--pin);color:#fff;border-radius:9px;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;display:inline-block}
+.note dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:13px}
+.note dt{color:var(--shm)}.note dd{margin:0;overflow-wrap:anywhere}
+.lg{font-size:13px;padding:6px 4px;border-bottom:1px solid var(--shl)}
+.lg b{font-weight:600}.lg div{color:var(--shm)}
+@media(max-width:1520px){.work{grid-template-columns:190px minmax(0,1fr)}.side.r{grid-column:1/-1;border-left:0;border-top:1px solid var(--shl);height:260px}}
+@media(max-width:720px){.work{display:block;overflow:auto}.side{border:0;max-height:200px}.side.r{max-height:none}.stage{padding:10px}}
+
+/* ===== app 視窗：色票取自 gpui-component 1.0.0 的 Default Light / Dark ===== */
+.win{--bg:#fff;--fg:#0a0a0a;--bd:#e5e5e5;--mut:#f5f5f5;--mfg:#737373;--acc:#f5f5f5;--pri:#171717;--prih:#262626;--prifg:#fafafa;
+ --sec:#e5e5e5;--act:#bfdbfe55;--actb:#60a5fa;--tb:#f8f8f8;--dan:#dc2626;--ok:#16a34a;--blue:#2563eb;--warn:#a16207;--ov:#00000026;--bar:#171717;--inb:#d4d4d4;--ring:#a3a3a3;--sha:0 10px 34px #0003;
+ position:relative;width:1000px;max-width:100%;height:660px;min-width:340px;min-height:420px;flex:none;overflow:hidden;resize:both;display:flex;flex-direction:column;
+ background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;box-shadow:0 14px 44px #0a14203d}
+.win.dark{--bg:#0a0a0a;--fg:#fafafa;--bd:#262626;--mut:#262626;--mfg:#a3a3a3;--acc:#262626;--pri:#fafafa;--prih:#e5e5e5;--prifg:#171717;
+ --sec:#262626;--act:#1e40af55;--actb:#1d4ed8;--tb:#171717;--dan:#f87171;--ok:#4ade80;--blue:#60a5fa;--warn:#facc15;--ov:#0009;--bar:#f5f5f5;--inb:#404040;--ring:#737373;--sha:0 10px 34px #000a;color-scheme:dark}
+.win.narrow{height:700px}
+.win :focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+.tbar{display:flex;align-items:center;height:34px;flex:none;background:var(--tb);border-bottom:1px solid var(--bd);padding-left:6px;gap:4px;user-select:none}
+.tbar .ttl{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-left:4px}
+.tbar .ttl small{color:var(--mfg);font-size:13px;margin-left:8px}
+.wc{width:34px;height:34px;display:grid;place-items:center;color:var(--fg)}
+.wc .ic{width:14px;height:14px}
+.gh{border:0;background:none;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:28px;padding:3px 7px}
+.gh:hover:not(:disabled),.gh.on{background:var(--acc)}
+.gh:disabled,.btn:disabled{opacity:.45;cursor:default}
+.hdr{display:flex;align-items:center;gap:8px;height:46px;flex:none;background:var(--mut);padding:0 8px}
+.hdr .gh:hover{background:var(--sec)}
+.hdr h2{font-size:20px;font-weight:400;margin:0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.body{flex:1;min-height:0;display:flex}
+.master{width:320px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--bd);min-height:0}
+.B .master{width:250px}
+.detail{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.narrow .master{width:100%;border:0}
+.scroll{flex:1;overflow:auto;min-height:0}
+.row{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:none;padding:9px 12px;cursor:pointer}
+.row:hover{background:var(--acc)}
+.row.sel{background:var(--act);border-left-color:var(--actb)}
+.row .d1{font-size:19px;overflow-wrap:anywhere;display:flex;gap:6px;align-items:center}
+.row .d2{font-size:14px;color:var(--mfg);overflow-wrap:anywhere}
+.B .row{padding:6px 10px}.B .row .d1{font-size:15px}.B .row .d2{font-size:13px}
+.dbrow{display:flex;align-items:center;gap:10px}
+.cmd{flex:none;display:flex;justify-content:flex-end;align-items:stretch;background:var(--mut);min-height:46px;padding:0 4px}
+.cmd button{border:0;background:none;min-width:58px;padding:6px 4px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px}
+.cmd button .ic{width:19px;height:19px}
+.cmd button:hover:not(:disabled){background:var(--sec)}.cmd button:disabled,.menu button:disabled{opacity:.4;cursor:default}.row{user-select:none}.row:disabled{cursor:default;opacity:.6}.row:disabled:hover{background:none}
+.cmd:not(.open) button span{display:none}
+.cmd .lead{margin-right:auto;align-self:center;display:flex;flex-wrap:wrap;gap:0 14px;padding-left:10px;font-size:13px;line-height:18px;color:var(--mfg)}.cmd .lead b{font-weight:500;color:var(--fg);font-variant-numeric:tabular-nums}.pins .cmd .lead{padding-left:30px}
+.piv{display:flex;flex:none;gap:4px;padding:0 8px;border-bottom:1px solid var(--bd)}
+.piv button{border:0;background:none;padding:8px 14px 6px;color:var(--mfg);border-bottom:2px solid transparent;display:flex;align-items:center;gap:6px}
+.A .piv button{flex-direction:column;gap:1px}
+.piv button[aria-selected=true]{color:var(--fg);border-color:var(--bar)}
+.tr3{display:grid;grid-template-columns:clamp(84px,23%,140px) clamp(72px,28%,140px) minmax(0,1fr);gap:0 6px;padding:7px 9px}
+.tr3 .s{font-size:14px;color:var(--mfg)}.tr3 .l{font-size:18px;grid-row:2/4;overflow-wrap:anywhere}
+.tr3 .r{grid-column:3;overflow-wrap:anywhere}.tr3 .loc{color:var(--mfg);font-size:14px}
+.in{color:var(--ok)}.bu{color:var(--blue)}.neg{color:var(--dan)}
+.tool{display:flex;flex-wrap:wrap;gap:1px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--bd);flex:none}
+.tool .sep{width:1px;height:20px;background:var(--bd);margin:0 3px}.tool .sp{flex:1}
+.tool .gh{font-size:14px;padding:3px 5px;gap:5px}.tool .btn{margin-right:4px}
+table{border-collapse:collapse;width:100%}
+.dt th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:0 1px var(--bd);text-align:left;font-weight:500;font-size:13px;color:var(--mfg);padding:6px 8px;white-space:nowrap}
+.dt td{padding:5px 8px;border-bottom:1px solid var(--bd);vertical-align:top;overflow-wrap:anywhere}
+.dt .m{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dt .nw{white-space:nowrap}
+.dt tr.t{cursor:pointer}.dt tr.t:hover{background:var(--acc)}.dt tr.sel{background:var(--act)!important;box-shadow:inset 3px 0 var(--actb)}
+.dt tr.g td{background:var(--mut);padding:0}.dt tr.g button{border:0;background:none;width:100%;text-align:left;padding:5px 8px;font-weight:600;display:flex;justify-content:space-between}
+.dt tr.g small{font-weight:400;color:var(--mfg);font-size:13px}
+.dt.fx{table-layout:fixed}.dt.fx td{height:32px}.dt.fx tr.t td,.dt.fx th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.B .tr3 .r,.B .tr3 .l{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.B .tr3 .loc{-webkit-line-clamp:1}
+.stat{display:flex;flex-wrap:wrap;gap:2px 16px;flex:none;background:var(--tb);border-top:1px solid var(--bd);padding:4px 10px;font-size:13px;color:var(--mfg)}
+.stat b{font-weight:500;color:var(--fg);font-variant-numeric:tabular-nums}
+.filter{display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(--act);font-size:14px;flex:none}
+.filter span{flex:1}
+.empty{margin:auto;text-align:center;color:var(--mfg);padding:24px;max-width:420px}
+.empty .big .ic{width:34px;height:34px;stroke-width:1.5}.empty h3{color:var(--fg);font-weight:500;margin:8px 0 4px;font-size:17px}
+.empty .acts{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.fill{display:flex;flex:1;min-height:0}
+.ptop{height:3px;flex:none;overflow:hidden;position:relative}
+.ptop.on::after{content:"";position:absolute;height:100%;width:30%;background:var(--actb);animation:ind 1.3s linear infinite;animation-delay:var(--t,0ms)}
+@keyframes ind{from{left:-30%}to{left:100%}}
+.btn{border:1px solid var(--bd);background:var(--bg);border-radius:6px;padding:5px 13px;min-height:32px;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.btn:hover:not(:disabled){background:var(--acc)}
+.btn.p{background:var(--pri);color:var(--prifg);border-color:var(--pri)}.btn.p:hover:not(:disabled){background:var(--prih)}
+.btn.x{background:var(--dan);border-color:var(--dan);color:#fff}.dark .btn.x{color:#171717}
+.cover{position:absolute;inset:34px 0 0 0;background:var(--ov);z-index:20;display:flex}
+.cover.dl{align-items:center;justify-content:center;padding:14px;z-index:30}
+.sheet{background:var(--bg);border-right:1px solid var(--bd);width:240px;max-width:90%;height:100%;overflow:auto;box-shadow:var(--sha)}
+.sheet.rt{margin-left:auto;width:320px;border:0;border-left:1px solid var(--bd);display:flex;flex-direction:column}
+.nav{display:flex;align-items:center;gap:20px;width:100%;border:0;background:none;padding:12px 16px;text-align:left}.nav:hover{background:var(--acc)}
+.dlg{background:var(--bg);border:1px solid var(--bd);border-radius:8px;width:400px;max-width:100%;max-height:100%;display:flex;flex-direction:column;box-shadow:var(--sha)}
+.dlg h3{margin:0;font-size:17px;font-weight:600;padding:15px 18px 4px}
+.dlg .c{padding:8px 18px;overflow:auto;display:flex;flex-direction:column;gap:9px}
+.dlg .f{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:10px 18px 15px;align-items:center}
+.dlg .f label{margin-right:auto}
+.fl{display:flex;flex-direction:column;gap:3px}.fl>span{font-size:14px}
+.fl em,.err{font-style:normal;color:var(--dan);font-size:13px}.fl em:empty{display:none}
+.in1,.win select{width:100%;border:1px solid var(--inb);border-radius:6px;background:var(--bg);padding:5px 9px;min-height:32px}
+.in1.bad{border-color:var(--dan);box-shadow:0 0 0 1px var(--dan)}
+.in1:disabled,.in1:read-only:not([type=date]),.win select:disabled{background:var(--mut);color:var(--mfg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ck{display:flex;gap:8px;align-items:center;cursor:pointer}.ck input{accent-color:var(--bar);width:16px;height:16px;margin:0;flex:none}
+.al{border:1px solid var(--bd);border-radius:6px;padding:8px 10px;font-size:14px;display:flex;gap:8px;align-items:flex-start}.al .ic{margin-top:3px}
+.al.e{border-color:var(--dan);color:var(--dan)}.al.w{border-color:var(--warn);color:var(--warn)}
+.al code{font-size:12px;overflow-wrap:anywhere}
+.pg{height:6px;background:var(--sec);border-radius:3px;overflow:hidden}.pg i{display:block;height:100%;background:var(--bar);transition:width .25s}
+.pg.e i{background:var(--dan)}
+.menu{position:absolute;z-index:40;min-width:170px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;box-shadow:var(--sha);padding:4px}
+.menu button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;border-radius:4px;padding:6px 10px;text-align:left}
+.menu button:hover:not(:disabled),.menu button:focus{background:var(--acc)}.menu hr{border:0;border-top:1px solid var(--bd);margin:4px 0}
+.toasts{position:absolute;right:12px;top:46px;z-index:50;display:flex;flex-direction:column;gap:8px;width:290px;max-width:calc(100% - 24px)}
+.toast{background:var(--bg);border:1px solid var(--bd);border-radius:8px;box-shadow:var(--sha);padding:9px 11px;display:flex;gap:9px;align-items:flex-start}
+.toast .ic{margin-top:3px}.toast div{flex:1}.toast.s>.ic{color:var(--ok)}.toast.e>.ic{color:var(--dan)}
+.spin{animation:sp 1s linear infinite;animation-delay:var(--t,0ms)}@keyframes sp{to{transform:rotate(1turn)}}
+.sthead{display:flex;gap:4px 18px;flex-wrap:wrap;padding:10px 14px;align-items:baseline}.sthead h3{margin:0;font-weight:500;font-size:17px;width:100%}
+.sthead span{color:var(--mfg)}
+.sum td{font-weight:600}
+.grp{border-top:1px solid var(--bd);padding-top:10px;display:flex;flex-direction:column;gap:8px}.grp h4{margin:0;font-weight:500;font-size:17px}
+.win .stat b.neg,.win .cmd .lead b.neg{color:var(--dan)}
+/* 健康紀錄 */
+.dlg.wd{width:490px}.dlg.wd .c{gap:6px}.dlg.wd .two{gap:6px 14px}
+.u{color:var(--mfg);font-size:12px}.last{float:right}
+.narrow .dlg.wd .c{padding-left:12px;padding-right:12px}.narrow .dlg.wd .two{gap:6px 10px}.narrow .dlg.wd .u{font-size:11px;letter-spacing:-.3px}
+.info{font-size:14px;color:var(--mfg);min-height:21px}.info:empty{min-height:0}.info.warn{color:var(--dan)}
+.one{display:flex;flex-direction:column;gap:9px}.rad{display:flex;gap:22px;white-space:nowrap;min-height:32px;align-items:center}
+.ogh,.og{display:grid;grid-template-columns:repeat(var(--c),minmax(0,110px));gap:1px 6px}
+.ogh{position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 12px 6px 15px;font-size:13px;color:var(--mfg);box-shadow:0 1px var(--bd)}.pins .ogh[data-n]{position:sticky}
+.gbar{background:var(--mut)}.gbar button{border:0;background:none;width:100%;text-align:left;padding:5px 12px;font-weight:600;display:flex;justify-content:space-between}
+.gbar small,.dt tr.g small{font-weight:400;color:var(--mfg);font-size:13px}.gbar small b,.dt tr.g small b{font-weight:500;color:var(--fg)}
+.row.nr{padding:6px 12px;border-bottom:1px solid var(--bd)}.nr .hd{display:flex;gap:12px;font-size:14px;color:var(--mfg)}.nr .hd>span:first-child{flex:none}
+.nr .cm{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.nr .og{font-size:16px;font-variant-numeric:tabular-nums}.nr .og span{min-height:22px}
+.dt.many th{white-space:normal;vertical-align:bottom;padding:5px 3px;line-height:1.25;font-size:12px}.dt.many th:first-child,.dt.many th:last-child{padding-left:8px}.dt.many td{padding-left:3px;padding-right:3px}.dt.many td:first-child,.dt.many td:last-child{padding-left:8px}.dt.many tr.g td{padding:0}
+.st{table-layout:fixed}.chartbox{padding:12px 14px}.chartbox h4{margin:0 0 4px;font-weight:500;font-size:15px}
+.chart{width:100%;height:auto;display:block}.chart text{font-size:12px;fill:var(--mfg)}.narrow .chart text{font-size:20px}
+.lgd{display:flex;gap:16px;font-size:13px;color:var(--mfg)}.lgd i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+/* 標註 */
+.pins [data-n]{position:relative}
+.pins .dt th[data-n]{position:sticky}.pins .menu[data-n]{position:absolute}
+.pins .tbar[data-n]::before{right:112px;top:8px}.pins .cmd[data-n]::before,.pins .mon[data-n]::before{right:auto;left:4px;top:4px}.pins .mon[data-n]::before{left:auto;right:4px}
+.pins [data-n]::before{content:attr(data-n);position:absolute;right:4px;top:4px;z-index:9;background:#b45309;color:#fff;border-radius:9px;min-width:17px;height:17px;font:11px/17px "Segoe UI",sans-serif;text-align:center;padding:0 3px;pointer-events:none}
+.pins .sheet[data-n]::before,.pins .dlg[data-n]::before{left:auto;right:6px;top:6px}
+.pins .st[data-n]::before{right:auto;left:8px;top:7px}
+.hl{outline:3px solid #b45309!important;outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+ <h1>簡易健康紀錄簿 · gpui-kit 互動原型</h1>
+ <span class="seg" data-set="w"><button data-v="wide">寬視窗</button><button data-v="mid">中</button><button data-v="narrow">窄</button></span>
+ <span class="seg" data-set="theme"><button data-v="light">淺色</button><button data-v="dark">深色</button></span>
+ <span class="seg" data-set="pins"><button data-v="on">標註開</button><button data-v="off">關</button></span>
+</div>
+<div class="work">
+ <nav class="side" id="cases" aria-label="情境"></nav>
+ <main class="stage">
+  <div class="hint" id="hint"></div>
+  <div class="win" id="win"></div>
+ </main>
+ <aside class="side r">
+  <div class="tabs2" role="tablist"><button role="tab" data-rt="notes">元件對照</button><button role="tab" data-rt="log">事件紀錄</button></div>
+  <div class="pane" id="pane"></div>
+ </aside>
+</div>
+<script>
+"use strict";
+const ICONS=/*ICONS*/{};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic=(n,c="")=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
+
+/* ---------- 日期：沿用資料庫的 YYYYMMDDhhmmss 整數 ---------- */
+const d2n=d=>d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate();
+const n2d=n=>new Date(Math.floor(n/1e4),Math.floor(n/100)%100-1,n%100);
+const n2s=n=>`${Math.floor(n/1e4)}/${Math.floor(n/100)%100}/${n%100}`;
+const n2i=n=>{const s=String(n);return `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6)}`};
+const i2n=s=>+String(s).replace(/-/g,"");
+const two=n=>String(n).padStart(2,"0"),day=r=>Math.floor(r.date/1e6),hm=r=>`${two(Math.floor(r.date/1e4)%100)}:${two(Math.floor(r.date/100)%100)}`;
+const when=r=>`${n2s(day(r))} ${hm(r)}`;
+const TODAY=d2n(new Date()),nowHm=()=>{const d=new Date();return `${two(d.getHours())}:${two(d.getMinutes())}`};
+const parseHm=s=>{const m=/^([01]?\d|2[0-3]):?([0-5]\d)$/.exec(String(s??"").trim());return m?`${two(m[1])}:${m[2]}`:""};
+const MONTH=["一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"];
+
+/* ---------- 三種紀錄 ---------- */
+/* 每一欄的最小寬度。放得下就用表格，放不下就用窄版；三種紀錄各自判斷 */
+const MINW={bw:{date:134,weight:50,fat:46,ifat:46,bmi:46,wc:50,bone:44,muscle:50,water:46,meta:46,age:44,comment:120},
+ bp:{date:134,sys:64,dia:64,pulse:56,comment:140},bg:{date:134,glu:72,meal:78,comment:140}};
+const needW=k=>Object.values(MINW[k]).reduce((a,b)=>a+b,0)+16; // 16：捲軸
+const paneW=()=>win.offsetWidth-2-(win.offsetWidth<720?0:250),asTable=k=>paneW()>=needW(k);
+const MEAL=["一般","飯前","飯後"];
+const KG="公斤,磅 (kg,lb)";
+const KIND={ // f：[欄位,名稱,單位,整數]
+ bw:{n:"體重",ic:"weight",f:[["weight","體重",KG],["fat","體脂肪","%"],["ifat","內臟脂肪",""],["bmi","BMI",""],["wc","腰圍","公分,吋 (cm,inch)"],["bone","骨量",KG],["muscle","肌肉量",KG],["water","體水分","%"],["meta","基礎代謝","千卡路里 (kcal)",1],["age","身體年齡","",1]]},
+ bp:{n:"血壓",ic:"heart-pulse",f:[["sys","收縮壓","毫米汞柱 (mmHg)",1],["dia","舒張壓","毫米汞柱 (mmHg)",1],["pulse","脈搏","次/分鐘",1]]},
+ bg:{n:"血糖",ic:"droplet",f:[["glu","血糖濃度","mg/dL,mmol/L"]]}};
+const KS=["bw","bp","bg"];
+const num=x=>String(+(+x).toFixed(2)),avg=l=>l.reduce((a,b)=>a+b,0)/l.length;
+const numErr=(s,int)=>{s=String(s??"").trim();return !s||(int?/^\d{1,6}$/:/^\d{1,6}(\.\d{1,2})?$/).test(s)?"":/^\d+\.\d{3,}$/.test(s)&&!int?"小數最多兩位":int&&/^\d+\.\d+$/.test(s)?"只能輸入整數":/^\d+(\.\d+)?$/.test(s)?"數字太大":"只能輸入數字"};
+
+/* ---------- 範例資料 ---------- */
+let NO=1;
+function seed(){
+ const now=new Date();let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,j=(a,b)=>a+rnd()*(b-a);
+ const at=(ago,h,m)=>d2n(new Date(now.getFullYear(),now.getMonth(),now.getDate()-ago))*1e6+h*1e4+m*100;
+ const R=(date,o,comment="")=>({id:NO++,date,comment,...o}),r1=x=>+x.toFixed(1);
+ const me={bw:[],bp:[],bg:[]},dad={bw:[],bp:[],bg:[]};
+ for(let d=87;d>=0;d-=3){const w=72.4-(87-d)*.045+j(-.35,.35);
+  me.bw.push(R(at(d,7,Math.floor(j(5,50))),{weight:r1(w),fat:r1(24.6-(87-d)*.02+j(-.4,.4)),bmi:r1(w/3.0276),ifat:d%6?0:r1(9+j(-.5,.5)),water:r1(53+j(-.8,.8)),wc:d%30===27?r1(86-(87-d)*.03):0},{69:"出差後",42:"感冒，吃得比較少",12:"聚餐隔天"}[d]||""))}
+ for(const [d,s,x,p,c] of [[20,124,79,71,""],[13,121,78,69,""],[6,128,83,76,"睡不好"],[1,119,77,68,""]])me.bp.push(R(at(d,21,15),{sys:s,dia:x,pulse:p},c));
+ me.bg.push(R(at(40,7,30),{glu:94,meal:1},"健康檢查"));
+ for(let d=45;d>=0;d--){if(d%9===4)continue;
+  dad.bp.push(R(at(d,7,10+d%20),{sys:Math.round(j(128,144)),dia:Math.round(j(80,92)),pulse:Math.round(j(62,76))},d===10?"換新藥":""));
+  if(d%2)dad.bp.push(R(at(d,21,d%40),{sys:Math.round(j(122,138)),dia:Math.round(j(76,88)),pulse:Math.round(j(60,74))}));
+  if(d%3===0)dad.bg.push(R(at(d,7,0),{glu:Math.round(j(98,118)),meal:1}),R(at(d,20,30),{glu:Math.round(j(130,172)),meal:2},d===21?"吃了蛋糕":""));
+  if(d%5===0){const w=j(77.2,78.6);dad.bw.push(R(at(d,7,5),{weight:r1(w),fat:r1(j(27,28.4)),ifat:r1(j(12,13.5)),bmi:r1(w/2.89),wc:r1(j(93,95)),bone:r1(j(2.9,3)),muscle:r1(j(53,54)),water:r1(j(49,51)),meta:Math.round(j(1590,1640)),age:Math.round(j(66,69))},d===20?"新的體重計":""))}}
+ const old={bw:[R(20150302073000,{weight:75.2,fat:25.1,bmi:24.8}),R(20150309073500,{weight:74.9,fat:25,bmi:24.7},"開始慢跑"),R(20150402071000,{weight:74.1,fat:24.6,bmi:24.5})],bp:[],bg:[]};
+ const t=(file,desc,rec,o={})=>({file,desc,rec,ro:false,range:null,...o});
+ return [t("me.db","我的健康紀錄",me),t("dad.db","爸爸",dad),t("test.db","",{bw:[],bp:[R(at(0,9,0),{sys:118,dia:76,pulse:70})],bg:[]}),t("old2015.db","2015 舊紀錄",old,{ro:true,ver:1})];
+}
+const OPT0=()=>({type:"ftp",host:"nas.example.com",port:"21",enc:"explicit",user:"demo",pass:"password",dir:"/backup/health",shost:"nas.example.com",sport:"22",suser:"demo",sauth:"pass",spass:"password",skey:"",sphrase:"",sdir:"/backup/health",google:null,gdir:"EasyHealthRecord",ms:null,mdir:"EasyHealthRecord"});
+
+/* ---------- 狀態 ---------- */
+let S,logs=[],rt="notes",timers=[];
+const view={w:"wide",theme:"light",pins:"on",id:"db-open"};
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+function fresh(){
+ timers.forEach(clearTimeout);timers=[];NO=1;
+ return {dbs:seed(),cur:-1,loading:false,multi:false,picked:new Set(),pages:[],tab:"bw",months:false,sel:null,stSel:null,
+  sheet:null,dlgs:[],menu:null,toasts:[],open:null,opt:OPT0(),out:{save:"ok",sync:"older"},keyring:true,secret:"",narrow:win.offsetWidth<720};
+}
+const db=()=>S.dbs[S.cur];
+const newId=()=>{let n=Math.floor(Date.now()/1000);while(KS.some(k=>db().rec[k].some(t=>t.id===n)))n++;return n};
+const topPage=()=>S.pages[S.pages.length-1];
+const VER=2,tooNew=x=>(x.ver??VER)>VER;
+const total=x=>KS.reduce((n,k)=>n+x.rec[k].length,0);
+const isRO=()=>!topPage()||db().ro;
+const roWhy=()=>isRO()&&topPage()?`檔案是版本 ${db().ver??2} 的舊格式，只能檢視`:"";
+function recs(k=S.tab){
+ const r=db().range;let l=db().rec[k];
+ if(r)l=l.filter(t=>day(t)>=r.from&&day(t)<=r.to);
+ return [...l].sort((a,b)=>a.date-b.date||a.id-b.id);
+}
+const lastOf=k=>{const o={};for(const r of [...db().rec[k]].sort((a,b)=>a.date-b.date))KIND[k].f.forEach(([n])=>{if(r[n])o[n]=r[n]});return o};
+const dbName=d=>d.desc||"[未命名]";
+function title(){
+ const p=topPage();if(!p)return "資料庫列表";if(p.k==="update")return db().file;
+ if(p.k==="stat")return KIND[S.tab].n+"分析";
+ return dbName(db())+(isRO()?" [唯讀模式]":"");
+}
+function log(a,st,ui){logs.unshift({a,st,ui,t:new Date().toLocaleTimeString("zh-TW",{hour12:false})});logs.length=Math.min(logs.length,80);if(rt==="log")drawPane()}
+function toast(msg,k="s"){const t={msg,k,id:Math.random()};S.toasts.push(t);later(()=>{S.toasts=S.toasts.filter(x=>x!==t);render()},k==="e"?9000:3500)}
+
+const phase=o=>o?`style="--t:-${Math.round(performance.now()-o.t0)}ms"`:""; // 重畫後動畫從原本的位置接續
+const count=t=>{const e=$("#cnt");if(e)e.textContent=t}; // 只改數字，不重畫
+
+/* ---------- 對話框 ---------- */
+const open_=(k,o={})=>{S.dlgs.push({k,f:{},seen:new Set(),...o});S.menu=null;S.focus=true};
+const close_=()=>{S.dlgs.pop()};
+const cur=()=>S.dlgs[S.dlgs.length-1];
+const msg=(text,o={})=>open_("msg",{text,...o});
+const fld=(d,n,label,o={})=>{const v=d.f[n]??"",e=d.seen.has(n)&&o.err;
+ return `<label class="fl"><span>${label}</span><input class="in1${e?" bad":""}" id="f-${n}" name="${n}" value="${esc(v)}" ${o.type?`type="${o.type}"`:""} ${o.ro?"readonly":""} ${o.dis?"disabled":""} placeholder="${o.ph||""}" ${o.num?'inputmode="decimal"':""} autocomplete="off">${o.noerr?"":`<em data-err="${n}">${e?o.err:""}</em>`}</label>`};
+const sel=(d,n,label,opts,dis)=>`<label class="fl"><span>${label}</span><select id="f-${n}" name="${n}" ${dis?"disabled":""}>${opts.map(([v,t])=>`<option value="${esc(v)}" ${String(d.f[n])===String(v)?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
+const chk=(d,n,label,type="checkbox",v)=>`<label class="ck"><input type="${type}" name="${n}" ${v!==undefined?`value="${v}"`:""} ${type==="radio"?(d.f[n]===v?"checked":""):(d.f[n]?"checked":"")}>${label}</label>`;
+const alertBox=(k,t,i="triangle-alert")=>`<div class="al ${k}" role="alert">${ic(i)}<div>${t}</div></div>`;
+
+function save(d,name,fn){ // 寫入結果由目前情境決定
+ d.err="";
+ const job=d.job={t0:performance.now()};
+ const fin=()=>{if(d.job!==job)return;d.busy=false;d.job=null;
+  if(S.out.save==="fail"){d.err="無法寫入資料庫檔案，內容尚未儲存。請確認磁碟空間或檔案是否被其他程式使用。";log(name,"寫入失敗，表單內容保留","對話框內顯示錯誤");}
+  else fn();render()};
+ if(S.out.save==="slow"){d.busy=true;log(name,"寫入中","「確定」停用並轉圈，「取消」仍可按");render();later(fin,3000)}else fin();
+}
+const fname=s=>{s=s.trim();return s&&!/\.db$/i.test(s)?s+".db":s};
+const badName=s=>/[\\/:*?"<>|]/.test(s);
+const used=n=>S.dbs.some((x,i)=>x.file.toLowerCase()===n.toLowerCase());
+
+const D={
+ msg:{n:15,t:d=>d.title||"",body:d=>`<div style="white-space:pre-wrap">${esc(d.text)}</div>`,
+  foot:d=>(d.btns||[["確定",d.ok,"p"],...(d.ok?[["取消",d.no]]:[])]).map(([t,,c],i)=>`<button class="btn ${c||""}" data-act="msgBtn" data-i="${i}">${t}</button>`).join(""),
+  ok:d=>A.msgBtn({dataset:{i:0}})},
+ rec:{n:9,
+  t:d=>({create:"新增紀錄",as:"新增紀錄",modify:"修改紀錄",del:"刪除紀錄",view:"紀錄明細"}[d.mode]),
+  v:d=>{const e={},k=KIND[d.kind],f=d.f;let info="",warn=false;if(d.mode==="del"||d.mode==="view")return {e,ok:true};
+   if(!f.date)e.date="請輸入日期";if(!parseHm(f.time))e.time="例如 07:30";
+   const must=k.f.filter(x=>["weight","sys","dia","glu"].includes(x[0]));
+   for(const [n,,,int] of k.f){const m=numErr(f[n],int);if(m)e[n]=m;else if(must.some(x=>x[0]===n)&&!(+f[n]>0))e[n]="必填"}
+   if(must.some(([n])=>!(+f[n]>0)))info={bw:"體重必填，其他沒有量的留空白。",bp:"收縮壓和舒張壓必填，脈搏沒量就留空白。",bg:"血糖濃度必填。"}[d.kind];
+   else if(d.kind==="bp"&&+f.dia>=+f.sys){info="舒張壓通常比收縮壓低，請確認沒有填反。仍然可以儲存。";warn=true}
+   return {e,info,warn,ok:!Object.keys(e).length}},
+  body:d=>{const r=d.mode==="del"||d.mode==="view",{e,info,warn}=D.rec.v(d),k=KIND[d.kind],last=d.mode==="create"?lastOf(d.kind):null;
+   const one=([n,t,u])=>r&&!+d.f[n]?"":fld(d,n,`${t}${u?` <small class="u">${u}</small>`:""}${last&&last[n]?`<small class="u last">上次 ${num(last[n])}</small>`:""}`,{num:1,ro:r,err:e[n]});
+   const meal=d.kind!=="bg"?"":r?`<div class="fl"><span>飯前/飯後</span><input class="in1" readonly value="${MEAL[d.f.meal]}"></div>`:`<div class="fl"><span>飯前/飯後</span><div class="rad">${MEAL.map((x,i)=>chk(d,"meal",x,"radio",String(i))).join("")}</div></div>`;
+   return (d.err?alertBox("e",d.err):"")+(d.mode==="del"?alertBox("w","刪除後無法復原。"):"")+
+    `<div class="two">${fld(d,"date","日期",{type:"date",dis:r,err:e.date})}${fld(d,"time","時間",{ro:r,ph:"07:30",err:e.time})}</div>`+
+    `<div class="${d.kind!=="bw"?"one":"two"}">${k.f.map(one).join("")}${meal}</div>`+fld(d,"comment","補充說明",{ro:r,noerr:1})+(r?"":`<div data-info class="info${warn?" warn":""}">${info||""}</div>`)},
+  foot:d=>d.mode==="view"?`<button class="btn p" data-act="dlgNo">關閉</button>`:"",
+  okT:d=>d.mode==="del"?["刪除","x"]:["儲存","p"],
+  ok:d=>{if(d.mode==="view")return close_();const f=d.f,k=KIND[d.kind],l=db().rec[d.kind],row={date:i2n(f.date)*1e6+ +parseHm(f.time||"").replace(":","")*100,comment:(f.comment||"").trim()};
+   k.f.forEach(([n])=>row[n]=+f[n]||0);if(d.kind==="bg")row.meal=+f.meal;
+   save(d,"紀錄對話框「儲存」",()=>{
+    if(d.mode==="del"){db().rec[d.kind]=l.filter(t=>t.id!==d.id);S.sel=null;close_();log("刪除紀錄","移除 1 筆","關閉對話框，清單停在原位置");toast("已刪除紀錄");return}
+    if(d.mode==="modify"){Object.assign(l.find(t=>t.id===d.id),row);close_();S.reveal=d.id;log("修改紀錄","更新 1 筆","關閉對話框，捲動到該筆");toast("已儲存修改");return}
+    const id=newId();l.push({id,...row});S.reveal=S.sel=id;close_();log("新增紀錄",`${k.n} ${brief(d.kind,row)}`,"關閉對話框，選取新的一筆");toast(`已新增${k.n}紀錄`)})}},
+
+ file:{n:3,t:d=>({create:"新增資料庫",rename:"資料庫檔案名稱",desc:"資料庫說明",del:"刪除資料庫",saveas:"另存資料庫"}[d.mode]),
+  v:d=>{const n=fname(d.f.file||""),e={};
+   if(["create","rename","saveas"].includes(d.mode)){if(badName(n))e.file='不可含 \\ / : * ? " < > |';else if(n&&used(n)&&n!==d.old)e.file="檔案已存在！";return {e,ok:!!n&&!e.file&&n!==d.old}}
+   return {e,ok:d.mode==="del"||(d.f.desc||"")!==d.oldDesc}},
+  body:d=>{const m=d.mode,{e}=D.file.v(d),r=m==="desc"||m==="del";
+   return (m==="del"?alertBox("w","即將刪除資料庫檔案，您確定嗎？"):"")+(d.err?alertBox("e",d.err):"")+fld(d,"file","資料庫檔名：",{ro:r,ph:"輸入資料庫檔案名稱",err:e.file})+(m==="rename"?"":fld(d,"desc","資料庫描述：",{ro:m==="del",ph:"輸入資料庫描述",noerr:1}))},
+  okT:d=>d.mode==="del"?["刪除","x"]:["確定","p"],
+  ok:d=>{const n=fname(d.f.file||""),x=S.dbs[d.i],ds=(d.f.desc||"").trim();save(d,D.file.t(d),()=>{
+    if(d.mode==="create"){S.dbs.push({file:n,desc:ds,ro:false,rec:{bw:[],bp:[],bg:[]},range:null});close_();openDb(S.dbs.length-1);log("新增資料庫",`建立 ${n}`,"直接開啟，顯示入門提示")}
+    if(d.mode==="saveas"){S.dbs.push({...structuredClone(db()),file:n,desc:ds,range:null,ro:false,ver:2});close_();log("另存資料庫",`建立 ${n}`,"通知，清單出現新檔");toast(`已另存為 ${n}`)}
+    if(d.mode==="rename"){x.file=n;close_();log("修改檔名",n,"清單更新");}
+    if(d.mode==="desc"){x.desc=ds;close_();log("編輯說明",ds||"（空白）","清單與標題更新")}
+    if(d.mode==="del"){const act=S.dbs[S.cur];S.dbs.splice(d.i,1);S.cur=S.dbs.indexOf(act);if(S.cur<0)S.pages=[];close_();log("刪除資料庫",d.old,"從清單移除；若正開啟則關閉右側");toast(`已刪除 ${d.old}`)}
+   })}},
+
+ range:{n:18,t:()=>"設定顯示範圍",v:d=>{const e={};if(d.f.on&&!(d.f.from&&d.f.to&&d.f.from<=d.f.to))e.to="結束日期不可早於開始日期";return {e,ok:!e.to}},
+  body:d=>{const f=d.f,{e}=D.range.v(d);return chk(d,"on","設定範圍")+(`<div style="display:flex;gap:6px;flex-wrap:wrap">${[["最近 30 天","d30"],["最近 90 天","d90"],["本月",0],["今年","y"]].map(([t,v])=>`<button class="btn" type="button" data-act="quick" data-v="${v}">${t}</button>`).join("")}</div>`)+
+   fld(d,"from","從",{type:"date",dis:!f.on,noerr:1})+fld(d,"to","到",{type:"date",dis:!f.on,err:e.to})},
+  ok:d=>{const r=d.f.on?{from:i2n(d.f.from),to:i2n(d.f.to)}:null;db().range=r;S.sel=null;close_();log("顯示範圍",r?`${n2s(r.from)} – ${n2s(r.to)}`:"取消範圍","三種紀錄的清單與統計都只計算範圍內的資料")}},
+
+ imp:{n:3,t:()=>"匯入資料庫",v:d=>({e:{},ok:d.done||(d.f.file!==""&&!d.busy)}),
+  body:d=>sel(d,"file","選擇要匯入的檔案",[["","請選擇…"],...S.dbs.map((x,i)=>[i,`${dbName(x)}（${x.file}）`]).filter(x=>x[0]!==S.cur&&!tooNew(S.dbs[x[0]]))],d.busy||d.done)+
+   (d.busy||d.done?`<div class="pg"><i style="width:${d.done?100:50}%"></i></div><div>${d.done?`匯入完成，加入 ${d.n} 筆（${KS.map(k=>`${KIND[k].n} ${d.by[k]}`).join("、")}）${d.skip?`，略過 ${d.skip} 筆已存在的紀錄`:""}。`:"匯入中…"}</div>`:"<div class=\"info\">體重、血壓、血糖三種紀錄會一起匯入。</div>"),
+  okT:d=>[d.done?"關閉":"匯入","p"],
+  ok:d=>{if(d.done){close_();return}d.busy=true;const job=d.job={t0:performance.now()};log("匯入","開始","顯示進度，可以取消");later(()=>{if(d.job!==job)return;const x=S.dbs[+d.f.file],o=db();d.by={};d.n=0;
+   for(const k of KS){const has=new Set(o.rec[k].map(t=>t.id)),add=x.rec[k].filter(t=>!has.has(t.id));o.rec[k].push(...add.map(t=>({...t})));d.by[k]=add.length;d.n+=add.length}
+   d.busy=false;d.job=null;d.done=true;d.skip=total(x)-d.n;log("匯入",`加入 ${d.n} 筆，略過 ${d.skip} 筆代碼相同的紀錄`,"清單更新");render()},900)}},
+
+ picker:{t:d=>d.t,body:d=>`<div class="al">${ic("folder-open")}<div>這裡會開啟 Windows 的系統檔案對話框，原型只做模擬。</div></div><div>${esc(d.text)}</div>`,
+  okT:()=>["（模擬）選好了","p"],ok:d=>{close_();d.done()}},
+
+ sync:{n:11,t:()=>"資料庫同步",v:d=>({e:{},ok:d.st!=="run"&&d.st!=="cancel"}),
+  body:d=>`<div class="pg ${d.st==="err"?"e":""}"><i style="width:${d.pc}%"></i></div><div style="text-align:center">${d.pc} %</div>`+
+   (d.st==="err"?alertBox("e",esc(d.m)):`<div style="text-align:center" aria-live="polite">${esc(d.m)}</div>`),
+  foot:d=>d.st==="run"||d.st==="cancel"?`<button class="btn" data-act="syncCancel" ${d.st==="cancel"||(d.i===STEP.length-1)?'disabled title="正在取代遠端檔案，馬上完成"':""}>取消</button>`:
+   d.st==="err"?`${d.cfg?`<button class="btn" data-act="syncCfg">同步設定</button>`:""}<button class="btn" data-act="syncRetry">重試</button><button class="btn p" data-act="dlgOk">關閉</button>`:`<button class="btn p" data-act="dlgOk">確定</button>`,
+  ok:()=>close_(),esc:d=>{if(d.st==="run")A.syncCancel();else if(d.st!=="cancel")close_()}},
+
+ cert:{n:20,t:d=>d.chg?"伺服器身分和上次不同":S.opt.type==="sftp"?"第一次連線到這台伺服器":"無法確認伺服器身分",
+  body:d=>{const sf=S.opt.type==="sftp",w=sf?"金鑰":"憑證";return (d.chg?alertBox("e",`${w}指紋和上次記住的不同。可能是伺服器重新產生了${w}，也可能是連線被攔截。不確定原因時，請不要繼續。`,"shield-alert"):
+    alertBox("w",sf?"請確認指紋和您的伺服器相同。信任後會記住，下次不再詢問。":"這台 FTPS 伺服器使用自簽憑證，系統無法驗證。請確認指紋和您的伺服器相同。信任後會記住，下次不再詢問。","shield-alert"))+
+   `<div class="al"><div>主機：${esc(sf?S.opt.shost:S.opt.host)}<br>${sf?"金鑰類型：ED25519":"簽發者：與主機相同（自簽）"}<br>${d.chg?`上次的指紋：<br><code>${sf?"SHA256:kW3nTq…9fLxA（範例）":"3F:A1:09:7C:52:EE:48:B0:…:D4:17（範例）"}</code><br>這次的指紋：<br><code>${sf?"SHA256:Zp81Rc…eM2oY（範例）":"9B:04:E7:31:AD:60:1F:C8:…:72:5E（範例）"}</code>`:
+    `SHA-256 指紋：<br><code>${sf?"SHA256:kW3nTq…9fLxA（範例）":"3F:A1:09:7C:52:EE:48:B0:…:D4:17（範例）"}</code>`}</div></div>`},
+  foot:d=>`<button class="btn" data-act="certYes">${d.chg?"改為信任新的指紋":"信任並繼續"}</button><button class="btn p" data-act="certNo">中止同步</button>`,ok:()=>A.certNo(),esc:()=>A.certNo()},
+
+ conflict:{n:11,t:()=>"兩邊都有新的修改",body:d=>{const l=d.up,n=total(db());return `<div>上次同步之後，本機和遠端都改過「${esc(dbName(db()))}」，這次是<b>${l?"本機":"遠端"}較新</b>。<br>要用${l?"本機的內容覆蓋遠端":"遠端的內容覆蓋本機"}嗎？</div>
+   <table class="dt"><tr><th></th><th>最後修改</th><th class="m">筆數</th></tr><tr><td>本機</td><td>今天 ${l?"18:30":"14:20"}</td><td class="m">${n}</td></tr><tr><td>遠端</td><td>今天 16:05</td><td class="m">${n+1}</td></tr></table>
+   <div style="color:var(--mfg);font-size:14px">被覆蓋的那一份會先備份在這台電腦。</div>`},
+  okT:d=>[d.up?"覆蓋遠端":"覆蓋本機","p"],ok:d=>{const up=d.up;close_();const c=cur();c.cf=1;log("兩邊都改過",up?"確認用本機覆蓋遠端":"確認用遠端覆蓋本機","先備份被覆蓋的那一份，再繼續");if(up)tick(c);else{pull();c.st="ok";c.pc=100;c.m="資料庫同步完成。原本的本機檔案已備份。"}},
+  esc:()=>{close_();const d=cur();d.st="err";d.m="尚未同步：兩邊都有修改，沒有變更任何檔案。"}},
+
+ restored:{n:11,t:()=>"本機的版本比較舊",body:()=>`<div>「${esc(dbName(db()))}」從上次同步之後只有本機改變，但內容比遠端舊，可能是還原了舊的備份。要保留哪一份？</div>
+   <table class="dt"><tr><th></th><th>最後修改</th><th class="m">筆數</th></tr><tr><td>本機</td><td>12 月 2 日 09:15</td><td class="m">${total(db())}</td></tr><tr><td>遠端</td><td>今天 16:05</td><td class="m">${total(db())+1}</td></tr></table>
+   <div style="color:var(--mfg);font-size:14px">被覆蓋的那一份會先備份在這台電腦。</div>`,
+  foot:()=>`<button class="btn" data-act="rsLocal">保留本機</button><button class="btn" data-act="rsRemote">保留遠端</button><button class="btn p" data-act="dlgNo">取消</button>`,ok:()=>A.dlgNo(),
+  esc:()=>{close_();const d=cur();d.st="err";d.m="尚未同步：沒有變更任何檔案。"}},
+
+ vernew:{n:21,t:()=>"遠端的檔案格式較新",body:()=>`<div>遠端的「${esc(db().file)}」是版本 ${VER+1}，這個程式支援到版本 ${VER}。</div>${alertBox("w","如果繼續同步，本機檔案會換成新版格式，<b>更新程式之前無法開啟</b>。原本的本機檔案會先備份。")}`,
+  foot:()=>`<button class="btn p" data-act="vfUpdate">先更新程式</button><button class="btn" data-act="vfGo">繼續同步</button><button class="btn" data-act="dlgNo">取消</button>`,ok:()=>A.vfUpdate(),
+  esc:()=>{close_();const d=cur();d.st="err";d.m="尚未同步：遠端的檔案格式較新，沒有變更任何檔案。"}},
+
+ nokey:{n:22,t:()=>"這台電腦沒有密碼保險箱",v:d=>({e:{},ok:!!d.f.how}),
+  body:d=>`<div>同步設定已經儲存，但找不到系統鑰匙圈，密碼還沒有存。要怎麼處理？</div>`+
+   chk(d,"how","安裝系統鑰匙圈（建議）","radio","install")+(d.f.how==="install"?`<div class="al"><div style="flex:1">在終端機執行（Ubuntu / Debian）：<br><code>sudo apt install gnome-keyring</code></div><button class="gh" data-act="copyCmd">複製</button></div><div style="color:var(--mfg);font-size:14px">裝好後按「重試」。系統第一次會請您設定鑰匙圈的密碼。</div>`:"")+
+   chk(d,"how","存在這台電腦的檔案","radio","file")+(d.f.how==="file"?alertBox("w","密碼<b>不會加密</b>，檔案只有您的帳號能讀取。能取得這個檔案的人就能看到密碼。"):"")+
+   chk(d,"how","不要記住，每次開啟程式後輸入","radio","session"),
+  okT:d=>[d.f.how==="install"?"重試":"確定","p"],
+  ok:d=>{const h=d.f.how;close_();if(h==="install"){S.keyring=true;S.secret="";log("密碼保管","原型假設已裝好","存入鑰匙圈");toast("密碼已存入系統鑰匙圈")}
+   else{S.secret=h;log("密碼保管",h==="file"?"存在檔案（未加密）":"只保留到程式關閉","記住這個選擇，可在同步設定變更");toast(h==="file"?"密碼已存在檔案":"密碼只會保留到程式關閉")}}},
+
+ oauth:{n:19,t:d=>`登入 ${d.who}`,body:d=>`<div class="al">${ic("loader-circle","spin")}<div>已在瀏覽器開啟 ${d.who} 登入頁面，完成後會自動回到這裡。</div></div><div style="color:var(--mfg);font-size:14px">簡易健康紀錄簿不會看到您的密碼，只使用您指定目錄裡的資料庫。</div>`,
+  foot:()=>`<button class="btn" data-act="oaNo">（模擬）拒絕授權</button><button class="btn p" data-act="oaYes">（模擬）瀏覽器已授權</button><button class="btn" data-act="dlgNo">取消</button>`,ok:()=>A.oaYes()},
+};
+
+/* ---------- 同步 ----------
+   舊版 WinRT 順序是「先刪遠端舊檔，再上傳」；這裡改成先上傳暫存檔、驗證後才取代。 */
+const STEP=[["登入中…",0],["切換目錄…",14],["下載遠端檔案並比對…",28],["上傳暫存檔…",50],["驗證內容…",70],["取代遠端檔案…",88]];
+function startSync(){const t=S.opt.type;
+ if(t==="none"){msg("您必須啟用遠端主機的設定。請至【設定】→【同步設定】進行設定。",{btns:[["開啟同步設定",()=>{S.sheet="sync";loadOpt()},"p"],["取消"]]});log("同步","尚未設定","提示訊息");return}
+ const who={google:"Google",ms:"Microsoft"}[t];
+ if(who&&!S.opt[t]){open_("oauth",{who,t,then:startSync});log("同步",`尚未登入 ${who}`,"開啟系統瀏覽器，app 等待結果");return}
+ open_("sync",{st:"run",pc:0,m:"資料庫同步中...",i:0});log("同步","開始","進度對話框");tick(cur())}
+function tick(d){if(!S.dlgs.includes(d)||d.st!=="run")return;
+ const o=S.out.sync,fail=(m,cfg)=>{d.st="err";d.m=m;d.cfg=cfg;log("同步",`失敗：${m}`,"停在目前進度，提供重試");render()};
+ const done=(m,st)=>{d.st="ok";d.pc=100;d.m=m;log("同步",st,"完成");render()};
+ const [m,pc]=STEP[d.i];d.pc=pc;d.m=m;render();
+ const next=()=>{if(d.st!=="run"||!S.dlgs.includes(d))return;if(d.ask){later(next,150);return}
+  if(d.i===0){if(o==="conn")return fail("無法連線至遠端主機。",1);if((o==="cert"||o==="certchg")&&!d.trust){open_("cert",{chg:o==="certchg"});log("同步",o==="certchg"?"指紋和上次不同":"伺服器身分未確認","暫停並詢問");return render()}if(o==="login")return fail("使用者名稱或密碼錯誤。",1)}
+  if(d.i===1&&o==="dir")return fail("找不到資料庫目錄。",1);
+  if(d.i===2){if(o==="equal")return done("兩邊內容相同，不需要更新。","已是最新");
+   if(o==="restored"&&!d.cf){open_("restored",{});log("同步","本機比上次同步時舊","暫停並詢問");return render()}
+   if(o==="vernew"){open_("vernew",{});log("同步","遠端的檔案格式較新","暫停並詢問");return render()}
+   if(o==="newer"){pull();return done("資料庫同步完成。"+"原本的本機檔案已備份。",o==="conflict"?"遠端較新，本機修改被覆蓋":"遠端較新，已更新本機")}
+   if((o==="conflict"||o==="conflict2")&&!d.cf){open_("conflict",{up:o==="conflict2"});log("同步","兩邊都改過","暫停並詢問");return render()}}
+  if(d.i===3&&o==="put")return fail("傳送資料時發生錯誤。遠端原本的檔案沒有變更。");
+  d.i++;if(d.i>=STEP.length)return done("資料庫同步完成。","已上傳本機版本");tick(d)};later(next,o==="slow"?1600:420)}
+function pull(){const d=new Date();db().rec.bw.push({id:newId(),date:TODAY*1e6+(d.getHours()*100+d.getMinutes())*100,weight:68.3,fat:23.9,comment:"（從手機新增的紀錄）"})}
+
+/* ---------- 指令 ---------- */
+const C={ // id:[圖示,文字,提示]
+ create:["plus","建立","新增一筆紀錄"],month:["calendar","選擇月份","快速跳至指定的月份"],range:["funnel","顯示範圍","僅顯示指定的日期範圍"],sync:["refresh-cw","同步資料庫","同步本機和網路的資料庫檔案"],
+ imp:["import","匯入","將其他支援的資料庫內容匯入到目前的資料庫檔案"],saveas:["save","另存資料庫","將資料庫儲存到另一個檔案"],csv:["file-text","匯出CSV","將目前這一種紀錄匯出至CSV檔案"],
+ stats:["chart-column","統計","顯示簡易分析結果"],as:["copy-plus","以此建立","以此紀錄內容新增一筆紀錄"],del:["trash","刪除","刪除此紀錄"],modify:["pencil","修改","修改此紀錄"],
+ dbSelect:["list-checks","選擇檔案","選取多個檔案"],dbCreate:["plus","建立","建立一個新的資料庫檔案"],dbRestore:["archive-restore","檔案還原","還原資料庫檔案"],dbDelMany:["trash","刪除","刪除選取的資料庫檔案"],dbBackupMany:["save","檔案備份","備份選取的資料庫檔案"],dbCancel:["x","取消","取消選取"],
+ dbDel:["trash","刪除","刪除此資料庫檔案"],dbRename:["text-cursor-input","修改檔名","重新命名此資料庫檔案"],dbDesc:["pencil","編輯說明","編輯此資料庫檔案的說明"],dbBackup:["save","檔案備份","備份此資料庫檔案"]};
+const un=i=>i[0]==="!"?i.slice(1):i,off=i=>i[0]==="!",why=()=>S.dload?"讀取中，請稍候":roWhy()||"唯讀檔案，無法修改";
+const mi=x=>{const id=un(x);return `<button role="menuitem" data-act="${id}" title="${off(x)?why():C[id][2]}" ${off(x)?"disabled":""}>${ic(C[id][0])}${C[id][1]}</button>`};
+function cmdbar(key,pri,sec,n=4,lead=""){const o=S.open===key;return `<div class="cmd ${o?"open":""}" data-n="${n}">${lead}${pri.map(x=>{const i=un(x);return `<button data-act="${i}" title="${off(x)?why():C[i][2]}" aria-label="${C[i][1]}" ${off(x)?"disabled":""}>${ic(C[i][0])}<span>${C[i][1]}</span></button>`}).join("")}<button data-act="more" data-key="${key}" data-sec="${sec.join(",")}" aria-label="更多" title="更多">${ic("ellipsis")}<span>更多</span></button></div>`}
+
+const needSel=f=>{const t=recs().find(x=>x.id===S.sel);if(t&&!isRO())f(t)};
+const rf=t=>{const f={date:n2i(day(t)),time:hm(t),comment:t.comment,meal:String(t.meal??0)};KIND[S.tab].f.forEach(([n])=>f[n]=t[n]?num(t[n]):"");return f};
+const recDlg=(mode,t,o={})=>open_("rec",{mode,kind:S.tab,id:t?.id,f:{...rf(t||{date:0,comment:""}),...o}});
+function openDb(i){S.cur=i;db().range=null;S.pages=[{k:tooNew(db())?"update":"db"}];S.tab="bw";S.months=false;S.sel=null;S.dload=null;
+ if(db().big){const o=S.dload={n:0,t0:performance.now()},t=db().big;log("開啟大型資料庫","背景讀取","進度動畫持續到全部讀完；可先切換到其他資料庫");const go=()=>{if(S.dload!==o)return;o.n=Math.min(t,o.n+Math.ceil(t/24));if(o.n>=t){S.dload=null;S.end=true;log("讀取完成",`${t.toLocaleString()} 筆`,"動畫停止，捲動到最新一筆");render()}else{count(o.n.toLocaleString());later(go,160)}};later(go,160)}}
+const dbi=()=>S.ctxDb??S.cur;
+function fileDlg(mode,i=dbi()){const x=S.dbs[i];if(x)open_("file",{mode,i,old:mode==="saveas"?null:x.file,oldDesc:x.desc,f:{file:mode==="saveas"?"":x.file,desc:mode==="saveas"?"":x.desc}})}
+function loadOpt(){S.of={...S.opt};S.ofDirty=false}
+
+const A={
+ nav(){S.sheet=S.sheet?null:"nav";log("選單按鈕",S.sheet?"開啟導覽":"關閉導覽","左側 Sheet")},
+ goSync(){S.sheet="sync";loadOpt();log("導覽","同步設定","右側 Sheet")},goAbout(){S.sheet="about";log("導覽","關於","右側 Sheet")},
+ shade(){S.sheet=null},
+ back(){if(S.months){S.months=false;log("返回","離開月份清單","回到紀錄清單");return}
+  S.pages.pop();S.sel=null;if(!S.pages.length)S.cur=-1;log("返回",S.pages.length?title():"關閉資料庫",S.narrow?"單欄切回上一層":"右側切回上一頁")},
+ db(el,ev){const i=+el.dataset.i,ctrl=ev&&(ev.ctrlKey||ev.metaKey),sh=ev&&ev.shiftKey,flip=()=>{S.picked.has(i)?S.picked.delete(i):S.picked.add(i);S.anchor=i};
+  if(ctrl||sh){if(!S.multi){S.multi=true;S.anchor=S.cur>=0?S.cur:i;S.picked=new Set(S.cur>=0&&ctrl?[S.cur]:[]);if(ctrl&&i===S.cur)S.picked.clear()}
+   if(sh){const a=S.anchor??i;if(!ctrl)S.picked=new Set();for(let k=Math.min(a,i);k<=Math.max(a,i);k++)S.picked.add(k)}else flip();log(sh?"Shift＋點選":"Ctrl＋點選",`已選 ${S.picked.size} 個`,"進入多選模式");return}
+  if(S.multi){flip();return}openDb(i);log("點選資料庫",dbName(db()),S.narrow?"單欄切到內容頁":"右側載入內容")},
+ tab(el){S.tab=el.dataset.v;S.open=null;S.sel=null;S.months=false;S.end=true;log("分頁",KIND[S.tab].n,"切換內容，捲動到最新一筆")},
+ row(el){S.sel=+el.dataset.no;S.reveal=null},
+ month(){if(recs().length){S.months=!S.months;log("選擇月份",S.months?"顯示月份清單":"回到紀錄清單","原地切換")}},
+ mon(el){const m=+el.dataset.m;S.months=!S.months;S.jump=m;log("點月份標題",`${Math.floor(m/100)} ${MONTH[m%100-1]}`,S.months?"縮小為月份清單":"展開並捲動到該月")},
+ create(){if(isRO())return;recDlg("create",null,{date:n2i(TODAY),time:nowHm()});S.focusId="f-"+KIND[S.tab].f[0][0];log("新增紀錄","預設現在的日期時間","開啟對話框")},
+ as(){needSel(t=>{recDlg("as",t,{date:n2i(TODAY),time:nowHm()});S.focusId="f-"+KIND[S.tab].f[0][0];log("以此建立","複製內容，日期時間改為現在","開啟對話框")})},
+ modify(){needSel(t=>{recDlg("modify",t);log("修改紀錄",when(t),"開啟對話框")})},
+ del(){needSel(t=>{recDlg("del",t);log("刪除紀錄",when(t),"以唯讀表單確認")})},
+ view(){const t=recs().find(x=>x.id===S.sel);if(t){recDlg("view",t);log("紀錄明細",when(t),"唯讀對話框")}},
+ range(){const r=db().range,l=recs();open_("range",{f:{on:!!r,from:n2i(r?r.from:l[0]?day(l[0]):TODAY),to:n2i(r?r.to:l.length?day(l[l.length-1]):TODAY)},seen:new Set(["to"])})},
+ quick(el){const d=cur(),v=el.dataset.v,y=Math.floor(TODAY/1e4),n=n2d(TODAY);d.f.on=true;
+  const ago=k=>n2i(d2n(new Date(y,n.getMonth(),n.getDate()-k+1)));
+  if(v==="y"){d.f.from=`${y}-01-01`;d.f.to=`${y}-12-31`}else if(v[0]==="d"){d.f.from=ago(+v.slice(1));d.f.to=n2i(TODAY)}else{d.f.from=n2i(d2n(new Date(y,n.getMonth(),1)));d.f.to=n2i(d2n(new Date(y,n.getMonth()+1,0)))}},
+ clearRange(){db().range=null;log("清除範圍","顯示全部","篩選列消失")},
+ imp(){open_("imp",{f:{file:""}})},saveas(){fileDlg("saveas",S.cur)},
+ getUpdate(){log("前往下載頁","開啟系統瀏覽器","檔案維持不變");toast("（模擬）已在瀏覽器開啟下載頁")},
+ csv(){const k=S.tab,n=db().rec[k].length;open_("picker",{t:"匯出CSV",text:`建議檔名：${db().file.replace(/\.db$/,"")}-${{bw:"weight",bp:"pressure",bg:"glucose"}[k]}.csv`,done(){log("匯出CSV",`${KIND[k].n} ${n} 筆（不受顯示範圍影響）`,"通知");toast(`已匯出 ${n} 筆${KIND[k].n}紀錄`)}})},
+ stats(){if(!recs().length){msg("沒有符合的資料。");log("統計","沒有資料","訊息框");return}S.pages.push({k:"stat"});S.months=false;S.stSel=null;log("統計",title(),"推入統計頁，返回鍵回上一頁")},
+ stRow(el){S.stSel=el.dataset.id;log("統計項目",el.dataset.id,"換成這一項的趨勢圖")},
+ sync(){startSync()},
+ more(el){if(S.open===el.dataset.key){S.open=null;S.menu=null;return}log("更多","展開","圖示下方顯示文字"+(el.dataset.sec?"，並開啟選單":""));S.open=el.dataset.key;const s=el.dataset.sec;S.menu={...pos(el,true),items:s?s.split(","):[],bar:true}},
+ dbCreate(){open_("file",{mode:"create"})},dbDel(){fileDlg("del")},dbRename(){fileDlg("rename")},dbDesc(){fileDlg("desc")},
+ dbBackup(){const x=S.dbs[dbi()];if(x)open_("picker",{t:"檔案備份",text:`建議檔名：${x.file}`,done(){log("檔案備份",x.file,"通知");toast(`已備份 ${x.file}`)}})},
+ dbRestore(){open_("picker",{t:"檔案還原",text:"選擇要還原的 .db 檔案（原型假設選到 me.db）",done(){msg("me.db 資料庫檔案已存在，確定要以選擇的檔案覆蓋？",{btns:[["是",()=>{log("檔案還原","覆蓋 me.db","通知");toast("已還原 me.db")},"p"],["否"],["取消"]]})}})},
+ dbSelect(){S.multi=true;S.picked=new Set();S.anchor=null;log("選擇檔案","進入多選模式","指令列換成刪除／備份／取消")},dbCancel(){S.multi=false;log("取消選取","離開多選模式","指令列還原")},
+ dbDelMany(){const l=[...S.picked].map(i=>S.dbs[i]);msg("即將刪除資料庫檔案，您確定嗎？\n"+l.map(x=>"・"+x.file).join("\n"),{ok(){const a=db();S.dbs=S.dbs.filter(x=>!l.includes(x));S.cur=S.dbs.indexOf(a);if(S.cur<0)S.pages=[];S.multi=false;log("刪除多個檔案",`${l.length} 個`,"離開多選模式");toast(`已刪除 ${l.length} 個檔案`)},no(){}})},
+ dbBackupMany(){const n=S.picked.size;open_("picker",{t:"檔案備份",text:`選擇資料夾，備份 ${n} 個檔案`,done(){S.multi=false;toast(`已備份 ${n} 個檔案`);log("備份多個檔案",`${n} 個`,"通知")}})},
+ dlgOk(){const d=cur();if(!d||d.busy)return;const x=D[d.k];if(x.v&&!x.v(d).ok)return;x.ok(d)},
+ dlgNo(){const d=cur();if(!d)return;if(d.busy){if(!d.job)return;d.job=null;d.busy=false;close_();log("取消寫入","還原到寫入前，資料沒有變更","關閉對話框並通知");toast("已取消，資料沒有變更");return}if(D[d.k].esc)D[d.k].esc(d);else if(d.k==="msg"&&d.no){close_();d.no()}else close_();log("取消","不變更資料","關閉對話框")},
+ msgBtn(el){const d=cur(),b=(d.btns||[["",d.ok],["",d.no]])[+el.dataset.i];close_();if(b&&b[1])b[1]()},
+ syncCancel(){const d=cur();
+  if(d.st!=="run"||d.i===STEP.length-1)return;d.ask=true;log("取消同步","目前步驟繼續，但不進入下一步","詢問是否終止");
+  msg("您確定要終止同步嗎？",{btns:[["終止同步",()=>{log("終止同步",`中斷連線（${STEP[d.i][0].replace("…","")}）`,"立刻關閉對話框並通知");S.dlgs=S.dlgs.filter(x=>x!==d);toast("已取消同步，兩邊的檔案都沒有變更")},"p"],["繼續同步",()=>{d.ask=false}]],no(){d.ask=false}})},
+ syncRetry(){close_();if(["conn","login","put","dir"].includes(S.out.sync))S.out.sync="older";log("重試","原型假設連線、登入和傳送這次會成功","重新開始");startSync()},
+ syncCfg(){close_();S.sheet="sync";loadOpt()},
+ certYes(){close_();const d=cur();d.trust=true;log("信任憑證","記住指紋，下次不再詢問","繼續同步");tick(d)},certNo(){close_();const d=cur();d.st="err";d.m="已中止：無法確認伺服器身分。";d.cfg=1;log("中止同步","未傳送帳號密碼","顯示原因")},
+ rsLocal(){close_();const d=cur();d.cf=1;log("還原過舊備份","保留本機","備份遠端的版本，上傳本機並更新修改時間");tick(d)},
+ rsRemote(){close_();const d=cur();pull();d.st="ok";d.pc=100;d.m="資料庫同步完成。原本的本機檔案已備份。";log("還原過舊備份","保留遠端","備份本機，再下載覆蓋")},
+ vfUpdate(){S.dlgs=[];log("遠端格式較新","選擇先更新程式","同步中止，兩邊都不變");A.getUpdate()},
+ vfGo(){close_();const d=cur(),x=db();pull();x.ver=VER+1;x.ro=true;S.pages=[{k:"update"}];S.sel=null;d.st="ok";d.pc=100;d.m="資料庫同步完成。更新程式之後才能開啟這個檔案。";log("遠端格式較新","選擇繼續同步","備份並覆蓋本機，右側換成「請更新程式」")},
+ login(el){const t=el.dataset.t;open_("oauth",{who:t==="google"?"Google":"Microsoft",t});log("登入",t,"開啟系統瀏覽器")},
+ pickKey(){open_("picker",{t:"選擇金鑰檔",text:"選擇 SFTP 的私密金鑰",done(){S.of.skey="C:\\Users\\demo\\.ssh\\id_ed25519";S.ofDirty=JSON.stringify(S.of)!==JSON.stringify(S.opt);log("選擇金鑰檔","只記住路徑","按套用才儲存")}})},
+ logout(el){S.opt[el.dataset.t]=null;S.of[el.dataset.t]=null;log("登出",el.dataset.t,"清除憑證")},
+ oaYes(){const d=cur();close_();S.opt[d.t]="demo@example.com";if(S.of)S.of[d.t]="demo@example.com";log("瀏覽器授權完成","取得權杖",d.then?"繼續同步":"設定頁顯示帳號");if(d.then)d.then()},
+ oaNo(){const d=cur();close_();msg(`未取得 ${d.who} 的授權，沒有變更任何設定。`);log("拒絕授權","維持未登入","訊息框")},
+ apply(){S.opt={...S.of};S.ofDirty=false;log("套用同步設定",S.opt.type,"儲存並通知");if(!S.keyring&&!S.secret&&S.opt.type!=="none"){A.secretAsk();return}toast("已儲存同步設定")},
+ secretAsk(){open_("nokey",{f:{how:S.secret||"install"}});log("儲存密碼","找不到系統鑰匙圈","詢問處理方式")},copyCmd(){log("複製指令","sudo apt install gnome-keyring","通知");toast("已複製指令")},
+ untoast(el){S.toasts=S.toasts.filter(t=>String(t.id)!==el.dataset.id)},
+ noop(){}
+};
+function pos(el,up){const w=$("#win").getBoundingClientRect(),r=el.getBoundingClientRect();return up?{x:r.right-w.left-190,b:w.bottom-r.top+2}:{x:r.left-w.left,y:r.bottom-w.top+3}}
+
+/* ---------- 畫面 ---------- */
+function dbList(){
+ if(S.loading)return `<div class="fill"><div class="empty" aria-live="polite">讀取資料庫清單… <span id="cnt">${S.loading.n}</span> / ${S.dbs.length}</div></div>`;
+ if(!S.dbs.length)return `<div class="fill"><div class="empty"><div class="big">${ic("wallet")}</div><h3>還沒有資料庫</h3>建立一個新的，或從備份檔還原。<div class="acts"><button class="btn p" data-act="dbCreate">建立</button><button class="btn" data-act="dbRestore">檔案還原</button></div></div></div>`;
+ return `<div class="scroll" data-k="db" data-n="3" role="listbox">${S.dbs.map((x,i)=>`<button class="row ${!S.multi&&i===S.cur?"sel":""}" data-act="db" data-ctx="db" data-i="${i}" role="option"><div class="dbrow">${S.multi?`<input type="checkbox" tabindex="-1" style="pointer-events:none" ${S.picked.has(i)?"checked":""}>`:""}<div style="min-width:0"><div class="d1">${tooNew(x)?esc(x.file)+ic("triangle-alert"):esc(dbName(x))+(x.ro?ic("lock"):"")}</div><div class="d2">${tooNew(x)?"需要更新程式":esc(x.file)}</div></div></div></button>`).join("")}</div>`;
+}
+function master(){
+ const one=S.cur>=0,ro=one&&db().ro;
+ const p=S.multi?[...(S.picked.size?["dbDelMany","dbBackupMany"]:[]),"dbCancel"]:["dbSelect","dbCreate","dbRestore"];
+ const s=S.multi||!one?[]:["dbDel","dbRename",ro?"!dbDesc":"dbDesc","dbBackup"];
+ const bar=cmdbar("db",p,s,S.multi?17:4);
+ return `<section class="master"><div class="ptop ${S.loading?"on":""}" ${phase(S.loading)} data-busy="${S.loading?1:0}"></div>${dbList()}${bar}</section>`;
+}
+const group=l=>{const g=[];for(const r of l){const m=Math.floor(r.date/1e8);if(!g.length||g[g.length-1].m!==m)g.push({m,l:[]});g[g.length-1].l.push(r)}return g};
+const mean=(l,n)=>{const v=l.map(r=>r[n]).filter(x=>x>0);return v.length?avg(v):0};
+const brief=(k,r)=>k==="bw"?(r.weight?num(r.weight):""):k==="bp"?`${r.sys||"–"}/${r.dia||"–"}`:r.glu?`${num(r.glu)}（${MEAL[r.meal]}）`:"";
+const monName=m=>`${Math.floor(m/100)} ${MONTH[m%100-1]}`;
+const monBtn=(g,i)=>`<div class="gbar" ${i?"":'data-n="6"'}><button data-act="mon" data-m="${g.m}">${monName(g.m)}</button></div>`;
+function recView(){
+ const l=recs(),kd=S.tab,K=KIND[kd],ro=isRO(),has=l.some(t=>t.id===S.sel),r=db().range,table=asTable(kd),fresh=!total(db());let h="";
+ const filter=(ro?`<div class="filter">${ic("lock")}<span>${roWhy()}。</span><button class="gh" data-act="saveas">另存成新格式</button></div>`:"")+(r?`<div class="filter">${ic("funnel")}<span>${n2s(r.from)} – ${n2s(r.to)}</span><button class="gh" data-act="clearRange">清除</button></div>`:"");
+ const attrs=t=>`data-act="row" data-dbl="modify" data-ctx="t" data-no="${t.id}"`,cls=t=>t.id===S.sel?"sel":"";
+ if(S.dload)h=`<div class="fill"><div class="empty" aria-live="polite"><h3>讀取紀錄中…</h3>已讀取 <span id="cnt">${S.dload.n.toLocaleString()}</span> 筆</div></div>`;
+ else if(!l.length)h=!ro&&!r?`<div class="fill" data-n="16"><div class="empty"><div class="big">${ic(K.ic)}</div><h3>還沒有${K.n}紀錄</h3>新增第一筆${fresh?"，或用同步從遠端取回":""}。<div class="acts"><button class="btn p" data-act="create">新增${K.n}紀錄</button>${fresh?`<button class="btn" data-act="sync">從遠端同步</button>`:""}</div></div></div>`:`<div class="fill"><div class="empty">沒有符合的資料。</div></div>`;
+ else if(S.months)h=`<div class="scroll" data-k="months">${group(l).map(g=>`<button class="row" data-act="mon" data-m="${g.m}"><div class="d1">${monName(g.m)}</div><div class="d2">${g.l.length} 筆</div></button>`).join("")}</div>`;
+ else{
+  const fs=K.f,dec=Object.fromEntries(fs.map(f=>[f[0],Math.max(...l.map(x=>(num(x[f[0]]||0).split(".")[1]||"").length))])),val=(t,n)=>t[n]?t[n].toFixed(dec[n]):"";
+  if(table){ // 多出來的寬度一半給數值欄（每欄最多 80），其餘給補充說明
+   const M=MINW[kd],more=Math.floor((paneW()-needW(kd))/2/fs.length),w=n=>Math.max(M[n],Math.min(80,M[n]+more)),many=w("ifat")<72,head=n=>many&&n.length===4?`${n.slice(0,2)}<br>${n.slice(2)}`:n;
+   h=`<div class="scroll" data-k="t"><table class="dt fx ${many?"many":""}"><colgroup><col style="width:${M.date}px">${fs.map(f=>`<col style="width:${w(f[0])}px">`).join("")}${kd==="bg"?`<col style="width:${M.meal}px">`:""}<col></colgroup><thead><tr><th data-n="7">日期時間</th>${fs.map(f=>`<th class="m">${head(f[1])}</th>`).join("")}${kd==="bg"?"<th>飯前/飯後</th>":""}<th>補充說明</th></tr></thead><tbody>${group(l).map(g=>`<tr class="g" data-mon="${g.m}"><td colspan="${fs.length+2+(kd==="bg"?1:0)}"><button data-act="mon" data-m="${g.m}">${monName(g.m)}</button></td></tr>`+g.l.map(t=>`<tr class="t ${cls(t)}" ${attrs(t)}><td class="nw">${when(t)}</td>${fs.map(f=>`<td class="m">${val(t,f[0])}</td>`).join("")}${kd==="bg"?`<td>${MEAL[t.meal]}</td>`:""}<td>${esc(t.comment)}</td></tr>`).join("")).join("")}</tbody></table></div>`;
+  }else{ // 窄版：同原版，欄位名稱固定在上方，每筆只有數值和補充說明，位置和上方對齊
+   const cols={bw:5,bp:3,bg:2}[kd],names=fs.map(f=>f[1]);if(kd==="bg")names.push("飯前/飯後");
+   h=`<div class="scroll" data-k="t"><div class="ogh" data-n="7" style="--c:${cols}">${names.map(n=>`<span>${n}</span>`).join("")}</div>${group(l).map((g,i)=>`<div data-mon="${g.m}">${monBtn(g,i)}</div>`+g.l.map(t=>`<div class="row nr ${cls(t)}" tabindex="0" ${attrs(t)}><div class="hd"><span>${when(t)}</span>${t.comment?`<span class="cm">${esc(t.comment)}</span>`:""}</div><div class="og" style="--c:${cols}">${fs.map(f=>`<span>${val(t,f[0])}</span>`).join("")}${kd==="bg"?`<span>${MEAL[t.meal]}</span>`:""}</div></div>`).join("")).join("")}</div>`;
+  }
+ }
+ const q=ro?"!":"";let pri=[q+"create","month","range","sync"],sec=[q+"imp","saveas","csv","stats",...(has?["as","del","modify"].map(i=>q+i):[])];
+ if(S.dload){pri=pri.map(i=>"!"+un(i));sec=[]}
+ const last=l[l.length-1],lead=!S.narrow&&!S.months&&l.length&&!S.dload?`<div class="lead"><span>${l.length} 筆</span><span>最新 <b>${brief(kd,last)}</b></span></div>`:"";
+ return filter+h+cmdbar("t",pri,sec,4,lead);
+}
+/* ---------- 統計 ---------- */
+function statRows(kd,l){const K=KIND[kd],src_=kd==="bg"?MEAL.map((n,i)=>[String(i),n,l.filter(r=>r.meal===i&&r.glu>0).map(r=>[r,r.glu])]):K.f.map(f=>[f[0],f[1],l.filter(r=>r[f[0]]>0).map(r=>[r,r[f[0]]])]);
+ return src_.filter(x=>x[2].length).map(([id,n,p])=>{const v=p.map(x=>x[1]);return {id,n,p,min:Math.min(...v),max:Math.max(...v),now:v[v.length-1],avg:avg(v)}})}
+function chart(rows){ // 單純的折線圖；gpui-component 的 LineChart 做得到同樣的內容
+ const W=700,H=190,L=44,B=24,T=10,all=rows.flatMap(r=>r.p),t=r=>n2d(day(r)).getTime()+(Math.floor(r.date/1e4)%100*60+Math.floor(r.date/100)%100)*6e4;
+ let lo=Math.min(...all.map(p=>p[1])),hi=Math.max(...all.map(p=>p[1]));const pad=(hi-lo)*.12||1;lo-=pad;hi+=pad;
+ const step=[.1,.2,.5,1,2,5,10,20,50,100,200,500].find(s=>(hi-lo)/s<=5)||1000,a=Math.min(...all.map(p=>t(p[0]))),b=Math.max(...all.map(p=>t(p[0]))),x=r=>b===a?(L+W)/2:L+8+(t(r)-a)/(b-a)*(W-L-20),y=v=>T+(hi-v)/(hi-lo)*(H-T-B),ys=[];
+ for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)ys.push(+v.toFixed(2));
+ const xs=b===a?[[(L+W)/2,a]]:[0,1,2,3].map(i=>[L+8+i/3*(W-L-20),a+(b-a)*i/3]),C_=["var(--blue)","var(--ok)"];
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${rows.map(r=>r.n).join("、")}的變化">${ys.map(v=>`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--bd)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${num(v)}</text>`).join("")}${xs.map(([px,v],i)=>{const d=new Date(v);return `<text x="${px}" y="${H-6}" text-anchor="${b===a?"middle":i===0?"start":i===3?"end":"middle"}">${d.getMonth()+1}/${d.getDate()}</text>`}).join("")}${rows.map((r,i)=>`<polyline fill="none" stroke="${C_[i]}" stroke-width="2" stroke-linejoin="round" points="${r.p.map(p=>`${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ")}"/>${r.p.length<=60?r.p.map(p=>`<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="3" fill="${C_[i]}"/>`).join(""):""}${r.p.length<=400?r.p.map(p=>`<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="8" fill="transparent"><title>${when(p[0])}　${r.n} ${num(p[1])}</title></circle>`).join(""):""}`).join("")}</svg>${rows.length>1?`<div class="lgd">${rows.map((r,i)=>`<span><i style="background:${C_[i]}"></i>${r.n}</span>`).join("")}</div>`:""}`;
+}
+function statView(){const l=recs(),r=db().range,kd=S.tab,rows=statRows(kd,l),from=r?r.from:day(l[0]),to=r?r.to:day(l[l.length-1]);
+ const one=rows.find(x=>x.id===S.stSel)||rows[0],both=kd==="bp"&&one&&["sys","dia"].includes(one.id),shown=both?rows.filter(x=>["sys","dia"].includes(x.id)):[one],dec=x=>Math.max(...x.p.map(p=>(num(p[1]).split(".")[1]||"").length));
+ return `<div class="scroll" data-k="st"><div class="sthead"><span>從 ${n2s(from)}</span><span>到 ${n2s(to)}</span><span>${l.length} 筆</span></div>
+ ${rows.length?`<table class="dt st" data-n="12"><thead><tr><th></th><th class="m">最低</th><th class="m">最新</th><th class="m">最高</th><th class="m">平均</th></tr></thead><tbody>${rows.map(x=>`<tr class="t ${shown.includes(x)?"sel":""}" data-act="stRow" data-id="${x.id}"><td>${x.n}</td>${[x.min,x.now,x.max].map(v=>`<td class="m">${v.toFixed(dec(x))}</td>`).join("")}<td class="m">${x.avg.toFixed(2)}</td></tr>`).join("")}</tbody></table><div class="chartbox" data-n="13"><h4>${both?"收縮壓和舒張壓":one.n}</h4>${chart(shown)}</div>`:`<div class="empty">沒有符合的資料。</div>`}</div>`}
+function detail(){const p=topPage();
+ if(!p)return `<section class="detail"><div class="fill"><div class="empty">${S.dbs.length?"從左側選擇一個資料庫":""}</div></div></section>`;
+ if(p.k==="update")return `<section class="detail"><div class="ptop"></div><div class="fill" data-n="21"><div class="empty"><div class="big">${ic("triangle-alert")}</div><h3>請更新程式才能開啟這個檔案</h3>「${esc(db().file)}」是由較新版本的程式建立的。為了避免顯示錯誤的數值，這個版本不會讀取它的內容，檔案也不會被更改。<table class="dt" style="margin:16px auto 0;width:auto;text-align:left"><tr><td>檔案格式</td><td class="m">版本 ${db().ver}</td></tr><tr><td>這個程式支援到</td><td class="m">版本 ${VER}</td></tr></table><div class="acts"><button class="btn p" data-act="getUpdate">${ic("external-link")}前往下載頁</button></div></div></div></section>`;
+ const tabs=`<div class="piv" role="tablist" data-n="5">${KS.map(v=>`<button role="tab" data-act="tab" data-v="${v}" aria-selected="${S.tab===v}">${ic(KIND[v].ic)}${KIND[v].n}</button>`).join("")}</div>`;
+ return `<section class="detail"><div class="ptop ${S.dload?"on":""}" ${phase(S.dload)}></div>${p.k==="db"?tabs+recView():statView()}</section>`}
+function optSheet(){const o=S.of,i=(n,l,t="text")=>`<label class="fl"><span>${l}</span><input class="in1" id="o-${n}" data-opt="${n}" type="${t}" value="${esc(o[n])}" autocomplete="off"></label>`;
+ const acct=(t,who)=>S.opt[t]?`<div class="al">${ic("circle-check")}<div>${esc(S.opt[t])}</div><button class="gh" data-act="logout" data-t="${t}">登出</button></div>`:`<button class="btn" data-act="login" data-t="${t}">${ic("external-link")}使用瀏覽器登入 ${who}</button>`;
+ const g={ftp:`<div class="grp" data-n="20"><h4>FTP設定</h4>${i("host","主機名稱或IP位址")}<label class="fl"><span>加密方式</span><select id="o-enc" data-opt="enc">${[["explicit","FTPS 明確式 TLS（建議）"],["implicit","FTPS 隱含式 TLS"],["none","不加密（FTP）"]].map(([v,t])=>`<option value="${v}" ${o.enc===v?"selected":""}>${t}</option>`).join("")}</select></label>${o.enc==="none"?alertBox("w","帳號、密碼和紀錄內容會以明文傳送。"):""}${i("port","連接埠")}${i("user","使用者名稱")}${i("pass","密碼","password")}${i("dir","資料庫檔案目錄")}</div>`,
+  google:`<div class="grp" data-n="19"><h4>Google Drive設定</h4>${acct("google","Google")}${i("gdir","資料庫檔案目錄")}</div>`,ms:`<div class="grp" data-n="19"><h4>Microsoft OneDrive設定</h4>${acct("ms","Microsoft")}${i("mdir","資料庫檔案目錄")}</div>`,none:"",
+  sftp:`<div class="grp" data-n="20"><h4>SFTP設定</h4>${i("shost","主機名稱或IP位址")}${i("sport","連接埠")}${i("suser","使用者名稱")}<label class="fl"><span>登入方式</span><select id="o-sauth" data-opt="sauth">${[["pass","密碼"],["key","金鑰檔"]].map(([v,t])=>`<option value="${v}" ${o.sauth===v?"selected":""}>${t}</option>`).join("")}</select></label>${o.sauth==="key"?`${i("skey","金鑰檔")}<button class="btn" data-act="pickKey">${ic("folder-open")}選擇檔案</button>${i("sphrase","金鑰密碼（沒有就留白）","password")}`:i("spass","密碼","password")}${i("sdir","資料庫檔案目錄")}</div>`};
+ return `<div style="padding:12px 15px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1"><button class="btn p" id="apply" data-act="apply" ${S.ofDirty?"":"disabled"}>套用</button>${[["none","停用"],["ftp","使用FTP / FTPS"],["sftp","使用SFTP"],["google","使用Google Drive"],["ms","使用Microsoft OneDrive"]].map(([v,t])=>`<label class="ck"><input type="radio" name="otype" data-opt="type" value="${v}" ${o.type===v?"checked":""}>${t}</label>`).join("")}${!S.keyring&&S.secret&&o.type!=="none"?`<div class="al">${ic("lock")}<div style="flex:1">密碼：${S.secret==="file"?"存在檔案（未加密）":"不記住"}</div><button class="gh" data-act="secretAsk">變更</button></div>`:""}${g[o.type]}</div>`}
+function sheet(){if(!S.sheet)return "";
+ if(S.sheet==="nav")return `<div class="cover" data-act="shade"><div class="sheet" data-n="2" data-act="noop"><button class="nav" data-act="shade" aria-label="關閉選單">${ic("menu")}</button><button class="nav" data-act="goSync" title="設定程式的同步選項">${ic("settings")}同步設定</button><button class="nav" data-act="goAbout" title="顯示這個程式的說明">${ic("info")}關於</button></div></div>`;
+ return `<div class="cover" data-act="shade"><div class="sheet rt" data-n="10" data-act="noop">${S.sheet==="sync"?optSheet():`<div style="padding:16px"><div style="font-size:24px">簡易健康紀錄簿</div><p>版本：原型<br>Copyright © 2014-2026 Chien-Hong Chan</p><p>簡易健康紀錄簿是一個簡易的健康數據紀錄程式。</p><p>參觀網頁</p><p>寄信給我</p></div>`}</div></div>`}
+function dialogs(){return S.dlgs.map((d,i)=>{const x=D[d.k],t=x.t(d),last=i===S.dlgs.length-1,v=x.v?x.v(d):{ok:true},[ot,oc]=x.okT?x.okT(d):["確定","p"];
+ return `<div class="cover dl" ${last?"":"inert"}><div class="dlg ${d.kind==="bw"?"wd":""}" role="dialog" aria-modal="true" aria-label="${esc(t||"訊息")}" ${x.n?`data-n="${x.n}"`:""}>${t?`<h3>${esc(t)}</h3>`:'<div style="height:10px"></div>'}<div class="c" ${d.busy?"inert":""}>${x.body(d)}</div><div class="f">${x.foot&&x.foot(d)||`${x.extra?x.extra(d):""}<button class="btn ${oc}" id="dok" ${phase(d.busy&&d.job)} data-act="dlgOk" ${v.ok&&!d.busy?"":"disabled"}>${d.busy?ic("loader-circle","spin"):""}${ot}</button><button class="btn" data-act="dlgNo" ${d.busy&&!d.job?"disabled":""}>取消</button>`}</div></div></div>`}).join("")}
+function menu(){const m=S.menu;if(!m)return "";if(!m.items.length)return "";
+ return `<div class="menu" role="menu" data-n="8" style="left:${Math.max(4,m.x)}px;${m.b?`bottom:${m.b}px`:`top:${m.y}px`}">${m.items.map(mi).join("")}</div>`}
+
+function render(){
+ const w=$("#win"),sc={},ae=document.activeElement,keep=ae&&w.contains(ae)&&ae.id?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
+ $$("[data-k]",w).forEach(e=>sc[e.dataset.k]=e.scrollTop);const ds=$(".dlg .c",w)?.scrollTop,ss=$(".sheet.rt>div",w)?.scrollTop;
+ const n=S.narrow,bk=!!topPage();
+ w.className=`win B ${view.theme} ${n?"narrow":""} ${view.pins==="on"?"pins":""}`;
+ const back=bk?`<button class="gh" data-act="back" aria-label="返回" title="返回（Alt+←）">${ic("arrow-left")}</button>`:"",ham=`<button class="gh" data-act="nav" aria-label="選單">${ic("menu")}</button>`;
+ w.innerHTML=`<div class="tbar" data-n="1">${ham+back}<div class="ttl">${esc(title())}<small>簡易健康紀錄簿</small></div><span class="wc">${ic("minus")}</span><span class="wc">${ic("square")}</span><span class="wc">${ic("x")}</span></div>`+
+  `<div class="body">${n?(bk?detail():master()):master()+detail()}</div>`+sheet()+dialogs()+menu()+
+  `<div class="toasts" aria-live="polite">${S.toasts.map(t=>`<div class="toast ${t.k}" data-n="15">${ic(t.k==="e"?"circle-x":"circle-check")}<div>${esc(t.msg)}</div><button class="gh" data-act="untoast" data-id="${t.id}" aria-label="關閉">${ic("x")}</button></div>`).join("")}</div>`;
+ $$("[data-k]",w).forEach(e=>{if(sc[e.dataset.k])e.scrollTop=sc[e.dataset.k]});if(ds&&$(".dlg .c",w))$(".dlg .c",w).scrollTop=ds;if(ss&&$(".sheet.rt>div",w))$(".sheet.rt>div",w).scrollTop=ss;
+ if(S.menu?.bar){const c=$(".cmd.open",w),m=$(".menu",w);if(c&&m)m.style.bottom=w.clientHeight-(c.getBoundingClientRect().top-w.getBoundingClientRect().top)+"px"}
+ const box=$('[data-k="t"]',w);
+ if(box&&S.jump){const e=$(`[data-mon="${S.jump}"]`,box);if(e)box.scrollTop+=e.getBoundingClientRect().top-box.getBoundingClientRect().top-($("thead,.ogh",box)?.offsetHeight||0);S.jump=null}
+ if(box&&S.reveal){const e=$(`[data-no="${S.reveal}"]`,box);if(e)box.scrollTop+=e.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/2;S.reveal=null}
+ if(box&&S.end){box.scrollTop=1e6;S.end=false}
+ const dl=$$(".dlg",w).pop();
+ if(S.focusId){$("#"+S.focusId,w)?.focus();S.focusId=null;S.focus=false}
+ else if(S.focus&&dl){(($("input:not([readonly]):not(:disabled):not([type=date]),select:not(:disabled)",dl))||$(".btn.p",dl)||$(".btn",dl))?.focus({preventScroll:true});S.focus=false}
+ else if(keep){const e=document.getElementById(keep.id);if(e){e.focus({preventScroll:true});try{if(keep.s!=null)e.setSelectionRange(keep.s,keep.e)}catch{}}}
+ if(rt==="notes")drawPane();
+}
+function act(el,ev){const a=el.dataset.act;if(!A[a])return;const m=S.menu;if(!["more"].includes(a)){S.menu=null;S.open=null}
+ A[a](el,ev);if(S.menu===m&&m)S.menu=null;if(!m||!m.ctx)S.ctxDb=undefined;render()}
+
+/* ---------- 事件 ---------- */
+const win=$("#win");
+win.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(el&&win.contains(el)&&!el.disabled){if(el.dataset.act==="noop")return;act(el,e)}else if(S.menu&&!e.target.closest(".menu")){S.menu=null;S.open=null;render()}});
+win.addEventListener("dblclick",e=>{const el=e.target.closest("[data-dbl]");if(!el||!el.dataset.dbl)return;if(!isRO()){A[el.dataset.dbl]();render()}else if(el.dataset.no){A.view();render()}});
+win.addEventListener("contextmenu",e=>{e.preventDefault();const el=e.target.closest("[data-ctx]");if(!el||S.dlgs.length||S.sheet)return;const r=win.getBoundingClientRect(),k=el.dataset.ctx;let items;S.open=null;
+ if(k==="db"){if(S.multi)return;S.ctxDb=+el.dataset.i;items=["dbDel","dbRename",S.dbs[S.ctxDb].ro?"!dbDesc":"dbDesc","dbBackup"]}
+ else{const q=isRO()?"!":"";S.sel=+el.dataset.no;items=["as","del","modify"].map(i=>q+i)}
+ S.menu={x:Math.min(e.clientX-r.left,r.width-185),y:Math.min(e.clientY-r.top,r.height-40*items.length-14),items,ctx:true};log("右鍵",k==="db"?S.dbs[S.ctxDb].file:when(recs().find(t=>t.id===S.sel)),"快速選單");render()});
+win.addEventListener("mouseover",e=>{const c=e.target.closest(".dt.fx td,.nr .cm");if(c)c.title=c.scrollWidth>c.clientWidth+1||c.scrollHeight>c.clientHeight+1?c.textContent.trim():""});
+function upd(e){const t=e.target;
+ if(t.dataset.opt){if(t.dataset.opt==="type"&&true){if(JSON.stringify({...S.of,type:0})!==JSON.stringify({...S.opt,type:0}))log("切換同步方式","捨棄未套用的修改","其他方式維持上次套用的內容");S.of={...S.opt}}
+  S.of[t.dataset.opt]=t.value;S.ofDirty=JSON.stringify(S.of)!==JSON.stringify(S.opt);if(t.dataset.opt==="enc"){if(t.value==="implicit"&&S.of.port==="21")S.of.port="990";else if(t.value!=="implicit"&&S.of.port==="990")S.of.port="21"}
+  if(t.tagName==="SELECT"||t.type==="radio")render();else $("#apply").disabled=!S.ofDirty;return}
+ const d=cur();if(!d||!t.name)return;const full=t.type==="checkbox"||t.type==="radio";
+ d.f[t.name]=t.type==="checkbox"?t.checked:t.value;d.seen.add(t.name);
+ if(full){render();return}
+ const x=D[d.k];if(!x.v)return;const v=x.v(d),dl=$$(".dlg",win).pop(); // 只更新驗證結果，不重畫，輸入法組字才不會中斷
+ $$("[data-err]",dl).forEach(em=>{const n=em.dataset.err,m=d.seen.has(n)&&v.e[n]||"";em.textContent=m;$("#f-"+n,dl).classList.toggle("bad",!!m)});
+ const i=$("[data-info]",dl);if(i){i.textContent=v.info||"";i.classList.toggle("warn",!!v.warn)}const ok=$("#dok",dl);if(ok)ok.disabled=!v.ok||!!d.busy}
+win.addEventListener("input",upd);
+document.addEventListener("keydown",e=>{if(e.isComposing||e.keyCode===229)return;const d=cur(),inW=win.contains(document.activeElement)||document.activeElement===document.body;if(!inW)return;
+ if(e.key==="Escape"){if(S.menu){S.menu=null;S.open=null}else if(d)A.dlgNo();else if(S.sheet)S.sheet=null;else if(S.multi)A.dbCancel();else return;e.preventDefault();render();return}
+ if(d){if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();A.dlgOk();render()}return}
+ if(!topPage()||S.sheet)return;
+ if(e.altKey&&e.key==="ArrowLeft"){e.preventDefault();A.back();render();return}
+ if(!S.months&&topPage().k==="db"){
+  if(e.ctrlKey&&e.key.toLowerCase()==="g"){e.preventDefault();A.stats();render()}
+  else if(e.ctrlKey&&["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();const v=KS[KS.indexOf(S.tab)+(e.key==="ArrowRight"?1:-1)];if(v){A.tab({dataset:{v}});render()}}
+  else if(e.key==="Delete"&&S.sel){A.del();render()}
+  else if(["ArrowDown","ArrowUp"].includes(e.key)){const l=recs(),i=l.findIndex(t=>t.id===S.sel),n=l[Math.max(0,Math.min(l.length-1,i+(e.key==="ArrowDown"?1:-1)))];if(n){e.preventDefault();S.sel=n.id;render();$(`[data-no="${n.id}"]`,win)?.scrollIntoView({block:"nearest"})}}
+  else if(e.key==="Enter"&&S.sel&&document.activeElement===document.body){isRO()?A.view():A.modify();render()}}
+ });
+new ResizeObserver(()=>{const n=win.offsetWidth<720;if(S&&n!==S.narrow){S.narrow=n;log("視窗寬度",n?"小於 720":"720 以上",n?"改為單欄":"改為雙欄");render()}else if(S&&topPage()?.k==="db"&&!S.months&&!S.dlgs.length&&paneW()!==S.pw){const t=asTable(S.tab);if(S.table!==undefined&&t!==S.table)log("清單寬度",`${KIND[S.tab].n}表格需要 ${needW(S.tab)}，現在 ${paneW()}`,t?"改為表格":"改為窄版");S.table=t;S.pw=paneW();render()}}).observe(win);
+
+/* ---------- 標註 ---------- */
+const N={
+1:["標題列與返回","系統標題列；返回鍵由系統放在左上角","TitleBar + Button（ghost）","和簡易記帳本相同。"],
+2:["導覽","SplitView（Overlay，240px）","Sheet，從左側開啟","和簡易記帳本相同：同步設定、關於。"],
+3:["資料庫清單","ListView，固定 320px","List","和簡易記帳本相同。"],
+4:["指令列","CommandBar，在下方；更多指令收在「…」","Toolbar + DropdownMenu","按鈕順序同原版：建立、選擇月份、顯示範圍、同步。下方同時顯示筆數和最新的數值。"],
+5:["三種紀錄","Pivot，圖示在上文字在下","TabBar（underline）","圖示換成體重計、心跳、血滴，比原版的通用符號容易分辨。"],
+6:["月份標題","ListView 的群組項目，點一下切到月份清單","List 的 section header","同原版，只有月份；平均只在統計頁。"],
+7:["紀錄清單","每筆兩到三行，欄位名稱固定在最上方，數值要對照位置看","DataTable；窄版是 VirtualList 自訂列","每一欄都有最小寬度，放得下就用表格，放不下就用窄版。窄版同原版：名稱固定在上方，每筆只有數值和補充說明。"],
+8:["快速選單","MenuFlyout；右鍵或長按","ContextMenu / DropdownMenu","唯讀時停用並說明原因。"],
+9:["紀錄對話框","ContentDialog；體重有 13 個欄位，直排要捲動","Dialog + DatePicker + TimeField + Input","改成兩欄，一個畫面放得下；沒有量的欄位留空白，不用先刪掉 0.0。"],
+10:["設定面板","右側 SplitView（320px）","Sheet，從右側開啟","和簡易記帳本相同。"],
+11:["同步","ContentDialog + ProgressBar","Dialog + Progress","和簡易記帳本相同。"],
+12:["統計表","ListView 排成表格","Table","欄位順序同原版：最低、最新、最高、平均。完全沒有資料的項目不列出。"],
+13:["趨勢圖","沒有","LineChart","點表格的某一列就換成那一項；收縮壓和舒張壓畫在同一張。"],
+15:["訊息與通知","MessageDialog","AlertDialog / Notification","成功用通知，不必按確定。"],
+16:["沒有紀錄","空白清單","Empty + Button","直接放上可以按的下一步。"],
+17:["多選","ListView SelectionMode=Multiple","List + Checkbox","和簡易記帳本相同。"],
+18:["顯示範圍","ContentDialog","Dialog + DatePicker","三種紀錄共用同一個範圍。"],
+19:["Google／Microsoft 登入","內嵌 WebView","系統瀏覽器 + 本機回呼","和簡易記帳本相同。"],
+20:["FTPS／SFTP","只有 FTP","Select + Input；憑證和指紋用 Alert + Dialog","和簡易記帳本相同。"],
+21:["檔案版本較新","直接從清單隱藏","Empty + Button（獨立頁面）","和簡易記帳本相同。"],
+22:["密碼保管","明文存在設定裡","Dialog + Radio","和簡易記帳本相同。"]};
+function drawPane(){$$("[data-rt]").forEach(b=>b.setAttribute("aria-selected",b.dataset.rt===rt));const p=$("#pane");
+ if(rt==="log"){p.innerHTML=logs.length?logs.map(l=>`<div class="lg"><b>${esc(l.a)}</b> <span style="color:var(--shm)">${l.t}</span><div>狀態：${esc(l.st)}</div><div>畫面：${esc(l.ui)}</div></div>`).join(""):"操作視窗後，這裡會列出每一步的狀態變化。";return}
+ const ids=[...new Set($$("[data-n]",win).map(e=>+e.dataset.n))].sort((a,b)=>a-b);
+ p.innerHTML=ids.map(i=>`<div class="note" data-note="${i}"><h3><span class="num">${i}</span>${N[i][0]}</h3><dl><dt>WinRT</dt><dd>${N[i][1]}</dd><dt>gpui</dt><dd>${N[i][2]}</dd><dt>說明</dt><dd>${N[i][3]}</dd></dl></div>`).join("")}
+$("#pane").addEventListener("mouseover",e=>{const n=e.target.closest("[data-note]")?.dataset.note;$$(".hl",win).forEach(x=>x.classList.remove("hl"));if(n)$$(`[data-n="${n}"]`,win).forEach(x=>x.classList.add("hl"))});
+$("#pane").addEventListener("mouseleave",()=>$$(".hl",win).forEach(x=>x.classList.remove("hl")));
+$$("[data-rt]").forEach(b=>b.onclick=()=>{rt=b.dataset.rt;drawPane()});
+
+/* ---------- 情境 ---------- */
+const go=(f,i=0,tab="bw")=>{openDb(i);S.tab=tab;S.end=true;f&&f()};
+const pick=p=>{const t=[...recs()].reverse().find(p);S.sel=t.id;return t};
+const CASES=[
+["清單",[
+ ["db-open","體重","點左側可以換資料庫，上方切換三種紀錄。拖曳視窗右下角改變寬度，或用上方的「寬視窗／中／窄」，看清單何時改成窄版。","",()=>go()],
+ ["rec-all","體重：10 項都有","體重計比較完整的情形。","",()=>go(null,1)],
+ ["rec-bp","血壓","上方切到「中」：血壓還是表格，體重已經是窄版。","",()=>go(null,1,"bp")],
+ ["rec-bg","血糖","一般、飯前、飯後是獨立的一欄。","",()=>go(null,1,"bg")],
+ ["rec-months","月份清單","點月份會跳到該月。","",()=>go(()=>{S.months=true},1,"bp")],
+ ["rec-tab","開啟時的分頁","原版每次開啟資料庫都從「體重」開始。","",()=>go(null,1,"bp")],
+ ["rec-long","補充說明很長","表格固定一行，滑鼠停留看全文；窄版最多兩行。","",()=>go(()=>{db().rec.bw.push({id:99999,date:TODAY*1e6+213000,weight:68.6,fat:23.8,bmi:22.7,comment:"晚餐後量的，今天和同事聚餐吃到飽，水喝很多，所以數字可能偏高，明天早上空腹再量一次比較準"})})],
+ ["rec-empty","還沒有紀錄","剛建立的資料庫。三種紀錄各有自己的提示。","",()=>{S.dbs.push({file:"new.db",desc:"媽媽",ro:false,range:null,rec:{bw:[],bp:[],bg:[]}});go(null,4,"bp")}],
+ ["rec-big","大量資料","模擬 48,200 筆，讀取時可以先切到別的資料庫。讀完後原型只放 1,500 筆代表。","",()=>{const n=new Date(),bp=[];for(let i=0;i<1500;i++)bp.push({id:i+1,date:d2n(new Date(n.getFullYear(),n.getMonth(),n.getDate()-1499+i))*1e6+73000,sys:118+(i*7)%17,dia:74+(i*5)%11,pulse:62+(i*3)%13,comment:""});S.dbs.push({file:"big.db",desc:"十年紀錄",ro:false,range:null,big:48200,rec:{bw:[],bp,bg:[]}});openDb(4);S.tab="bp"}],
+ ["rec-key","快速鍵","在清單上可以試：Ctrl+←／→ 切換分頁、上下鍵選取、Enter 修改、Delete 刪除、Alt+← 返回、Ctrl+G 統計。（Ctrl+N、Ctrl+數字會被瀏覽器拿走，原型不能試）","",()=>go(()=>pick(()=>true))]]],
+["新增與修改",[
+ ["new-bw","新增體重","日期時間預設現在。填好按儲存或 Enter，同原版：存完就關閉。","",()=>go(()=>A.create())],
+ ["new-bp","新增血壓","預先填了收縮壓 80、舒張壓 120，把收縮壓改成 130 試試。","",()=>go(()=>{A.create();Object.assign(cur().f,{sys:"80",dia:"120",pulse:"72"})},1,"bp")],
+ ["new-bg","新增血糖","飯前／飯後直接點選，不用展開選單。","",()=>go(()=>A.create(),1,"bg")],
+ ["new-unit","單位","資料庫只存數字，沒有記錄是公斤還是磅。原版把兩種都寫在欄位名稱旁邊。","",()=>go(()=>A.create(),1)],
+ ["new-bad","數字錯誤","改成正確的數字就能儲存。","",()=>go(()=>{A.create();const d=cur();Object.assign(d.f,{weight:"68.345",fat:"23.o"});d.seen.add("weight").add("fat");S.focusId="f-weight"})],
+ ["new-as","以此建立","複製上一筆的內容，日期時間改為現在。","",()=>go(()=>{pick(()=>true);A.as()},1,"bp")],
+ ["new-mod","修改","沒有量的欄位是空白。","",()=>go(()=>{pick(t=>t.weight);A.modify()})],
+ ["new-del","刪除","先確認內容再刪除，只列出有數值的欄位。","",()=>go(()=>{pick(t=>t.weight);A.del()})],
+ ["new-fail","寫入失敗","按儲存。內容會保留，不會關閉對話框。","",()=>go(()=>{S.out.save="fail";A.create();Object.assign(cur().f,{sys:"122",dia:"79",pulse:"68"})},0,"bp")]]],
+["統計和範圍",[
+ ["st-bw","體重分析","表格可以點，下面的圖會跟著換。滑鼠停在點上會顯示日期和數值。","",()=>go(()=>A.stats())],
+ ["st-bp","血壓分析","收縮壓和舒張壓畫在同一張圖；點「脈搏」會換成脈搏。","",()=>go(()=>A.stats(),1,"bp")],
+ ["st-bg","血糖分析","依一般、飯前、飯後分開。","",()=>go(()=>A.stats(),1,"bg")],
+ ["st-range","顯示範圍","範圍對三種紀錄都有效，換資料庫就清除。","",()=>go(()=>A.range(),1,"bp")],
+ ["st-ranged","已設定範圍","統計也只計算範圍內的紀錄。原版會漏掉最後一天的紀錄，新版會修正。","",()=>go(()=>{const n=new Date();db().range={from:d2n(new Date(n.getFullYear(),n.getMonth(),n.getDate()-29)),to:TODAY}},1,"bp")]]],
+["匯入匯出",[
+ ["io-import","匯入","選「爸爸」匯入，完成後再匯入一次：已存在的會略過。","",()=>go(()=>{A.imp();cur().f.file="1"})],
+ ["io-csv","匯出 CSV","只匯出目前這一種紀錄（同原版）。原版的時間用 12 小時制，晚上 8 點會寫成 08:00，新版改成 24 小時制。","",()=>go(()=>A.csv())]]],
+["沿用記帳本",[
+ ["db-normal","資料庫清單","右鍵有快速選單，也可以多選。","",()=>{}],
+ ["db-empty","第一次使用","沒有任何資料庫。","",()=>{S.dbs=[]}],
+ ["db-loading","讀取中","全部讀完後，清單一次出現。","",()=>{const o=S.loading={n:0,t0:performance.now()},f=()=>{if(S.loading!==o)return;if(++o.n>=S.dbs.length){S.loading=null;log("讀取資料庫清單","全部讀完","動畫停止");render()}else{count(o.n);later(f,1100)}};later(f,1100)}],
+ ["db-multi","多選","也可以直接按 Ctrl 或 Shift 點選；Esc 離開。","",()=>{S.multi=true;S.picked=new Set([1,2])}],
+ ["db-ro","唯讀檔案","版本 1 的檔案沒有腰圍欄位，只能檢視。雙擊可以看明細。","",()=>openDb(3)],
+ ["db-newer","需要更新程式","左側顯示檔名和警告圖示，右側是獨立頁面。","",()=>{S.dbs.push({file:"from-new-app.db",desc:"較新版本的檔案",ro:true,ver:3,range:null,rec:{bw:[],bp:[],bg:[]}});openDb(4)}],
+ ["sync-ok","同步：上傳成功","本機較新，上傳到遠端。進行中可以取消。","",()=>go(()=>startSync())],
+ ["sync-newer","同步：遠端較新","完成後體重會多一筆從手機新增的紀錄。","",()=>go(()=>{S.out.sync="newer";startSync()})],
+ ["sync-conflict","同步：兩邊都改過","先詢問，再用較新的覆蓋較舊的。","",()=>go(()=>{S.out.sync="conflict";startSync()})],
+ ["sync-vernew","同步：遠端格式較新","詢問要先更新程式，還是繼續同步。","",()=>go(()=>{S.out.sync="vernew";startSync()})],
+ ["sync-login","同步：密碼錯誤","按「同步設定」會直接打開設定。","",()=>go(()=>{S.out.sync="login";startSync()})],
+ ["sync-opt","同步設定","只顯示選到的方式。","",()=>go(()=>{S.sheet="sync";loadOpt()})],
+ ["about","關於","內容和簡易記帳本相同，只換名稱。","",()=>{S.sheet="about"}]]]];
+const SAME="和簡易記帳本的決定相同。";
+const DEC=Object.fromEntries(CASES[4][1].map(c=>[c[0],SAME]));
+Object.assign(DEC,{"new-fail":SAME+"錯誤訊息放在對話框內，保留已輸入的內容。","io-import":SAME+"代碼已存在就略過。","rec-big":SAME+"讀取時要有動畫，直到全部讀完。"});
+Object.assign(DEC,{"db-open": "表格列出全部欄位，每一欄有最小寬度；清單寬度小於總和就改用窄版，三種紀錄各自判斷。窄版同原版：欄位名稱在上方，每筆只有數值和補充說明。", "rec-months": "只有月份和筆數，不顯示平均；平均只在統計頁。", "rec-tab": "不記住，每次開啟資料庫都從「體重」開始。", "rec-key": "Ctrl+N 新增、Ctrl+Y 同步、Ctrl+G 統計；Ctrl+1、2、3 或 Ctrl+←／→ 切換三種紀錄，到最左或最右就停住。", "new-bw": "兩欄，沒有量的留空白，旁邊顯示「上次」的數值。體重必填，其他數值和補充說明可以不填。", "new-bp": "收縮壓和舒張壓必填，脈搏和補充說明可以不填。舒張壓大於或等於收縮壓時用錯誤的顏色提醒，但仍然可以儲存。", "new-bg": "血糖濃度必填。飯前／飯後預設「一般」。", "new-unit": "維持原版，兩種單位都寫在欄位名稱旁邊。", "new-bad": "小數最多兩位；基礎代謝、身體年齡和血壓只能輸入整數。", "st-bw": "加上趨勢圖。", "st-range": "快速選項：最近 30 天、最近 90 天、本月、今年。", "io-csv": "建議的檔名加上種類，例如 me-weight.csv。"});
+const ALL=CASES.flatMap(g=>g[1]);
+function setCase(id){const c=ALL.find(x=>x[0]===id)||ALL[0];view.id=c[0];S=fresh();logs=[];c[4]();S.focus=!!S.dlgs.length;
+ $("#hint").innerHTML=`<b>${esc(c[1])}</b><span>${c[2]||"直接操作看看。"}</span>${c[3]?`<b class="ask">待討論</b><span class="ask">${c[3]}</span>`:""}${DEC[c[0]]?`<b class="dec">已定案</b><span class="dec">${DEC[c[0]]}</span>`:""}`;
+ $$(".case").forEach(b=>b.setAttribute("aria-current",b.dataset.id===view.id));syncBar();render();if(rt==="log")drawPane()}
+function syncBar(){$$(".seg").forEach(s=>$$("button",s).forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view[s.dataset.set])));const h=`#${view.id}/${view.w}/${view.theme}`;if(location.hash!==h)history.replaceState(null,"",h)}
+function setW(){win.style.width=({mid:"820px",narrow:"420px"})[view.w]||"";win.style.height=""}
+$("#cases").innerHTML=CASES.map(([g,l])=>`<h2>${g}</h2>`+l.map(c=>`<button class="case" data-id="${c[0]}">${c[1]}${c[3]?'<span class="new">討論</span>':""}</button>`).join("")).join("");
+$("#cases").addEventListener("click",e=>{const b=e.target.closest(".case");if(b)setCase(b.dataset.id)});
+$$(".seg").forEach(s=>s.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=s.dataset.set;view[k]=b.dataset.v;if(k==="w")setW();syncBar();render()}));
+function fromHash(){const [id,w,th]=location.hash.slice(1).split("/");if(["wide","mid","narrow"].includes(w))view.w=w;if(["light","dark"].includes(th))view.theme=th;setW();setCase(id||"db-open")}
+addEventListener("hashchange",fromHash);fromHash();
+</script>
+</body>
+</html>

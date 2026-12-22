@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=EasyVocaBook
+Name[zh_TW]=簡易單字練習本
+Name[zh_CN]=简易单词练习本
+Comment=Collect and practice vocabulary
+Comment[zh_TW]=記錄和練習單字
+Comment[zh_CN]=记录和练习单词
+Exec=easyvocabook
+Icon=easyvocabook
+StartupWMClass=easyvocabook
+Categories=Education;Languages;
