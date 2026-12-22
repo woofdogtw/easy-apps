@@ -293,7 +293,7 @@ mod tests {
     fn uses_the_keyring_of_the_system() {
         let folder = tempfile::tempdir().unwrap();
         let file = folder.path().join("credentials.json");
-        let new = || Secrets::new("EasyVocaBook test", file.clone());
+        let new = || Secrets::new("easy-sync test", file.clone());
         new().save(Place::File, "a", "1").unwrap();
         new().save(Place::System, "b", "2").unwrap();
         assert!(!file.exists(), "the keyring is a better place");

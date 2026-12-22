@@ -247,10 +247,10 @@ pub fn sync_error(error: &sync::Error) -> String {
         Error::Damaged => t!("sync_error.damaged"),
         Error::RemoteInvalid => t!("sync_error.remote_invalid"),
         Error::LocalInvalid => t!("sync_error.local_invalid"),
-        Error::OtherLanguage => t!("sync_error.other_language"),
+        Error::Incompatible => t!("sync_error.other_language"),
         Error::LocalChanged => t!("sync_error.local_changed"),
         Error::Local(e) => t!("sync_error.local", error = e),
-        Error::Stopped(_) => t!("sync_error.stopped"),
+        Error::Stopped => t!("sync_error.stopped"),
     }
     .into_owned()
 }

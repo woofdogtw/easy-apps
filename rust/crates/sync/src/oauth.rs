@@ -3,19 +3,22 @@
 //! The browser sends the result to a port that only this computer can reach. What is kept is a
 //! token that gives access to the files, never the password. See RFC 8252 and RFC 7636.
 
-use super::{
+use crate::{
     Config, Error, Method, Result,
     background::{self, Background},
     config::Account,
     http::{self, Http},
     remote::{google, onedrive},
-    veil,
 };
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use reqwest::{RequestBuilder, Url};
 use serde::Deserialize;
 use sha2::{Digest as _, Sha256};
-use std::{net::Ipv6Addr, sync::Arc, time::Duration};
+use std::{
+    net::Ipv6Addr,
+    sync::{Arc, OnceLock},
+    time::Duration,
+};
 use tokio::{
     io::{AsyncReadExt as _, AsyncWriteExt as _},
     net::{TcpListener, TcpStream},
@@ -35,12 +38,21 @@ struct Client {
     secret: Option<String>,
 }
 
-/// A value from `build.rs`, if it was there when the program was built.
-macro_rules! built_in {
-    ($name:literal) => {
-        option_env!(concat!("HIDDEN_", $name))
-            .and_then(|hidden| veil::reveal(const { veil::tag($name) }, hidden))
-    };
+/// How the program is known to the services, see `oauth/README.md` of the app. `None` where it is
+/// not registered.
+#[derive(Debug, Default, Clone)]
+pub struct Clients {
+    pub google_id: Option<String>,
+    pub google_secret: Option<String>,
+    pub microsoft_id: Option<String>,
+}
+
+static CLIENTS: OnceLock<Clients> = OnceLock::new();
+
+/// Called once when the program starts. Without it, no service is available, except in tests with
+/// a test server.
+pub fn register(clients: Clients) {
+    let _ = CLIENTS.set(clients);
 }
 
 struct Service {
@@ -56,6 +68,7 @@ struct Service {
 
 /// `None` when this program was built without being registered at the service.
 fn service(config: &Config, method: Method) -> Option<Service> {
+    let clients = CLIENTS.get().cloned().unwrap_or_default();
     let client = |id: Option<String>, secret| {
         let is_test = config.test_server.is_some();
         let id = is_test.then(|| "test".into()).or(id)?;
@@ -73,10 +86,7 @@ fn service(config: &Config, method: Method) -> Option<Service> {
                 ("prompt", "select_account consent"),
             ],
             host: "127.0.0.1",
-            client: client(
-                built_in!("SYNC_GOOGLE_CLIENT_ID"),
-                built_in!("SYNC_GOOGLE_CLIENT_SECRET"),
-            )?,
+            client: client(clients.google_id, clients.google_secret)?,
         }),
         Method::OneDrive => Some(Service {
             authorize: "https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize",
@@ -84,7 +94,7 @@ fn service(config: &Config, method: Method) -> Option<Service> {
             scope: "offline_access Files.ReadWrite",
             parameters: &[("prompt", "select_account")],
             host: "localhost",
-            client: client(built_in!("SYNC_MICROSOFT_CLIENT_ID"), None)?,
+            client: client(clients.microsoft_id, None)?,
         }),
         Method::Off | Method::Ftp | Method::Sftp => None,
     }

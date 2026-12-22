@@ -1,7 +1,7 @@
 //! FTP, with or without TLS.
 
 use super::{Remote, Server, in_time, old_name};
-use crate::sync::{
+use crate::{
     Error, Result,
     config::{self, Tls},
     http,

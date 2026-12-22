@@ -1,7 +1,7 @@
 //! Google Drive. Several files in a folder can have the same name there.
 
 use super::Remote;
-use crate::sync::{
+use crate::{
     Error, Result,
     config::Account,
     http::{self, Http, Reply},

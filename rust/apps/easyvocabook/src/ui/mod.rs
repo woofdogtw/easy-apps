@@ -124,6 +124,7 @@ fn keep_icons_sharp(window: &mut Window, cx: &mut Context<AppView>) {
 }
 
 pub fn run() {
+    crate::sync::register_clients();
     let Some(paths) = Paths::of_user() else {
         eprintln!("cannot find the folders of the user");
         std::process::exit(1);

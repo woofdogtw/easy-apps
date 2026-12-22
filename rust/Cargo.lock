@@ -1748,25 +1748,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
 
 [[package]]
-name = "easycashaccount"
-version = "2.0.0"
+name = "easy-sync"
+version = "1.0.0"
 dependencies = [
  "base64 0.23.1",
- "embed-resource",
  "getrandom 0.4.4",
- "gpui-kit",
- "icu_collator",
- "icu_locale_core",
- "image",
- "jiff 1.1.1",
  "keyring-core",
- "raw-window-handle",
  "reqwest 0.13.5",
- "rusqlite",
  "russh",
  "russh-sftp",
- "rust-i18n",
- "rust_decimal",
  "rustls",
  "rustls-platform-verifier",
  "secret-service",
@@ -1774,14 +1764,39 @@ dependencies = [
  "serde_json",
  "sha2",
  "suppaftp",
- "sys-locale",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
  "tokio-rustls",
  "windows-native-keyring-store",
- "windows-sys 0.101.0",
  "zbus-secret-service-keyring-store",
+]
+
+[[package]]
+name = "easycashaccount"
+version = "2.0.0"
+dependencies = [
+ "base64 0.23.1",
+ "easy-sync",
+ "embed-resource",
+ "gpui-kit",
+ "icu_collator",
+ "icu_locale_core",
+ "image",
+ "jiff 1.1.1",
+ "raw-window-handle",
+ "reqwest 0.13.5",
+ "rusqlite",
+ "rust-i18n",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sys-locale",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -1789,34 +1804,24 @@ name = "easyhealthrecord"
 version = "2.0.0"
 dependencies = [
  "base64 0.23.1",
+ "easy-sync",
  "embed-resource",
- "getrandom 0.4.4",
  "gpui-kit",
  "image",
  "jiff 1.1.1",
- "keyring-core",
  "raw-window-handle",
  "reqwest 0.13.5",
  "rusqlite",
- "russh",
- "russh-sftp",
  "rust-i18n",
  "rust_decimal",
- "rustls",
- "rustls-platform-verifier",
- "secret-service",
  "serde",
  "serde_json",
  "sha2",
- "suppaftp",
  "sys-locale",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
- "tokio-rustls",
- "windows-native-keyring-store",
  "windows-sys 0.101.0",
- "zbus-secret-service-keyring-store",
 ]
 
 [[package]]
@@ -1824,34 +1829,25 @@ name = "easyvocabook"
 version = "1.0.0"
 dependencies = [
  "base64 0.23.1",
+ "easy-sync",
  "embed-resource",
  "getrandom 0.4.4",
  "gpui-kit",
  "image",
  "jiff 1.1.1",
- "keyring-core",
  "raw-window-handle",
  "reqwest 0.13.5",
  "rusqlite",
- "russh",
- "russh-sftp",
  "rust-i18n",
- "rustls",
- "rustls-platform-verifier",
- "secret-service",
  "serde",
  "serde_json",
  "sha2",
- "suppaftp",
  "sys-locale",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
- "tokio-rustls",
  "unicode-normalization",
- "windows-native-keyring-store",
  "windows-sys 0.101.0",
- "zbus-secret-service-keyring-store",
 ]
 
 [[package]]

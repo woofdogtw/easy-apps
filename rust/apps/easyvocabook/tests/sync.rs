@@ -256,7 +256,7 @@ fn never_mixes_two_languages() {
         let before = fs::read(s.remote()).unwrap();
         let (asked, result) = s.run(Answer::Yes);
         assert_eq!(asked, None);
-        assert!(matches!(result, Err(Error::OtherLanguage)));
+        assert!(matches!(result, Err(Error::Incompatible)));
         assert_eq!(fs::read(s.remote()).unwrap(), before);
         assert_eq!(content(s.local()), (2, 1000));
     }
@@ -269,7 +269,7 @@ fn never_replaces_everything_with_nothing_unasked() {
     s.write(s.local(), 0, 2000);
     let (asked, result) = s.run(Answer::No);
     assert!(matches!(asked, Some(Question::Restored { .. })));
-    assert!(matches!(result, Err(Error::Stopped(_))));
+    assert!(matches!(result, Err(Error::Stopped)));
     assert_eq!(content(s.remote()), (2, 1000));
     let (_, result) = s.run(Answer::KeepRemote);
     assert_eq!(simple(result.unwrap()), downloaded());
@@ -295,7 +295,7 @@ fn asks_when_the_words_of_both_sides_have_changed() {
         common::run_sql(&s.remote(), "UPDATE words SET note = 'changed'");
         let (asked, result) = s.run(Answer::No);
         assert!(matches!(asked, Some(Question::Conflict { .. })));
-        assert!(matches!(result, Err(Error::Stopped(_))));
+        assert!(matches!(result, Err(Error::Stopped)));
         assert_eq!(content(s.local()), (2, 1000));
         assert_eq!(content(s.remote()), (2, remote_time));
         assert!(!s.backup().exists());
@@ -318,7 +318,7 @@ fn asks_when_an_old_file_was_restored() {
         s.write(s.local(), 1, 500);
         let (asked, result) = s.run(Answer::No);
         assert!(matches!(asked, Some(Question::Restored { .. })));
-        assert!(matches!(result, Err(Error::Stopped(_))));
+        assert!(matches!(result, Err(Error::Stopped)));
         assert_eq!(content(s.remote()), (2, 1000));
 
         let (_, result) = s.run(answer);
@@ -347,7 +347,7 @@ fn asks_before_taking_a_file_it_cannot_open() {
     let (asked, result) = s.run(Answer::No);
     let expected = |q| matches!(q, Question::NewerFormat { local_changed, .. } if !local_changed);
     assert!(asked.is_some_and(expected));
-    assert!(matches!(result, Err(Error::Stopped(_))));
+    assert!(matches!(result, Err(Error::Stopped)));
     assert_eq!(content(s.local()), (2, 1000));
     let (_, result) = s.run(Answer::Yes);
     assert_eq!(result.unwrap(), Outcome::Replaced);

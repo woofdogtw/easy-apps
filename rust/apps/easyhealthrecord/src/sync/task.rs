@@ -6,6 +6,7 @@ use super::{
     engine::{Engine, Outcome, Step},
     gate::Gate,
     remote::{self, Remote as _},
+    state::State,
 };
 use std::{path::PathBuf, sync::Arc};
 use tokio::sync::mpsc;
@@ -92,7 +93,14 @@ pub fn start(task: Task) -> (Sync, mpsc::UnboundedReceiver<Message>) {
 }
 
 async fn run(task: Task, talk: Talk) -> Result<Outcome> {
-    let mut remote = remote::Any::new(&task, talk.messages.clone())?;
+    let trusted = State::load(&task.state)
+        .trusted
+        .remove(&task.config.server());
+    let messages = talk.messages.clone();
+    let renewed = move |token| {
+        let _ = messages.send(Message::Secret(token));
+    };
+    let mut remote = remote::Any::new(&task.config, &task.secret, trusted, renewed)?;
     let result = Engine::new(&task, &mut remote, talk).run().await;
     remote.close().await;
     result

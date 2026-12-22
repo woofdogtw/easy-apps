@@ -1,7 +1,8 @@
 //! Tells the compiler how this program is known to Google and Microsoft, see `oauth/README.md`, and
 //! gives the Windows program its icon and version.
 
-#[path = "src/sync/veil.rs"]
+#[path = "../../crates/sync/src/veil.rs"]
+#[allow(dead_code, reason = "this only hides, the program reveals")]
 mod veil;
 
 use std::{env, fs, path::Path};
@@ -41,7 +42,7 @@ fn add_resources() {
 fn hide_clients() {
     // The folder, because the file may not exist yet.
     println!("cargo:rerun-if-changed=oauth");
-    println!("cargo:rerun-if-changed=src/sync/veil.rs");
+    println!("cargo:rerun-if-changed=../../crates/sync/src/veil.rs");
     let file = fs::read_to_string(FILE).unwrap_or_default();
     for name in NAMES {
         println!("cargo:rerun-if-env-changed={name}");

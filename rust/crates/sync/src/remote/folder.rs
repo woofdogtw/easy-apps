@@ -1,7 +1,7 @@
 //! A local folder that stands in for a server in tests.
 
 use super::Remote;
-use crate::sync::{Error, Result};
+use crate::{Error, Result};
 use std::{fs, io::ErrorKind, path::PathBuf};
 
 pub struct Folder(PathBuf);

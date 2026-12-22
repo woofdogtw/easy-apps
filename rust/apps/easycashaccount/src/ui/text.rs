@@ -186,11 +186,12 @@ pub fn sync_error(error: &sync::Error) -> String {
         Error::Network(e) => t!("sync_error.network", error = e),
         Error::Refused(e) => t!("sync_error.refused", error = e),
         Error::Damaged => t!("sync_error.damaged"),
-        Error::RemoteInvalid => t!("sync_error.remote_invalid"),
+        // Only programs whose files can belong to each other or not find this.
+        Error::RemoteInvalid | Error::Incompatible => t!("sync_error.remote_invalid"),
         Error::LocalInvalid => t!("sync_error.local_invalid"),
         Error::LocalChanged => t!("sync_error.local_changed"),
         Error::Local(e) => t!("sync_error.local", error = e),
-        Error::Stopped(_) => t!("sync_error.stopped"),
+        Error::Stopped => t!("sync_error.stopped"),
     }
     .into_owned()
 }

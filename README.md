@@ -16,7 +16,8 @@ Drive or OneDrive.
 - `doc/<app>/`: the specification (`rust-spec.md`), the database schema (`schema.md`) and the HTML
   prototype (`rust-prototype.html`). `prototype/` builds and tests the prototype, `icons/` has the
   drawings and `make_icon.py`, which turns them into the program icons.
-- `rust/`: one Cargo workspace; `apps/<app>/` is one program each.
+- `rust/`: one Cargo workspace; `apps/<app>/` is one program each, `crates/sync/` the
+  synchronization that all of them share.
 - `.claude/skills/word-list/`: turns word lists of any format into a vocabulary book.
 
 ## Building

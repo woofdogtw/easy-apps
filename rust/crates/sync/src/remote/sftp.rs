@@ -1,7 +1,7 @@
 //! SFTP, with a password or a key file.
 
 use super::{Remote, Server, in_time, old_name};
-use crate::sync::{Error, Result, config};
+use crate::{Error, Result, config};
 use russh::{
     client::{self, AuthResult, Handle, KeyboardInteractiveAuthResponse as Reply},
     keys::{self, HashAlg, PrivateKeyWithHashAlg, PublicKeyOrCertificate},

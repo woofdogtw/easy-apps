@@ -1,7 +1,7 @@
 //! Keeps the client IDs from being readable in the program file. This is no protection: whoever
 //! reads this source can undo it. It only stops people and tools that search files for secrets.
 //!
-//! `build.rs` uses this file too.
+//! The `build.rs` of each app includes this file too, to hide the values that the app reveals.
 
 use sha2::{Digest as _, Sha256};
 
@@ -42,13 +42,11 @@ fn mask(tag: u64, bytes: &[u8]) -> Vec<u8> {
     bytes.iter().zip(masks).map(|(b, m)| b ^ m).collect()
 }
 
-#[allow(dead_code, reason = "only build.rs needs it")]
 pub fn hide(tag: u64, text: &str) -> String {
     let bytes = mask(tag, text.as_bytes());
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-#[allow(dead_code, reason = "build.rs does not need it")]
 pub fn reveal(tag: u64, hidden: &str) -> Option<String> {
     let digits = hidden.as_bytes().chunks(2);
     let bytes: Option<Vec<_>> = digits

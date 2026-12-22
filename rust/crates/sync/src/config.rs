@@ -1,6 +1,6 @@
 //! What the user has set up. Passwords are not part of it.
 
-use super::{oauth, secret::Place};
+use crate::{oauth, secret::Place};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 

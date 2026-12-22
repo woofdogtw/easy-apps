@@ -105,7 +105,7 @@ impl<'a, R: Remote> Engine<'a, R> {
                 Ok(Outcome::Same)
             }
             Action::Missing => Err(Error::Missing(self.task.name.clone())),
-            Action::OtherLanguage => Err(Error::OtherLanguage),
+            Action::OtherLanguage => Err(Error::Incompatible),
             Action::Create => {
                 self.upload(&files.local()).await?;
                 self.remember(files.local.last_modify, files.local.words_modify);
@@ -133,7 +133,7 @@ impl<'a, R: Remote> Engine<'a, R> {
                 self.remember(remote.last_modify, remote.words_modify);
                 return Ok(Outcome::Replaced);
             }
-            _ => return Err(Error::Stopped(question)),
+            _ => return Err(Error::Stopped),
         };
         // The server may have closed the connection while the user was thinking.
         self.connect().await?;

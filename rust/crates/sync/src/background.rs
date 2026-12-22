@@ -4,7 +4,7 @@
 //! which goes on when sending is stuck. So each thread has its own runtime, which closes all
 //! sockets when it is dropped.
 
-use super::{Error, Result};
+use crate::{Error, Result};
 use std::thread;
 use tokio::{runtime::Builder, sync::oneshot};
 

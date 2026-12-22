@@ -1,7 +1,7 @@
 //! The personal OneDrive, through Microsoft Graph.
 
 use super::Remote;
-use crate::sync::{
+use crate::{
     Error, Result,
     config::Account,
     http::{self, Http, Reply},

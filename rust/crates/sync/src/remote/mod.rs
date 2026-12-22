@@ -6,19 +6,17 @@ pub mod google;
 pub mod onedrive;
 mod sftp;
 
-use super::{
-    Error, Identity, Method, Result,
-    oauth::Session,
-    state::State,
-    task::{Message, Task},
-};
+use crate::{Config, Error, Identity, Method, Result, oauth::Session};
 use std::time::Duration;
-use tokio::sync::mpsc::UnboundedSender;
 
 /// For everything before the first transfer. After that the user sees the progress and can cancel.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
 
 /// A folder on a remote host. Names have no path.
+#[allow(
+    async_fn_in_trait,
+    reason = "only the Easy apps use it, each on a runtime of its own"
+)]
 pub trait Remote {
     /// Connects and logs in, or does it again after a break. It fails with `Untrusted` before it
     /// sends any user name or password, if the server is not trusted.
@@ -45,17 +43,23 @@ pub enum Any {
 }
 
 impl Any {
-    pub fn new(task: &Task, messages: UnboundedSender<Message>) -> Result<Self> {
-        let config = &task.config;
+    /// `secret` is the password or token, `trusted` the fingerprint that the user has accepted for
+    /// this server before, and `renewed` gets each new token, which has to be kept instead.
+    pub fn new(
+        config: &Config,
+        secret: &str,
+        trusted: Option<String>,
+        renewed: impl Fn(String) + 'static,
+    ) -> Result<Self> {
         if let Some(folder) = &config.test_folder {
             return Ok(Self::Folder(folder::Folder::new(folder)));
         }
-        let server = Server::new(task);
-        let session = || {
-            Session::new(config, &task.secret, move |token| {
-                let _ = messages.send(Message::Secret(token));
-            })
+        let server = Server {
+            name: config.server(),
+            secret: secret.into(),
+            trusted,
         };
+        let session = || Session::new(config, secret, renewed);
         Ok(match config.method {
             Method::Google => Self::Google(google::Google::new(session()?, &config.google.folder)),
             Method::OneDrive => {
@@ -117,15 +121,6 @@ pub struct Server {
 }
 
 impl Server {
-    fn new(task: &Task) -> Self {
-        let name = task.config.server();
-        Self {
-            trusted: State::load(&task.state).trusted.remove(&name),
-            secret: task.secret.clone(),
-            name,
-        }
-    }
-
     fn untrusted(&self, fingerprint: String) -> Error {
         Error::Untrusted(Identity {
             server: self.name.clone(),

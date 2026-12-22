@@ -1,6 +1,6 @@
 //! Requests to Google and Microsoft.
 
-use super::{Config, Error, Result};
+use crate::{Config, Error, Result};
 use reqwest::{
     Client, RequestBuilder, StatusCode, Url,
     header::{HeaderMap, LOCATION},
