@@ -1,0 +1,1524 @@
+_version: 2
+app:
+  name:
+    en: "EasyHealthRecord"
+    zh-TW: "簡易健康紀錄簿"
+    zh-CN: "简易健康纪录簿"
+  menu:
+    en: "Menu"
+    zh-TW: "選單"
+    zh-CN: "菜单"
+  back:
+    en: "Back (Alt+Left)"
+    zh-TW: "返回（Alt+←）"
+    zh-CN: "返回（Alt+←）"
+  more:
+    en: "More"
+    zh-TW: "更多"
+    zh-CN: "更多"
+  read_only:
+    en: "[Read Only Mode]"
+    zh-TW: "[唯讀模式]"
+    zh-CN: "[只读模式]"
+  untitled:
+    en: "[Untitled]"
+    zh-TW: "[未命名]"
+    zh-CN: "[未命名]"
+  sync_options:
+    en: "Sync Options"
+    zh-TW: "同步設定"
+    zh-CN: "同步设置"
+  about:
+    en: "About"
+    zh-TW: "關於"
+    zh-CN: "关于"
+  version:
+    en: "Version: %{version}"
+    zh-TW: "版本：%{version}"
+    zh-CN: "版本：%{version}"
+  about_text:
+    en: "%{name} is a simple health recording program."
+    zh-TW: "%{name}是一個簡易的健康數據紀錄程式。"
+    zh-CN: "%{name}是一个简易的健康数据纪录程序。"
+  website:
+    en: "Visit the website"
+    zh-TW: "參觀網頁"
+    zh-CN: "访问网页"
+  mail:
+    en: "Send me a mail"
+    zh-TW: "寄信給我"
+    zh-CN: "写信给我"
+title:
+  files:
+    en: "Database List"
+    zh-TW: "資料庫列表"
+    zh-CN: "数据库列表"
+button:
+  ok:
+    en: "OK"
+    zh-TW: "確定"
+    zh-CN: "确定"
+  cancel:
+    en: "Cancel"
+    zh-TW: "取消"
+    zh-CN: "取消"
+  close:
+    en: "Close"
+    zh-TW: "關閉"
+    zh-CN: "关闭"
+  save:
+    en: "Save"
+    zh-TW: "儲存"
+    zh-CN: "保存"
+  delete:
+    en: "Delete"
+    zh-TW: "刪除"
+    zh-CN: "删除"
+  overwrite:
+    en: "Overwrite"
+    zh-TW: "覆蓋"
+    zh-CN: "覆盖"
+  clear:
+    en: "Clear"
+    zh-TW: "清除"
+    zh-CN: "清除"
+  skip:
+    en: "Skip"
+    zh-TW: "略過"
+    zh-CN: "跳过"
+command:
+  select_files:
+    en: "Select Files"
+    zh-TW: "選擇檔案"
+    zh-CN: "选择文件"
+  create_file:
+    en: "Create"
+    zh-TW: "建立"
+    zh-CN: "建立"
+  restore:
+    en: "Restore"
+    zh-TW: "檔案還原"
+    zh-CN: "文件还原"
+  delete_files:
+    en: "Delete"
+    zh-TW: "刪除"
+    zh-CN: "删除"
+  rename_file:
+    en: "Rename File"
+    zh-TW: "修改檔名"
+    zh-CN: "修改文件名"
+  edit_descript:
+    en: "Edit Description"
+    zh-TW: "編輯說明"
+    zh-CN: "编辑说明"
+  backup:
+    en: "Backup"
+    zh-TW: "檔案備份"
+    zh-CN: "文件备份"
+  cancel_selection:
+    en: "Cancel"
+    zh-TW: "取消"
+    zh-CN: "取消"
+  create:
+    en: "Create"
+    zh-TW: "建立"
+    zh-CN: "建立"
+  month:
+    en: "To Month"
+    zh-TW: "選擇月份"
+    zh-CN: "选择月份"
+  sync:
+    en: "Synchronize"
+    zh-TW: "同步資料庫"
+    zh-CN: "同步数据库"
+  range:
+    en: "Display Range"
+    zh-TW: "顯示範圍"
+    zh-CN: "显示范围"
+  import:
+    en: "Import"
+    zh-TW: "匯入"
+    zh-CN: "汇入"
+  save_as:
+    en: "Save As"
+    zh-TW: "另存資料庫"
+    zh-CN: "另存数据库"
+  export_csv:
+    en: "Export CSV"
+    zh-TW: "匯出CSV"
+    zh-CN: "汇出CSV"
+  create_as:
+    en: "Create As This"
+    zh-TW: "以此建立"
+    zh-CN: "以此建立"
+  delete:
+    en: "Delete"
+    zh-TW: "刪除"
+    zh-CN: "删除"
+  modify:
+    en: "Modify"
+    zh-TW: "修改"
+    zh-CN: "修改"
+  view:
+    en: "Detail"
+    zh-TW: "詳細資料"
+    zh-CN: "详细资料"
+  stats:
+    en: "Statistics"
+    zh-TW: "統計"
+    zh-CN: "统计"
+tip:
+  select_files:
+    en: "Select multiple files"
+    zh-TW: "選取多個檔案"
+    zh-CN: "选取多个文件"
+  create_file:
+    en: "Create a new database file"
+    zh-TW: "建立一個新的資料庫檔案"
+    zh-CN: "建立一个新的数据库文件"
+  restore:
+    en: "Restore database files"
+    zh-TW: "還原資料庫檔案"
+    zh-CN: "还原数据库文件"
+  delete_files:
+    en: "Delete the selected database files"
+    zh-TW: "刪除選取的資料庫檔案"
+    zh-CN: "删除选取的数据库文件"
+  rename_file:
+    en: "Rename this database file"
+    zh-TW: "重新命名此資料庫檔案"
+    zh-CN: "重新命名此数据库文件"
+  edit_descript:
+    en: "Edit the description of this database file"
+    zh-TW: "編輯此資料庫檔案的說明"
+    zh-CN: "编辑此数据库文件的说明"
+  backup:
+    en: "Backup the selected database files"
+    zh-TW: "備份選取的資料庫檔案"
+    zh-CN: "备份选取的数据库文件"
+  cancel_selection:
+    en: "Cancel selection"
+    zh-TW: "取消選取"
+    zh-CN: "取消选取"
+  create:
+    en: "Create a new record (Ctrl+N)"
+    zh-TW: "新增一筆紀錄（Ctrl+N）"
+    zh-CN: "新增一笔纪录（Ctrl+N）"
+  month:
+    en: "Jump to a month"
+    zh-TW: "快速跳至指定的月份"
+    zh-CN: "快速跳至指定的月份"
+  sync:
+    en: "Synchronize the local database and the network database (Ctrl+Y)"
+    zh-TW: "同步本機和網路的資料庫檔案（Ctrl+Y）"
+    zh-CN: "同步本机和网络的数据库文件（Ctrl+Y）"
+  range:
+    en: "Set date range for displaying"
+    zh-TW: "僅顯示指定的日期範圍"
+    zh-CN: "仅显示指定的日期范围"
+  import:
+    en: "Import the content of another database into this one"
+    zh-TW: "將其他資料庫的內容匯入到目前的資料庫"
+    zh-CN: "将其他数据库的内容汇入到目前的数据库"
+  save_as:
+    en: "Save the content as a new file"
+    zh-TW: "將內容儲存到另一個檔案"
+    zh-CN: "将内容保存到另一个文件"
+  export_csv:
+    en: "Export the records of this page to a CSV file"
+    zh-TW: "將這一頁的紀錄匯出至CSV檔案"
+    zh-CN: "将这一页的纪录汇出至CSV文件"
+  create_as:
+    en: "Create a new record with the values of this one"
+    zh-TW: "以此紀錄內容新增一筆紀錄"
+    zh-CN: "以此纪录内容新增一笔纪录"
+  delete:
+    en: "Delete this record (Delete)"
+    zh-TW: "刪除此紀錄（Delete）"
+    zh-CN: "删除此纪录（Delete）"
+  modify:
+    en: "Modify this record (Enter)"
+    zh-TW: "修改此紀錄（Enter）"
+    zh-CN: "修改此纪录（Enter）"
+  view:
+    en: "Show this record (Enter)"
+    zh-TW: "檢視此紀錄（Enter）"
+    zh-CN: "查看此纪录（Enter）"
+  stats:
+    en: "Show the extremes, the average and a chart (Ctrl+G)"
+    zh-TW: "顯示最低、最高、平均和變化圖（Ctrl+G）"
+    zh-CN: "显示最低、最高、平均和变化图（Ctrl+G）"
+reason:
+  loading:
+    en: "Reading data..."
+    zh-TW: "正在讀取資料"
+    zh-CN: "正在读取数据"
+  read_only:
+    en: "This file is read-only"
+    zh-TW: "此檔案是唯讀的"
+    zh-CN: "此文件是只读的"
+  empty:
+    en: "There is no data"
+    zh-TW: "沒有資料"
+    zh-CN: "没有数据"
+  no_files:
+    en: "There are no databases"
+    zh-TW: "沒有資料庫"
+    zh-CN: "没有数据库"
+  nothing_picked:
+    en: "No file is selected"
+    zh-TW: "尚未選取檔案"
+    zh-CN: "尚未选取文件"
+files:
+  loading:
+    en: "Reading databases... %{done} / %{total}"
+    zh-TW: "讀取資料庫清單… %{done} / %{total}"
+    zh-CN: "读取数据库列表… %{done} / %{total}"
+  empty:
+    en: "No databases yet"
+    zh-TW: "還沒有資料庫"
+    zh-CN: "还没有数据库"
+  empty_hint:
+    en: "Create a new one, or restore a backup file."
+    zh-TW: "您可以建立新的資料庫，或是還原備份的檔案。"
+    zh-CN: "您可以建立新的数据库，或是还原备份的文件。"
+  needs_update:
+    en: "Program update required"
+    zh-TW: "需要更新程式"
+    zh-CN: "需要更新程序"
+  failed:
+    en: "Cannot read %{name}: %{error}"
+    zh-TW: "無法讀取 %{name}：%{error}"
+    zh-CN: "无法读取 %{name}：%{error}"
+  list_failed:
+    en: "Cannot read the database folder: %{error}"
+    zh-TW: "無法讀取資料庫資料夾：%{error}"
+    zh-CN: "无法读取数据库文件夹：%{error}"
+  choose:
+    en: "Select a database on the left"
+    zh-TW: "從左側選擇一個資料庫"
+    zh-CN: "从左侧选择一个数据库"
+  picked:
+    en: "%{count} selected"
+    zh-TW: "已選 %{count} 個"
+    zh-CN: "已选 %{count} 个"
+update:
+  title:
+    en: "Update the program to open this file"
+    zh-TW: "請更新程式才能開啟這個檔案"
+    zh-CN: "请更新程序才能打开这个文件"
+  text:
+    en: "This file was created by a newer version. It has not been changed."
+    zh-TW: "這個檔案由較新的版本建立。檔案內容沒有任何變動。"
+    zh-CN: "这个文件由较新的版本建立。文件内容没有任何变动。"
+  file:
+    en: "File format version"
+    zh-TW: "檔案的格式版本"
+    zh-CN: "文件的格式版本"
+  program:
+    en: "Supported by this program"
+    zh-TW: "這個程式支援的版本"
+    zh-CN: "这个程序支持的版本"
+  download:
+    en: "Download page"
+    zh-TW: "前往下載頁"
+    zh-CN: "前往下载页"
+book:
+  loading:
+    en: "Reading records... %{count}"
+    zh-TW: "讀取紀錄… %{count} 筆"
+    zh-CN: "读取纪录… %{count} 笔"
+  failed:
+    en: "Cannot open this file"
+    zh-TW: "無法開啟這個檔案"
+    zh-CN: "无法打开这个文件"
+  retry:
+    en: "Retry"
+    zh-TW: "重試"
+    zh-CN: "重试"
+  read_only:
+    en: "This file uses an older format and is read-only."
+    zh-TW: "這個檔案是舊版格式，只能讀取。"
+    zh-CN: "这个文件是旧版格式，只能读取。"
+  upgrade:
+    en: "Save in the new format"
+    zh-TW: "另存成新格式"
+    zh-CN: "另存成新格式"
+  range:
+    en: "Display range: %{from} - %{to}"
+    zh-TW: "顯示範圍：%{from} - %{to}"
+    zh-CN: "显示范围：%{from} - %{to}"
+  hint:
+    en: "Add the first one, or fetch the database by synchronizing."
+    zh-TW: "新增第一筆，或用同步從遠端取回。"
+    zh-CN: "新增第一笔，或用同步从远程取回。"
+  hint_changed:
+    en: "Add the first one."
+    zh-TW: "新增第一筆。"
+    zh-CN: "新增第一笔。"
+  no_match:
+    en: "No matched data."
+    zh-TW: "沒有符合的資料。"
+    zh-CN: "没有符合的资料。"
+  count:
+    en: "%{count} items"
+    zh-TW: "%{count} 筆"
+    zh-CN: "%{count} 笔"
+  month:
+    en: "%{year} %{month}"
+    zh-TW: "%{year} %{month}"
+    zh-CN: "%{year} %{month}"
+  sync:
+    en: "Synchronize"
+    zh-TW: "從遠端同步"
+    zh-CN: "从远程同步"
+file:
+  create_title:
+    en: "New Database"
+    zh-TW: "新增資料庫"
+    zh-CN: "新增数据库"
+  rename_title:
+    en: "Database File Name"
+    zh-TW: "資料庫檔案名稱"
+    zh-CN: "数据库文件名称"
+  descript_title:
+    en: "Database Description"
+    zh-TW: "資料庫說明"
+    zh-CN: "数据库说明"
+  save_as_title:
+    en: "Save Database As"
+    zh-TW: "另存資料庫"
+    zh-CN: "另存数据库"
+  delete_title:
+    en: "Delete Database"
+    zh-TW: "刪除資料庫"
+    zh-CN: "删除数据库"
+  name:
+    en: "Database file name"
+    zh-TW: "資料庫檔名"
+    zh-CN: "数据库文件名"
+  name_hint:
+    en: "Enter database file name"
+    zh-TW: "輸入資料庫檔案名稱"
+    zh-CN: "输入数据库文件名称"
+  descript:
+    en: "Database description"
+    zh-TW: "資料庫描述"
+    zh-CN: "数据库描述"
+  descript_hint:
+    en: "Enter database description"
+    zh-TW: "輸入資料庫描述"
+    zh-CN: "输入数据库描述"
+  delete_warn:
+    en: "These files will be removed and cannot be recovered:"
+    zh-TW: "即將刪除以下檔案，刪除後無法復原："
+    zh-CN: "即将删除以下文件，删除后无法恢复："
+  created:
+    en: "Created %{name}"
+    zh-TW: "已建立 %{name}"
+    zh-CN: "已建立 %{name}"
+  saved:
+    en: "Saved as %{name}"
+    zh-TW: "已另存為 %{name}"
+    zh-CN: "已另存为 %{name}"
+  deleted:
+    en: "Deleted %{count} files"
+    zh-TW: "已刪除 %{count} 個檔案"
+    zh-CN: "已删除 %{count} 个文件"
+  backed_up:
+    en: "Backed up %{count} files"
+    zh-TW: "已備份 %{count} 個檔案"
+    zh-CN: "已备份 %{count} 个文件"
+  restored:
+    en: "Restored %{count} files"
+    zh-TW: "已還原 %{count} 個檔案"
+    zh-CN: "已还原 %{count} 个文件"
+  overwrite_title:
+    en: "File Exists"
+    zh-TW: "檔案已存在"
+    zh-CN: "文件已存在"
+  overwrite_warn:
+    en: "These files already exist. Overwrite them?"
+    zh-TW: "以下檔案已存在，確定要覆蓋？"
+    zh-CN: "以下文件已存在，确定要覆盖？"
+  choose_folder:
+    en: "Select a folder"
+    zh-TW: "選擇資料夾"
+    zh-CN: "选择文件夹"
+  choose_files:
+    en: "Select database files"
+    zh-TW: "選擇資料庫檔案"
+    zh-CN: "选择数据库文件"
+  changed:
+    en: "Saved"
+    zh-TW: "已儲存"
+    zh-CN: "已保存"
+  more:
+    en: "... and %{count} more"
+    zh-TW: "…還有 %{count} 個"
+    zh-CN: "…还有 %{count} 个"
+  exported:
+    en: "Export complete."
+    zh-TW: "匯出完成。"
+    zh-CN: "汇出完成。"
+range:
+  title:
+    en: "Set Display Range"
+    zh-TW: "設定顯示範圍"
+    zh-CN: "设置显示范围"
+  this_month:
+    en: "This month"
+    zh-TW: "本月"
+    zh-CN: "本月"
+  this_year:
+    en: "This year"
+    zh-TW: "今年"
+    zh-CN: "今年"
+  reversed:
+    en: "The start must not be later than the end."
+    zh-TW: "開始不能晚於結束。"
+    zh-CN: "开始不能晚于结束。"
+  last_30:
+    en: "Last 30 days"
+    zh-TW: "最近 30 天"
+    zh-CN: "最近 30 天"
+  last_90:
+    en: "Last 90 days"
+    zh-TW: "最近 90 天"
+    zh-CN: "最近 90 天"
+import:
+  title:
+    en: "Import Database"
+    zh-TW: "匯入資料庫"
+    zh-CN: "汇入数据库"
+  choose:
+    en: "Select a file to import"
+    zh-TW: "選擇要匯入的檔案"
+    zh-CN: "选择要汇入的文件"
+  confirm:
+    en: "Import \"%{from}\" into \"%{to}\"?"
+    zh-TW: "要把「%{from}」匯入「%{to}」嗎？"
+    zh-CN: "要把“%{from}”汇入“%{to}”吗？"
+  preview:
+    en: "Records to add: %{added} (body weight %{weight}, blood pressure %{pressure}, blood glucose %{glucose}). Existing records to skip: %{skipped}."
+    zh-TW: "會加入 %{added} 筆紀錄（體重 %{weight}、血壓 %{pressure}、血糖 %{glucose}）；略過 %{skipped} 筆已存在的紀錄。"
+    zh-CN: "会加入 %{added} 笔纪录（体重 %{weight}、血压 %{pressure}、血糖 %{glucose}）；跳过 %{skipped} 笔已存在的纪录。"
+  no_undo:
+    en: "This cannot be undone."
+    zh-TW: "匯入後無法復原。"
+    zh-CN: "汇入后无法恢复。"
+  nothing:
+    en: "Everything in \"%{from}\" already exists, so there is nothing to import."
+    zh-TW: "「%{from}」的內容都已經存在，沒有東西可以匯入。"
+    zh-CN: "“%{from}”的内容都已经存在，没有东西可以汇入。"
+  no_files:
+    en: "There are no other databases to import."
+    zh-TW: "沒有其他可以匯入的資料庫。"
+    zh-CN: "没有其他可以汇入的数据库。"
+  done:
+    en: "Import complete. %{added} records added, %{skipped} existing ones skipped."
+    zh-TW: "匯入完成，加入 %{added} 筆，略過 %{skipped} 筆已存在的紀錄。"
+    zh-CN: "汇入完成，加入 %{added} 笔，跳过 %{skipped} 笔已存在的纪录。"
+sync:
+  title:
+    en: "Synchronize"
+    zh-TW: "資料庫同步"
+    zh-CN: "数据库同步"
+  title_changed:
+    en: "The server has another identity than before"
+    zh-TW: "伺服器身分和上次不同"
+    zh-CN: "服务器身份和上次不同"
+  title_unknown:
+    en: "Confirm the identity of the server"
+    zh-TW: "請確認伺服器身分"
+    zh-CN: "请确认服务器身份"
+  title_conflict:
+    en: "Both sides have changed"
+    zh-TW: "兩邊都有新的修改"
+    zh-CN: "两边都有新的修改"
+  title_restored:
+    en: "The local file is older"
+    zh-TW: "本機的版本比較舊"
+    zh-CN: "本机的版本比较旧"
+  title_emptied:
+    en: "The local file is empty"
+    zh-TW: "本機沒有任何紀錄"
+    zh-CN: "本机没有任何纪录"
+  title_newer_format:
+    en: "The remote file has a newer format"
+    zh-TW: "遠端的檔案格式較新"
+    zh-CN: "远程的文件格式较新"
+  connecting:
+    en: "Connecting..."
+    zh-TW: "連線中…"
+    zh-CN: "连接中…"
+  comparing:
+    en: "Downloading and comparing the remote file..."
+    zh-TW: "下載遠端檔案並比對…"
+    zh-CN: "下载远程文件并比较…"
+  uploading:
+    en: "Uploading a temporary file..."
+    zh-TW: "上傳暫存檔…"
+    zh-CN: "上传临时文件…"
+  verifying:
+    en: "Verifying the content..."
+    zh-TW: "驗證內容…"
+    zh-CN: "验证内容…"
+  replacing:
+    en: "Replacing the file..."
+    zh-TW: "取代檔案…"
+    zh-CN: "替换文件…"
+  same:
+    en: "Both sides are the same. There is nothing to update."
+    zh-TW: "兩邊內容相同，不需要更新。"
+    zh-CN: "两边内容相同，不需要更新。"
+  created:
+    en: "Finished. There was no remote file, so a new one has been uploaded."
+    zh-TW: "資料庫同步完成。遠端沒有這個檔案，已上傳一份新的。"
+    zh-CN: "数据库同步完成。远程没有这个文件，已上传一份新的。"
+  uploaded:
+    en: "Finished. The remote file has been replaced with the local one."
+    zh-TW: "資料庫同步完成，已用本機檔案取代遠端的檔案。"
+    zh-CN: "数据库同步完成，已用本机文件替换远程的文件。"
+  downloaded:
+    en: "Finished. The local file has been replaced with the remote one, and has been backed up."
+    zh-TW: "資料庫同步完成，已用遠端檔案取代本機的檔案。原本的本機檔案已備份。"
+    zh-CN: "数据库同步完成，已用远程文件替换本机的文件。原本的本机文件已备份。"
+  cancelled:
+    en: "The synchronization has been stopped. No file has been changed."
+    zh-TW: "已終止同步，沒有變更任何檔案。"
+    zh-CN: "已终止同步，没有变更任何文件。"
+  confirm_cancel:
+    en: "Do you want to stop the synchronization?"
+    zh-TW: "您確定要終止同步嗎？"
+    zh-CN: "您确定要终止同步吗？"
+  not_set_up:
+    en: "Set up the remote host first."
+    zh-TW: "您必須先設定遠端主機，才能同步資料庫。"
+    zh-CN: "您必须先设置远程主机，才能同步数据库。"
+  stop:
+    en: "Stop"
+    zh-TW: "終止同步"
+    zh-CN: "终止同步"
+  continue:
+    en: "Continue"
+    zh-TW: "繼續同步"
+    zh-CN: "继续同步"
+  trust:
+    en: "Trust and Continue"
+    zh-TW: "信任並繼續"
+    zh-CN: "信任并继续"
+  trust_new:
+    en: "Trust the New Fingerprint"
+    zh-TW: "改為信任新的指紋"
+    zh-CN: "改为信任新的指纹"
+  overwrite_remote:
+    en: "Overwrite Remote"
+    zh-TW: "覆蓋遠端"
+    zh-CN: "覆盖远程"
+  overwrite_local:
+    en: "Overwrite Local"
+    zh-TW: "覆蓋本機"
+    zh-CN: "覆盖本机"
+  keep_local:
+    en: "Keep Local"
+    zh-TW: "保留本機"
+    zh-CN: "保留本机"
+  keep_remote:
+    en: "Keep Remote"
+    zh-TW: "保留遠端"
+    zh-CN: "保留远程"
+  update_first:
+    en: "Update Program"
+    zh-TW: "先更新程式"
+    zh-CN: "先更新程序"
+  server:
+    en: "Server"
+    zh-TW: "伺服器"
+    zh-CN: "服务器"
+  fingerprint:
+    en: "Fingerprint"
+    zh-TW: "指紋"
+    zh-CN: "指纹"
+  fingerprint_old:
+    en: "Previous"
+    zh-TW: "上次的指紋"
+    zh-CN: "上次的指纹"
+  fingerprint_new:
+    en: "Now"
+    zh-TW: "這次的指紋"
+    zh-CN: "这次的指纹"
+  identity_unknown:
+    en: "The system cannot verify this server. Check that the fingerprint is the one of your server. It will be remembered."
+    zh-TW: "系統無法驗證這台伺服器。請確認指紋和您的伺服器相同，信任後會記住，下次不再詢問。"
+    zh-CN: "系统无法验证这台服务器。请确认指纹和您的服务器相同，信任后会记住，下次不再询问。"
+  identity_changed:
+    en: "The server may have been set up again, or somebody may intercept the connection. Do not continue unless you know the reason."
+    zh-TW: "可能是伺服器重新產生了金鑰或憑證，也可能是連線被攔截。不確定原因時，請不要繼續。"
+    zh-CN: "可能是服务器重新生成了密钥或证书，也可能是连接被拦截。不确定原因时，请不要继续。"
+  conflict_local:
+    en: "Both sides of %{name} have changed since the last synchronization, and the local file is newer. Overwrite the remote file with it?"
+    zh-TW: "上次同步之後，本機和遠端都改過「%{name}」，這次是本機較新。要用本機的內容覆蓋遠端嗎？"
+    zh-CN: "上次同步之后，本机和远程都改过“%{name}”，这次是本机较新。要用本机的内容覆盖远程吗？"
+  conflict_remote:
+    en: "Both sides of %{name} have changed since the last synchronization, and the remote file is newer. Overwrite the local file with it?"
+    zh-TW: "上次同步之後，本機和遠端都改過「%{name}」，這次是遠端較新。要用遠端的內容覆蓋本機嗎？"
+    zh-CN: "上次同步之后，本机和远程都改过“%{name}”，这次是远程较新。要用远程的内容覆盖本机吗？"
+  restored:
+    en: "Only the local %{name} has changed since the last synchronization, but it is older than the remote one. Perhaps an old backup was restored. Which one do you want to keep?"
+    zh-TW: "「%{name}」從上次同步之後只有本機改變，但內容比遠端舊，可能是還原了舊的備份。要保留哪一份？"
+    zh-CN: "“%{name}”从上次同步之后只有本机改变，但内容比远程旧，可能是还原了旧的备份。要保留哪一份？"
+  emptied:
+    en: "The local %{name} has no records any more, but the remote one has. Which one do you want to keep?"
+    zh-TW: "本機的「%{name}」沒有任何紀錄，但遠端有資料。要保留哪一份？"
+    zh-CN: "本机的“%{name}”没有任何纪录，但远程有资料。要保留哪一份？"
+  newer_format:
+    en: "The remote %{name} has version %{version}. This program supports up to version %{supported}."
+    zh-TW: "遠端的「%{name}」是版本 %{version}，這個程式支援到版本 %{supported}。"
+    zh-CN: "远程的“%{name}”是版本 %{version}，这个程序支持到版本 %{supported}。"
+  newer_format_warning:
+    en: "If you continue, the local file will be replaced, and this program cannot open it until you update. The current local file will be backed up."
+    zh-TW: "如果繼續同步，本機檔案會換成新版格式，更新程式之前無法開啟。原本的本機檔案會先備份。"
+    zh-CN: "如果继续同步，本机文件会换成新版格式，更新程序之前无法打开。原本的本机文件会先备份。"
+  newer_format_changes:
+    en: " The local file may have changes that the remote one does not have."
+    zh-TW: "本機檔案可能有尚未同步的修改，遠端不會有這些內容。"
+    zh-CN: "本机文件可能有尚未同步的修改，远程不会有这些内容。"
+  backup_note:
+    en: "The file that gets overwritten is backed up on this computer first."
+    zh-TW: "被覆蓋的那一份會先備份在這台電腦。"
+    zh-CN: "被覆盖的那一份会先备份在这台电脑。"
+  last_modify:
+    en: "Last change"
+    zh-TW: "最後修改"
+    zh-CN: "最后修改"
+  count:
+    en: "Entries"
+    zh-TW: "筆數"
+    zh-CN: "笔数"
+  local:
+    en: "Local"
+    zh-TW: "本機"
+    zh-CN: "本机"
+  remote:
+    en: "Remote"
+    zh-TW: "遠端"
+    zh-CN: "远程"
+sync_error:
+  connect:
+    en: "Cannot connect to the remote host: %{error}"
+    zh-TW: "無法連線至遠端主機：%{error}"
+    zh-CN: "无法连接至远程主机：%{error}"
+  no_tls:
+    en: "The server refuses the encrypted connection: %{error}"
+    zh-TW: "伺服器不接受加密連線：%{error}"
+    zh-CN: "服务器不接受加密连接：%{error}"
+  login:
+    en: "The user name or the password is wrong."
+    zh-TW: "使用者名稱或密碼錯誤。"
+    zh-CN: "用户名或密码错误。"
+  logged_out:
+    en: "The login is no longer valid, or does not allow enough. Please log in again."
+    zh-TW: "登入已經失效或權限不足，請重新登入。"
+    zh-CN: "登录已经失效或权限不足，请重新登录。"
+  denied:
+    en: "You did not allow the access. No option and no file has been changed."
+    zh-TW: "沒有取得授權，沒有變更任何設定或檔案。"
+    zh-CN: "没有取得授权，没有变更任何设置或文件。"
+  full:
+    en: "There is no space left on the remote side. The remote file has not been changed."
+    zh-TW: "遠端的儲存空間不足。遠端原本的檔案沒有變更。"
+    zh-CN: "远程的存储空间不足。远程原本的文件没有变更。"
+  untrusted:
+    en: "Not synchronized: the server is not trusted. Nothing has been sent or changed."
+    zh-TW: "尚未同步：沒有信任這台伺服器。沒有送出帳號密碼，也沒有變更任何檔案。"
+    zh-CN: "尚未同步：没有信任这台服务器。没有送出账号密码，也没有变更任何文件。"
+  key_file:
+    en: "Cannot read the key file: %{error}"
+    zh-TW: "無法讀取金鑰檔：%{error}"
+    zh-CN: "无法读取密钥文件：%{error}"
+  passphrase:
+    en: "The passphrase of the key file is missing or wrong."
+    zh-TW: "金鑰檔需要密碼，或密碼錯誤。"
+    zh-CN: "密钥文件需要密码，或密码错误。"
+  folder:
+    en: "Cannot find the database folder on the remote host."
+    zh-TW: "在遠端主機找不到資料庫檔案目錄。"
+    zh-CN: "在远程主机找不到数据库文件目录。"
+  several_folders:
+    en: "Google Drive has several folders with the name \"%{name}\" in the same place, so it is not clear which one to use. Merge or rename them on the website, and try again."
+    zh-TW: "Google Drive 的同一個位置有多個名為「%{name}」的目錄，無法判斷要用哪一個。請在網頁上合併或改名，再重試。"
+    zh-CN: "Google Drive 的同一个位置有多个名为“%{name}”的目录，无法判断要用哪一个。请在网页上合并或改名，再重试。"
+  missing:
+    en: "There is no %{name} on the remote host. Check the file name and the folder. The local database is still empty, so it has not been uploaded."
+    zh-TW: "遠端找不到「%{name}」，請確認檔名和目錄。本機的資料庫還是空的，所以沒有上傳。"
+    zh-CN: "远程找不到“%{name}”，请确认文件名和目录。本机的数据库还是空的，所以没有上传。"
+  network:
+    en: "The connection was interrupted: %{error}"
+    zh-TW: "傳送資料時連線中斷：%{error}"
+    zh-CN: "传送数据时连接中断：%{error}"
+  refused:
+    en: "The server refused the request: %{error}"
+    zh-TW: "伺服器拒絕了要求：%{error}"
+    zh-CN: "服务器拒绝了请求：%{error}"
+  damaged:
+    en: "The content arrived damaged several times. The remote file has not been changed."
+    zh-TW: "上傳的內容多次驗證不符。遠端原本的檔案沒有變更。"
+    zh-CN: "上传的内容多次验证不符。远程原本的文件没有变更。"
+  remote_invalid:
+    en: "The remote file is not a valid database. No file has been changed."
+    zh-TW: "遠端的檔案不是有效的資料庫，沒有變更任何檔案。"
+    zh-CN: "远程的文件不是有效的数据库，没有变更任何文件。"
+  local_invalid:
+    en: "The local file is not a valid database."
+    zh-TW: "本機的檔案不是有效的資料庫。"
+    zh-CN: "本机的文件不是有效的数据库。"
+  local_changed:
+    en: "The local file has been changed during the synchronization. Please try again."
+    zh-TW: "同步期間本機檔案又有修改，請重試。"
+    zh-CN: "同步期间本机文件又有修改，请重试。"
+  local:
+    en: "Local file: %{error}"
+    zh-TW: "本機檔案：%{error}"
+    zh-CN: "本机文件：%{error}"
+  stopped:
+    en: "Not synchronized. No file has been changed."
+    zh-TW: "尚未同步，沒有變更任何檔案。"
+    zh-CN: "尚未同步，没有变更任何文件。"
+options:
+  apply:
+    en: "Apply"
+    zh-TW: "套用"
+    zh-CN: "应用"
+  saved:
+    en: "The options have been saved."
+    zh-TW: "同步設定已儲存。"
+    zh-CN: "同步设置已保存。"
+  off:
+    en: "Off"
+    zh-TW: "停用"
+    zh-CN: "停用"
+  ftp:
+    en: "Use FTP / FTPS"
+    zh-TW: "使用 FTP / FTPS"
+    zh-CN: "使用 FTP / FTPS"
+  sftp:
+    en: "Use SFTP"
+    zh-TW: "使用 SFTP"
+    zh-CN: "使用 SFTP"
+  google:
+    en: "Use Google Drive"
+    zh-TW: "使用 Google Drive"
+    zh-CN: "使用 Google Drive"
+  onedrive:
+    en: "Use Microsoft OneDrive"
+    zh-TW: "使用 Microsoft OneDrive"
+    zh-CN: "使用 Microsoft OneDrive"
+  account:
+    en: "%{company} account"
+    zh-TW: "%{company} 帳號"
+    zh-CN: "%{company} 账号"
+  log_in:
+    en: "Log In with the Browser"
+    zh-TW: "使用瀏覽器登入"
+    zh-CN: "使用浏览器登录"
+  log_out:
+    en: "Log Out"
+    zh-TW: "登出"
+    zh-CN: "登出"
+  folder_google:
+    en: "The folder must exist already. Leave it empty for My Drive."
+    zh-TW: "目錄必須已經存在。留白表示「我的雲端硬碟」。"
+    zh-CN: "目录必须已经存在。留空表示“我的云端硬盘”。"
+  folder_onedrive:
+    en: "The folder must exist already. Leave it empty for the top folder."
+    zh-TW: "目錄必須已經存在。留白表示最上層。"
+    zh-CN: "目录必须已经存在。留空表示最上层。"
+  host:
+    en: "Host name or IP address"
+    zh-TW: "主機名稱或 IP 位址"
+    zh-CN: "主机名称或 IP 地址"
+  host_only:
+    en: "Enter only the name or the address, without ftp:// or a folder."
+    zh-TW: "只需要名稱或位址，不包含 ftp:// 或目錄。"
+    zh-CN: "只需要名称或地址，不包含 ftp:// 或目录。"
+  port:
+    en: "Port"
+    zh-TW: "連接埠"
+    zh-CN: "端口"
+  port_wrong:
+    en: "Enter a number from 1 to 65535."
+    zh-TW: "請輸入 1 到 65535 的數字。"
+    zh-CN: "请输入 1 到 65535 的数字。"
+  user:
+    en: "User name"
+    zh-TW: "使用者名稱"
+    zh-CN: "用户名"
+  password:
+    en: "Password"
+    zh-TW: "密碼"
+    zh-CN: "密码"
+  passphrase:
+    en: "Passphrase of the key file"
+    zh-TW: "金鑰密碼"
+    zh-CN: "密钥密码"
+  passphrase_hint:
+    en: "Leave it empty if the key has none."
+    zh-TW: "沒有就留白。"
+    zh-CN: "没有就留空。"
+  secret_stored:
+    en: "It is saved. Leave this empty to keep it."
+    zh-TW: "已經儲存過，留白表示不變更。"
+    zh-CN: "已经保存过，留空表示不变更。"
+  secret_missing:
+    en: "If you leave it empty, you will be asked when synchronizing."
+    zh-TW: "留白的話，同步時再詢問。"
+    zh-CN: "留空的话，同步时再询问。"
+  secret_failed:
+    en: "Cannot save the password: %{error}"
+    zh-TW: "無法儲存密碼：%{error}"
+    zh-CN: "无法保存密码：%{error}"
+  folder:
+    en: "Database folder"
+    zh-TW: "資料庫檔案目錄"
+    zh-CN: "数据库文件目录"
+  folder_note:
+    en: "Leave it empty for the folder after logging in."
+    zh-TW: "留白表示登入後的目錄。"
+    zh-CN: "留空表示登录后的目录。"
+  tls:
+    en: "Encryption"
+    zh-TW: "加密方式"
+    zh-CN: "加密方式"
+  tls_explicit:
+    en: "FTPS, explicit TLS (recommended)"
+    zh-TW: "FTPS 明確式 TLS（建議）"
+    zh-CN: "FTPS 显式 TLS（建议）"
+  tls_implicit:
+    en: "FTPS, implicit TLS"
+    zh-TW: "FTPS 隱含式 TLS"
+    zh-CN: "FTPS 隐式 TLS"
+  tls_off:
+    en: "Not encrypted (FTP)"
+    zh-TW: "不加密（FTP）"
+    zh-CN: "不加密（FTP）"
+  tls_off_warning:
+    en: "The password and the content of the database are sent in plain text."
+    zh-TW: "帳號、密碼和健康紀錄會以明文傳送。"
+    zh-CN: "账号、密码和健康纪录会以明文传送。"
+  login:
+    en: "Log in with"
+    zh-TW: "登入方式"
+    zh-CN: "登录方式"
+  key_file:
+    en: "Key file"
+    zh-TW: "金鑰檔"
+    zh-CN: "密钥文件"
+  choose_key:
+    en: "Choose File"
+    zh-TW: "選擇檔案"
+    zh-CN: "选择文件"
+  place_file:
+    en: "Passwords: in a file (not encrypted)"
+    zh-TW: "密碼：存在檔案（未加密）"
+    zh-CN: "密码：存在文件（未加密）"
+  place_session:
+    en: "Passwords: not remembered"
+    zh-TW: "密碼：不記住"
+    zh-CN: "密码：不记住"
+  change:
+    en: "Change"
+    zh-TW: "變更"
+    zh-CN: "变更"
+login:
+  title:
+    en: "Log in to %{company}"
+    zh-TW: "登入 %{company}"
+    zh-CN: "登录 %{company}"
+  waiting:
+    en: "The login page of %{company} is open in your browser. This program continues when you have finished."
+    zh-TW: "已在瀏覽器開啟 %{company} 登入頁面，完成後會自動回到這裡。"
+    zh-CN: "已在浏览器打开 %{company} 登录页面，完成后会自动回到这里。"
+  promise_google:
+    en: "The program never sees your password. Google gives it access to all your files, but it only uses the databases in the folder that you choose."
+    zh-TW: "簡易健康紀錄簿不會看到您的密碼。Google 會授權存取您的所有檔案，但程式只使用您指定目錄裡的資料庫。"
+    zh-CN: "简易健康纪录簿不会看到您的密码。Google 会授权访问您的所有文件，但程序只使用您指定目录里的数据库。"
+  promise_onedrive:
+    en: "The program never sees your password. Microsoft gives it access to all your files, but it only uses the databases in the folder that you choose."
+    zh-TW: "簡易健康紀錄簿不會看到您的密碼。Microsoft 會授權存取您的所有檔案，但程式只使用您指定目錄裡的資料庫。"
+    zh-CN: "简易健康纪录簿不会看到您的密码。Microsoft 会授权访问您的所有文件，但程序只使用您指定目录里的数据库。"
+  open:
+    en: "Open the Browser Again"
+    zh-TW: "重新開啟瀏覽器"
+    zh-CN: "重新打开浏览器"
+  other_browser:
+    en: "To use another browser or a private window, copy this link. The address in the browser only works there."
+    zh-TW: "要改用其他瀏覽器或無痕視窗，請複製這個連結。瀏覽器網址列的網址換了瀏覽器就不能用。"
+    zh-CN: "要改用其他浏览器或无痕窗口，请复制这个链接。浏览器地址栏的网址换了浏览器就不能用。"
+  copy:
+    en: "Copy Link"
+    zh-TW: "複製連結"
+    zh-CN: "复制链接"
+  copied:
+    en: "Copied"
+    zh-TW: "已複製"
+    zh-CN: "已复制"
+  page:
+    en: "You can close this page and return to EasyHealthRecord."
+    zh-TW: "您可以關閉這個頁面，回到簡易健康紀錄簿。"
+    zh-CN: "您可以关闭这个页面，回到简易健康纪录簿。"
+keyring:
+  title_change:
+    en: "Where to keep passwords"
+    zh-TW: "密碼的保存方式"
+    zh-CN: "密码的保存方式"
+  title:
+    en: "This computer has no keyring"
+    zh-TW: "這台電腦沒有密碼保險箱"
+    zh-CN: "这台电脑没有密码保险箱"
+  text:
+    en: "The options are saved, but the system has no place to keep passwords. What do you want to do?"
+    zh-TW: "同步設定已經儲存，但找不到系統鑰匙圈，密碼還沒有存。要怎麼處理？"
+    zh-CN: "同步设置已经保存，但找不到系统密钥环，密码还没有存。要怎么处理？"
+  install:
+    en: "Install a keyring (recommended)"
+    zh-TW: "安裝系統鑰匙圈（建議）"
+    zh-CN: "安装系统密钥环（建议）"
+  file:
+    en: "Save in a file on this computer"
+    zh-TW: "存在這台電腦的檔案"
+    zh-CN: "存在这台电脑的文件"
+  session:
+    en: "Do not remember, ask after each start"
+    zh-TW: "不要記住，每次開啟程式後輸入"
+    zh-CN: "不要记住，每次打开程序后输入"
+  run:
+    en: "Run this in a terminal:"
+    zh-TW: "在終端機執行："
+    zh-CN: "在终端执行："
+  copy:
+    en: "Copy"
+    zh-TW: "複製"
+    zh-CN: "复制"
+  then:
+    en: "Press Retry afterwards. The system may ask you to set a password for the keyring."
+    zh-TW: "裝好後按「重試」。系統第一次可能會請您設定鑰匙圈的密碼。"
+    zh-CN: "装好后按“重试”。系统第一次可能会请您设置密钥环的密码。"
+  other:
+    en: "Install a package that provides the Secret Service, such as gnome-keyring, and press Retry."
+    zh-TW: "請安裝提供 Secret Service 的套件，例如 gnome-keyring，再按「重試」。"
+    zh-CN: "请安装提供 Secret Service 的软件包，例如 gnome-keyring，再按“重试”。"
+  file_warning:
+    en: "The password is not encrypted. Only your account can read the file, but whoever gets the file can see the password."
+    zh-TW: "密碼不會加密，檔案只有您的帳號能讀取。能取得這個檔案的人就能看到密碼。"
+    zh-CN: "密码不会加密，文件只有您的账号能读取。能取得这个文件的人就能看到密码。"
+  still_missing:
+    en: "There is still no keyring."
+    zh-TW: "仍然找不到系統鑰匙圈。"
+    zh-CN: "仍然找不到系统密钥环。"
+  in_system:
+    en: "The password is in the keyring now."
+    zh-TW: "密碼已存入系統鑰匙圈。"
+    zh-CN: "密码已存入系统密钥环。"
+  in_file:
+    en: "The password has been saved in a file."
+    zh-TW: "密碼已存在檔案。"
+    zh-CN: "密码已存在文件。"
+  in_session:
+    en: "The password is kept until the program ends."
+    zh-TW: "密碼只會保留到程式關閉。"
+    zh-CN: "密码只会保留到程序关闭。"
+work:
+  progress:
+    en: "%{done} / %{total}"
+    zh-TW: "%{done} / %{total}"
+    zh-CN: "%{done} / %{total}"
+  cancelled:
+    en: "Cancelled. The data has not been changed."
+    zh-TW: "已取消，資料沒有變更。"
+    zh-CN: "已取消，数据没有变更。"
+error:
+  sqlite:
+    en: "Database error: %{error}"
+    zh-TW: "資料庫發生錯誤：%{error}"
+    zh-CN: "数据库发生错误：%{error}"
+  busy:
+    en: "The file is in use by another program."
+    zh-TW: "檔案正由其他程式使用中。"
+    zh-CN: "文件正由其他程序使用中。"
+  full:
+    en: "The disk is full."
+    zh-TW: "磁碟空間不足。"
+    zh-CN: "磁盘空间不足。"
+  damaged:
+    en: "The file is damaged."
+    zh-TW: "檔案已損壞。"
+    zh-CN: "文件已损坏。"
+  in_use:
+    en: "The file cannot be changed. Perhaps another program has it open. Close that program and try again. (%{error})"
+    zh-TW: "無法變更檔案，可能有其他程式正在開啟它。請先關閉那個程式再重試。（%{error}）"
+    zh-CN: "无法更改文件，可能有其他程序正在打开它。请先关闭那个程序再重试。（%{error}）"
+  io:
+    en: "File error: %{error}"
+    zh-TW: "檔案存取錯誤：%{error}"
+    zh-CN: "文件访问错误：%{error}"
+  too_new:
+    en: "The file needs a newer version of this program."
+    zh-TW: "這個檔案需要較新版本的程式。"
+    zh-CN: "这个文件需要较新版本的程序。"
+  read_only:
+    en: "The file is read-only."
+    zh-TW: "檔案是唯讀的。"
+    zh-CN: "文件是只读的。"
+  cancelled:
+    en: "Cancelled."
+    zh-TW: "已取消。"
+    zh-CN: "已取消。"
+  not_found:
+    en: "The data no longer exists."
+    zh-TW: "資料已經不存在。"
+    zh-CN: "数据已经不存在。"
+  file_exists:
+    en: "File exists!"
+    zh-TW: "檔案已存在！"
+    zh-CN: "文件已存在！"
+  same_file:
+    en: "The source and the destination are the same file."
+    zh-TW: "來源和目的是同一個檔案。"
+    zh-CN: "来源和目的是同一个文件。"
+  name_empty:
+    en: "Enter a file name."
+    zh-TW: "請輸入檔名。"
+    zh-CN: "请输入文件名。"
+  name_forbidden:
+    en: "It must not start with . or contain \\ / : * ? \" < > |"
+    zh-TW: "開頭不可為 . ，也不可包含 \\ / : * ? \" < > |"
+    zh-CN: "开头不可为 . ，也不可包含 \\ / : * ? \" < > |"
+  name_reserved:
+    en: "This name is reserved by Windows."
+    zh-TW: "這個名稱由 Windows 保留，不能使用。"
+    zh-CN: "这个名称由 Windows 保留，不能使用。"
+  name_too_long:
+    en: "The file name is too long."
+    zh-TW: "檔名太長。"
+    zh-CN: "文件名太长。"
+  no_date:
+    en: "Select a date."
+    zh-TW: "請選擇日期。"
+    zh-CN: "请选择日期。"
+  settings:
+    en: "Cannot save the settings: %{error}"
+    zh-TW: "無法儲存設定：%{error}"
+    zh-CN: "无法保存设置：%{error}"
+  no_folder:
+    en: "Cannot find the folder of the user."
+    zh-TW: "找不到使用者的資料夾。"
+    zh-CN: "找不到用户的文件夹。"
+  not_ours:
+    en: "This is not a database of this program."
+    zh-TW: "這不是本程式的資料庫。"
+    zh-CN: "这不是本程序的数据库。"
+  bad_record:
+    en: "Record %{id} is damaged."
+    zh-TW: "編號 %{id} 的紀錄內容已損壞。"
+    zh-CN: "编号 %{id} 的纪录内容已损坏。"
+  number_missing:
+    en: "Required"
+    zh-TW: "必填"
+    zh-CN: "必填"
+  number:
+    en: "Enter numbers only."
+    zh-TW: "只能輸入數字。"
+    zh-CN: "只能输入数字。"
+  number_integer:
+    en: "Enter a whole number."
+    zh-TW: "只能輸入整數。"
+    zh-CN: "只能输入整数。"
+  number_decimals:
+    en: "At most 2 decimals."
+    zh-TW: "小數最多兩位。"
+    zh-CN: "小数最多两位。"
+  number_digits:
+    en: "At most 6 digits before the decimal point."
+    zh-TW: "整數最多 6 位。"
+    zh-CN: "整数最多 6 位。"
+month:
+  m1:
+    en: "January"
+    zh-TW: "一月"
+    zh-CN: "一月"
+  m2:
+    en: "February"
+    zh-TW: "二月"
+    zh-CN: "二月"
+  m3:
+    en: "March"
+    zh-TW: "三月"
+    zh-CN: "三月"
+  m4:
+    en: "April"
+    zh-TW: "四月"
+    zh-CN: "四月"
+  m5:
+    en: "May"
+    zh-TW: "五月"
+    zh-CN: "五月"
+  m6:
+    en: "June"
+    zh-TW: "六月"
+    zh-CN: "六月"
+  m7:
+    en: "July"
+    zh-TW: "七月"
+    zh-CN: "七月"
+  m8:
+    en: "August"
+    zh-TW: "八月"
+    zh-CN: "八月"
+  m9:
+    en: "September"
+    zh-TW: "九月"
+    zh-CN: "九月"
+  m10:
+    en: "October"
+    zh-TW: "十月"
+    zh-CN: "十月"
+  m11:
+    en: "November"
+    zh-TW: "十一月"
+    zh-CN: "十一月"
+  m12:
+    en: "December"
+    zh-TW: "十二月"
+    zh-CN: "十二月"
+no_records:
+  weight:
+    en: "No body weight records yet"
+    zh-TW: "還沒有體重紀錄"
+    zh-CN: "还没有体重纪录"
+  pressure:
+    en: "No blood pressure records yet"
+    zh-TW: "還沒有血壓紀錄"
+    zh-CN: "还没有血压纪录"
+  glucose:
+    en: "No blood glucose records yet"
+    zh-TW: "還沒有血糖紀錄"
+    zh-CN: "还没有血糖纪录"
+add_first:
+  weight:
+    en: "Add Body Weight"
+    zh-TW: "新增體重紀錄"
+    zh-CN: "新增体重纪录"
+  pressure:
+    en: "Add Blood Pressure"
+    zh-TW: "新增血壓紀錄"
+    zh-CN: "新增血压纪录"
+  glucose:
+    en: "Add Blood Glucose"
+    zh-TW: "新增血糖紀錄"
+    zh-CN: "新增血糖纪录"
+kind:
+  weight:
+    en: "Body Weight"
+    zh-TW: "體重"
+    zh-CN: "体重"
+  pressure:
+    en: "Blood Pressure"
+    zh-TW: "血壓"
+    zh-CN: "血压"
+  glucose:
+    en: "Blood Glucose"
+    zh-TW: "血糖"
+    zh-CN: "血糖"
+field:
+  id:
+    en: "Record ID"
+    zh-TW: "紀錄代碼"
+    zh-CN: "纪录代码"
+  time:
+    en: "Date and time"
+    zh-TW: "日期時間"
+    zh-CN: "日期时间"
+  weight:
+    en: "Weight"
+    zh-TW: "體重"
+    zh-CN: "体重"
+  fat:
+    en: "Fat"
+    zh-TW: "體脂肪"
+    zh-CN: "体脂肪"
+  int_fat:
+    en: "Int. fat"
+    zh-TW: "內臟脂肪"
+    zh-CN: "内脏脂肪"
+  bmi:
+    en: "BMI"
+    zh-TW: "BMI"
+    zh-CN: "BMI"
+  wc:
+    en: "Waist circ."
+    zh-TW: "腰圍"
+    zh-CN: "腰围"
+  bone:
+    en: "Bone"
+    zh-TW: "骨量"
+    zh-CN: "骨量"
+  muscle:
+    en: "Muscle"
+    zh-TW: "肌肉量"
+    zh-CN: "肌肉量"
+  water:
+    en: "Water"
+    zh-TW: "體水分"
+    zh-CN: "体水分"
+  metabolic:
+    en: "Metabolic"
+    zh-TW: "基礎代謝"
+    zh-CN: "基础代谢"
+  age:
+    en: "Body age"
+    zh-TW: "身體年齡"
+    zh-CN: "身体年龄"
+  systolic:
+    en: "Systolic"
+    zh-TW: "收縮壓"
+    zh-CN: "收缩压"
+  diastolic:
+    en: "Diastolic"
+    zh-TW: "舒張壓"
+    zh-CN: "舒张压"
+  pulse:
+    en: "Pulse"
+    zh-TW: "脈搏"
+    zh-CN: "脉搏"
+  glucose:
+    en: "Glucose"
+    zh-TW: "血糖濃度"
+    zh-CN: "血糖浓度"
+  meal:
+    en: "Meal"
+    zh-TW: "飯前/飯後"
+    zh-CN: "饭前/饭后"
+  comment:
+    en: "Comment"
+    zh-TW: "補充說明"
+    zh-CN: "补充说明"
+short:
+  weight:
+    en: "Weight"
+    zh-TW: "體重"
+    zh-CN: "体重"
+  fat:
+    en: "Fat"
+    zh-TW: "體脂肪"
+    zh-CN: "体脂肪"
+  int_fat:
+    en: "Int.|fat"
+    zh-TW: "內臟|脂肪"
+    zh-CN: "内脏|脂肪"
+  bmi:
+    en: "BMI"
+    zh-TW: "BMI"
+    zh-CN: "BMI"
+  wc:
+    en: "Waist|circ."
+    zh-TW: "腰圍"
+    zh-CN: "腰围"
+  bone:
+    en: "Bone"
+    zh-TW: "骨量"
+    zh-CN: "骨量"
+  muscle:
+    en: "Muscle"
+    zh-TW: "肌肉量"
+    zh-CN: "肌肉量"
+  water:
+    en: "Water"
+    zh-TW: "體水分"
+    zh-CN: "体水分"
+  metabolic:
+    en: "Meta-|bolic"
+    zh-TW: "基礎|代謝"
+    zh-CN: "基础|代谢"
+  age:
+    en: "Body|age"
+    zh-TW: "身體|年齡"
+    zh-CN: "身体|年龄"
+  systolic:
+    en: "Systolic"
+    zh-TW: "收縮壓"
+    zh-CN: "收缩压"
+  diastolic:
+    en: "Diastolic"
+    zh-TW: "舒張壓"
+    zh-CN: "舒张压"
+  pulse:
+    en: "Pulse"
+    zh-TW: "脈搏"
+    zh-CN: "脉搏"
+  glucose:
+    en: "Glucose"
+    zh-TW: "血糖|濃度"
+    zh-CN: "血糖|浓度"
+unit:
+  weight:
+    en: "kg, lb"
+    zh-TW: "公斤、磅 (kg, lb)"
+    zh-CN: "公斤、磅 (kg, lb)"
+  bone:
+    en: "kg, lb"
+    zh-TW: "公斤、磅 (kg, lb)"
+    zh-CN: "公斤、磅 (kg, lb)"
+  muscle:
+    en: "kg, lb"
+    zh-TW: "公斤、磅 (kg, lb)"
+    zh-CN: "公斤、磅 (kg, lb)"
+  fat:
+    en: "%"
+    zh-TW: "%"
+    zh-CN: "%"
+  water:
+    en: "%"
+    zh-TW: "%"
+    zh-CN: "%"
+  wc:
+    en: "cm, inch"
+    zh-TW: "公分、吋 (cm, inch)"
+    zh-CN: "公分、寸 (cm, inch)"
+  metabolic:
+    en: "kcal"
+    zh-TW: "千卡路里 (kcal)"
+    zh-CN: "千卡路里 (kcal)"
+  systolic:
+    en: "mmHg"
+    zh-TW: "毫米汞柱 (mmHg)"
+    zh-CN: "毫米汞柱 (mmHg)"
+  diastolic:
+    en: "mmHg"
+    zh-TW: "毫米汞柱 (mmHg)"
+    zh-CN: "毫米汞柱 (mmHg)"
+  pulse:
+    en: "beats/min"
+    zh-TW: "次/分鐘"
+    zh-CN: "次/分钟"
+  glucose:
+    en: "mg/dL, mmol/L"
+    zh-TW: "mg/dL, mmol/L"
+    zh-CN: "mg/dL, mmol/L"
+meal:
+  normal:
+    en: "Normal"
+    zh-TW: "一般"
+    zh-CN: "一般"
+  before:
+    en: "Before meal"
+    zh-TW: "飯前"
+    zh-CN: "饭前"
+  after:
+    en: "After meal"
+    zh-TW: "飯後"
+    zh-CN: "饭后"
+required:
+  weight:
+    en: "The weight is required. Leave empty what you have not measured."
+    zh-TW: "體重必填，其他沒有量的留空白。"
+    zh-CN: "体重必填，其他没有量的留空白。"
+  pressure:
+    en: "Systolic and diastolic are required. Leave the pulse empty if it was not measured."
+    zh-TW: "收縮壓和舒張壓必填，脈搏沒量就留空白。"
+    zh-CN: "收缩压和舒张压必填，脉搏没量就留空白。"
+  glucose:
+    en: "The glucose value is required."
+    zh-TW: "血糖濃度必填。"
+    zh-CN: "血糖浓度必填。"
+stats:
+  min:
+    en: "Min."
+    zh-TW: "最低"
+    zh-CN: "最低"
+  latest:
+    en: "Latest"
+    zh-TW: "最新"
+    zh-CN: "最新"
+  max:
+    en: "Max."
+    zh-TW: "最高"
+    zh-CN: "最高"
+  average:
+    en: "Avg."
+    zh-TW: "平均"
+    zh-CN: "平均"
+  to:
+    en: "To"
+    zh-TW: "到"
+    zh-CN: "到"
+  and:
+    en: " and "
+    zh-TW: "和"
+    zh-CN: "和"
+  from:
+    en: "From"
+    zh-TW: "從"
+    zh-CN: "从"
+stats_title:
+  weight:
+    en: "Body Weight Analysis"
+    zh-TW: "體重分析"
+    zh-CN: "体重分析"
+  pressure:
+    en: "Blood Pressure Analysis"
+    zh-TW: "血壓分析"
+    zh-CN: "血压分析"
+  glucose:
+    en: "Blood Glucose Analysis"
+    zh-TW: "血糖分析"
+    zh-CN: "血糖分析"
+record:
+  create_title:
+    en: "Create Record"
+    zh-TW: "新增紀錄"
+    zh-CN: "新增纪录"
+  modify_title:
+    en: "Modify Record"
+    zh-TW: "修改紀錄"
+    zh-CN: "修改纪录"
+  delete_title:
+    en: "Delete Record"
+    zh-TW: "刪除紀錄"
+    zh-CN: "删除纪录"
+  view_title:
+    en: "Record Detail"
+    zh-TW: "紀錄明細"
+    zh-CN: "纪录明细"
+  date:
+    en: "Date"
+    zh-TW: "日期"
+    zh-CN: "日期"
+  time:
+    en: "Time"
+    zh-TW: "時間"
+    zh-CN: "时间"
+  last:
+    en: "last %{value}"
+    zh-TW: "上次 %{value}"
+    zh-CN: "上次 %{value}"
+  swapped:
+    en: "Diastolic is usually lower than systolic. Please check that they are not swapped. You can still save."
+    zh-TW: "舒張壓通常比收縮壓低，請確認沒有填反。仍然可以儲存。"
+    zh-CN: "舒张压通常比收缩压低，请确认没有填反。仍然可以保存。"
+  delete_warn:
+    en: "This cannot be undone."
+    zh-TW: "刪除後無法復原。"
+    zh-CN: "删除后无法恢复。"
+  created:
+    en: "Added: %{kind} %{value}"
+    zh-TW: "已新增：%{kind} %{value}"
+    zh-CN: "已新增：%{kind} %{value}"
+  modified:
+    en: "Modified: %{kind} %{value}"
+    zh-TW: "已修改：%{kind} %{value}"
+    zh-CN: "已修改：%{kind} %{value}"
+  deleted:
+    en: "Deleted: %{kind} %{value}"
+    zh-TW: "已刪除：%{kind} %{value}"
+    zh-CN: "已删除：%{kind} %{value}"

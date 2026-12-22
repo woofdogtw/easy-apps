@@ -1,0 +1,14 @@
+# Only security updates: version updates are turned off with a limit of 0. Security updates are
+# switched on in the settings of the repository.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /rust
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0

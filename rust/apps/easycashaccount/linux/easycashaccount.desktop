@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=EasyCashAccount
+Name[zh_TW]=簡易記帳本
+Name[zh_CN]=简易记账本
+Comment=Keep track of income and expenses
+Comment[zh_TW]=記錄收入和支出
+Comment[zh_CN]=记录收入和支出
+Exec=easycashaccount
+Icon=easycashaccount
+StartupWMClass=easycashaccount
+Categories=Office;Finance;

@@ -1,0 +1,78 @@
+name: Build and Test
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A newer push to a pull request makes the older run useless.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: always
+jobs:
+  test:
+    name: Test ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x64
+            os: ubuntu-26.04
+          - name: Linux arm64
+            os: ubuntu-26.04-arm
+          - name: Windows x64
+            os: windows-2025
+          - name: Windows arm64
+            os: windows-11-arm
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Install Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get -y install pkg-config libxkbcommon-x11-dev libxcb1-dev libwayland-dev \
+            libfontconfig-dev libfreetype-dev libvulkan-dev
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Check format
+        if: matrix.os == 'ubuntu-26.04'
+        run: cargo fmt --check
+      # The whole workspace at once: with `-p`, the features of shared dependencies differ, and
+      # gpui is built again.
+      - name: Clippy
+        run: cargo clippy --release --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --release --workspace --no-fail-fast
+
+  pages:
+    name: Publish GitHub Pages
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Publish the site
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: site
+          # Later folders, such as coverage reports, are kept.
+          clean-exclude: coverage

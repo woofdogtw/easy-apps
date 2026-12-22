@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>簡易單字練習本 · gpui-kit 互動原型</title>
+<style>
+/* ===== 外殼（討論用，不是 app 的一部分） ===== */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{--sh:#e3e7ec;--shp:#f3f5f8;--shl:#c8cfd8;--sht:#1d2733;--shm:#5b6878;--pin:#b45309;
+ background:var(--sh);color:var(--sht);display:flex;flex-direction:column;
+ font:14px/1.5 "Segoe UI","Microsoft JhengHei UI","Noto Sans TC",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 14px;background:var(--shp);border-bottom:1px solid var(--shl)}
+.bar h1{font-size:15px;margin:0 auto 0 0;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--shl);border-radius:6px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:4px 11px}
+.seg button+button{border-left:1px solid var(--shl)}
+.seg button[aria-pressed=true]{background:var(--sht);color:#fff}
+.work{flex:1;min-height:0;display:grid;grid-template-columns:210px minmax(0,1fr) 280px}
+.side{background:var(--shp);overflow:auto;padding:10px;border-right:1px solid var(--shl)}
+.side.r{border:0;border-left:1px solid var(--shl);display:flex;flex-direction:column;overflow:hidden;padding:0}
+.side h2{font-size:12px;color:var(--shm);margin:12px 6px 4px;font-weight:600}
+.side h2:first-child{margin-top:2px}
+.case{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 8px;border-radius:5px}
+.case:hover{background:#e4e9ef}
+.case[aria-current=true]{background:var(--sht);color:#fff}
+.case .new{font-size:11px;border:1px solid currentColor;border-radius:3px;padding:0 3px;margin-left:5px;opacity:.75}
+.stage{overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.hint{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;max-width:1000px}
+.hint b{font-weight:600;color:var(--shm)}
+.hint .ask{color:var(--pin)}.hint .dec{color:#166534}
+.tabs2{display:flex;border-bottom:1px solid var(--shl);flex:none}
+.tabs2 button{flex:1;border:0;background:none;padding:9px;border-bottom:2px solid transparent}
+.tabs2 button[aria-selected=true]{border-color:var(--sht);font-weight:600}
+.pane{overflow:auto;flex:1;padding:10px 12px}
+.note{padding:8px 6px;border-radius:6px;border-bottom:1px solid var(--shl)}
+.note:hover{background:#fff}
+.note h3{margin:0 0 3px;font-size:14px;display:flex;gap:7px;align-items:center}
+.num{background:var(--pin);color:#fff;border-radius:9px;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;display:inline-block}
+.note dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:13px}
+.note dt{color:var(--shm)}.note dd{margin:0;overflow-wrap:anywhere}
+.lg{font-size:13px;padding:6px 4px;border-bottom:1px solid var(--shl)}
+.lg b{font-weight:600}.lg div{color:var(--shm)}
+@media(max-width:1520px){.work{grid-template-columns:190px minmax(0,1fr)}.side.r{grid-column:1/-1;border-left:0;border-top:1px solid var(--shl);height:260px}}
+@media(max-width:720px){.work{display:block;overflow:auto}.side{border:0;max-height:200px}.side.r{max-height:none}.stage{padding:10px}}
+
+/* ===== app 視窗：色票取自 gpui-component 1.0.0 的 Default Light / Dark ===== */
+.win{--bg:#fff;--fg:#0a0a0a;--bd:#e5e5e5;--mut:#f5f5f5;--mfg:#737373;--acc:#f5f5f5;--pri:#171717;--prih:#262626;--prifg:#fafafa;
+ --sec:#e5e5e5;--act:#bfdbfe55;--actb:#60a5fa;--tb:#f8f8f8;--dan:#dc2626;--ok:#16a34a;--blue:#2563eb;--warn:#a16207;--ov:#00000026;--bar:#171717;--inb:#d4d4d4;--ring:#a3a3a3;--sha:0 10px 34px #0003;
+ position:relative;width:1000px;max-width:100%;height:660px;min-width:340px;min-height:420px;flex:none;overflow:hidden;resize:both;display:flex;flex-direction:column;
+ background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;box-shadow:0 14px 44px #0a14203d}
+.win.dark{--bg:#0a0a0a;--fg:#fafafa;--bd:#262626;--mut:#262626;--mfg:#a3a3a3;--acc:#262626;--pri:#fafafa;--prih:#e5e5e5;--prifg:#171717;
+ --sec:#262626;--act:#1e40af55;--actb:#1d4ed8;--tb:#171717;--dan:#f87171;--ok:#4ade80;--blue:#60a5fa;--warn:#facc15;--ov:#0009;--bar:#f5f5f5;--inb:#404040;--ring:#737373;--sha:0 10px 34px #000a;color-scheme:dark}
+.win.narrow{height:700px}
+.win :focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+.tbar{display:flex;align-items:center;height:34px;flex:none;background:var(--tb);border-bottom:1px solid var(--bd);padding-left:6px;gap:4px;user-select:none}
+.tbar .ttl{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-left:4px}
+.tbar .ttl small{color:var(--mfg);font-size:13px;margin-left:8px}
+.wc{width:34px;height:34px;display:grid;place-items:center;color:var(--fg)}
+.wc .ic{width:14px;height:14px}
+.gh{border:0;background:none;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:28px;padding:3px 7px}
+.gh:hover:not(:disabled),.gh.on{background:var(--acc)}
+.gh:disabled,.btn:disabled{opacity:.45;cursor:default}
+.hdr{display:flex;align-items:center;gap:8px;height:46px;flex:none;background:var(--mut);padding:0 8px}
+.hdr .gh:hover{background:var(--sec)}
+.hdr h2{font-size:20px;font-weight:400;margin:0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.body{flex:1;min-height:0;display:flex}
+.master{width:320px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--bd);min-height:0}
+.B .master{width:250px}
+.detail{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.narrow .master{width:100%;border:0}
+.scroll{flex:1;overflow:auto;min-height:0}
+.row{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:none;padding:9px 12px;cursor:pointer}
+.row:hover{background:var(--acc)}
+.row.sel{background:var(--act);border-left-color:var(--actb)}
+.row .d1{font-size:19px;overflow-wrap:anywhere;display:flex;gap:6px;align-items:center}
+.row .d2{font-size:14px;color:var(--mfg);overflow-wrap:anywhere}
+.B .row{padding:6px 10px}.B .row .d1{font-size:15px}.B .row .d2{font-size:13px}
+.dbrow{display:flex;align-items:center;gap:10px}
+.cmd{flex:none;display:flex;justify-content:flex-end;align-items:stretch;background:var(--mut);min-height:46px;padding:0 4px}
+.cmd button{border:0;background:none;min-width:58px;padding:6px 4px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px}
+.cmd button .ic{width:19px;height:19px}
+.cmd button:hover:not(:disabled){background:var(--sec)}.cmd button:disabled,.menu button:disabled{opacity:.4;cursor:default}.row{user-select:none}.row:disabled{cursor:default;opacity:.6}.row:disabled:hover{background:none}
+.cmd:not(.open) button span{display:none}
+.cmd .lead{margin-right:auto;align-self:center;display:flex;flex-wrap:wrap;gap:0 14px;padding-left:10px;font-size:13px;line-height:18px;color:var(--mfg)}.cmd .lead b{font-weight:500;color:var(--fg);font-variant-numeric:tabular-nums}.pins .cmd .lead{padding-left:30px}.narrow .cmd button{min-width:50px}
+.piv{display:flex;flex:none;gap:4px;padding:0 8px;border-bottom:1px solid var(--bd)}
+.piv button{border:0;background:none;padding:8px 14px 6px;color:var(--mfg);border-bottom:2px solid transparent;display:flex;align-items:center;gap:6px}
+.A .piv button{flex-direction:column;gap:1px}
+.piv button[aria-selected=true]{color:var(--fg);border-color:var(--bar)}
+.tr3{display:grid;grid-template-columns:clamp(84px,23%,140px) clamp(72px,28%,140px) minmax(0,1fr);gap:0 6px;padding:7px 9px}
+.tr3 .s{font-size:14px;color:var(--mfg)}.tr3 .l{font-size:18px;grid-row:2/4;overflow-wrap:anywhere}
+.tr3 .r{grid-column:3;overflow-wrap:anywhere}.tr3 .loc{color:var(--mfg);font-size:14px}
+.in{color:var(--ok)}.bu{color:var(--blue)}.neg{color:var(--dan)}
+.tool{display:flex;flex-wrap:wrap;gap:1px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--bd);flex:none}
+.tool .sep{width:1px;height:20px;background:var(--bd);margin:0 3px}.tool .sp{flex:1}
+.tool .gh{font-size:14px;padding:3px 5px;gap:5px}.tool .btn{margin-right:4px}
+table{border-collapse:collapse;width:100%}
+.dt th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:0 1px var(--bd);text-align:left;font-weight:500;font-size:13px;color:var(--mfg);padding:6px 8px;white-space:nowrap}
+.dt td{padding:5px 8px;border-bottom:1px solid var(--bd);vertical-align:top;overflow-wrap:anywhere}
+.dt .m{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dt .nw{white-space:nowrap}
+.dt tr.t{cursor:pointer}.dt tr.t:hover{background:var(--acc)}.dt tr.sel{background:var(--act)!important;box-shadow:inset 3px 0 var(--actb)}
+.dt tr.g td{background:var(--mut);padding:0}.dt tr.g button{border:0;background:none;width:100%;text-align:left;padding:5px 8px;font-weight:600;display:flex;justify-content:space-between}
+.dt tr.g small{font-weight:400;color:var(--mfg);font-size:13px}
+.dt.fx{table-layout:fixed}.dt.fx td{height:32px}.dt.fx tr.t td,.dt.fx th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.B .tr3 .r,.B .tr3 .l{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.B .tr3 .loc{-webkit-line-clamp:1}
+.stat{display:flex;flex-wrap:wrap;gap:2px 16px;flex:none;background:var(--tb);border-top:1px solid var(--bd);padding:4px 10px;font-size:13px;color:var(--mfg)}
+.stat b{font-weight:500;color:var(--fg);font-variant-numeric:tabular-nums}
+.filter{display:flex;align-items:center;gap:8px;padding:5px 10px;background:var(--act);font-size:14px;flex:none}
+.filter span{flex:1}.qrow{display:flex;flex:none;padding:7px 10px;border-bottom:1px solid var(--bd)}.qrow .qfl{flex:1}
+.empty{margin:auto;text-align:center;color:var(--mfg);padding:24px;max-width:420px}
+.empty .big .ic{width:34px;height:34px;stroke-width:1.5}.empty h3{color:var(--fg);font-weight:500;margin:8px 0 4px;font-size:17px}
+.empty .acts{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.fill{display:flex;flex:1;min-height:0}
+.ptop{height:3px;flex:none;overflow:hidden;position:relative}
+.ptop.on::after{content:"";position:absolute;height:100%;width:30%;background:var(--actb);animation:ind 1.3s linear infinite;animation-delay:var(--t,0ms)}
+@keyframes ind{from{left:-30%}to{left:100%}}
+.btn{border:1px solid var(--bd);background:var(--bg);border-radius:6px;padding:5px 13px;min-height:32px;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.btn:hover:not(:disabled){background:var(--acc)}
+.btn.p{background:var(--pri);color:var(--prifg);border-color:var(--pri)}.btn.p:hover:not(:disabled){background:var(--prih)}
+.btn.x{background:var(--dan);border-color:var(--dan);color:#fff}.dark .btn.x{color:#171717}
+.cover{position:absolute;inset:34px 0 0 0;background:var(--ov);z-index:20;display:flex}
+.cover.dl{align-items:center;justify-content:center;padding:14px;z-index:30}
+.sheet{background:var(--bg);border-right:1px solid var(--bd);width:240px;max-width:90%;height:100%;overflow:auto;box-shadow:var(--sha)}
+.sheet.rt{margin-left:auto;width:320px;border:0;border-left:1px solid var(--bd);display:flex;flex-direction:column}
+.nav{display:flex;align-items:center;gap:20px;width:100%;border:0;background:none;padding:12px 16px;text-align:left}.nav:hover{background:var(--acc)}
+.dlg{background:var(--bg);border:1px solid var(--bd);border-radius:8px;width:400px;max-width:100%;max-height:100%;display:flex;flex-direction:column;box-shadow:var(--sha)}
+.dlg h3{margin:0;font-size:17px;font-weight:600;padding:15px 18px 4px}
+.dlg .c{padding:8px 18px;overflow:auto;display:flex;flex-direction:column;gap:9px}
+.dlg .f{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:10px 18px 15px;align-items:center}
+.dlg .f label{margin-right:auto}
+.fl{display:flex;flex-direction:column;gap:3px}.fl>span{font-size:14px}
+.fl em,.err{font-style:normal;color:var(--dan);font-size:13px}.fl em:empty{display:none}
+.in1,.win select{width:100%;border:1px solid var(--inb);border-radius:6px;background:var(--bg);padding:5px 9px;min-height:32px}
+.in1.bad{border-color:var(--dan);box-shadow:0 0 0 1px var(--dan)}
+.in1:disabled,.in1:read-only:not([type=date]),.win select:disabled{background:var(--mut);color:var(--mfg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ck{display:flex;gap:8px;align-items:center;cursor:pointer}.ck input{accent-color:var(--bar);width:16px;height:16px;margin:0;flex:none}
+.al{border:1px solid var(--bd);border-radius:6px;padding:8px 10px;font-size:14px;display:flex;gap:8px;align-items:flex-start}.al .ic{margin-top:3px}
+.al.e{border-color:var(--dan);color:var(--dan)}.al.w{border-color:var(--warn);color:var(--warn)}
+.al code{font-size:12px;overflow-wrap:anywhere}
+.pg{height:6px;background:var(--sec);border-radius:3px;overflow:hidden}.pg i{display:block;height:100%;background:var(--bar);transition:width .25s}
+.pg.e i{background:var(--dan)}
+.menu{position:absolute;z-index:40;min-width:170px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;box-shadow:var(--sha);padding:4px}
+.menu button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;border-radius:4px;padding:6px 10px;text-align:left}
+.menu button:hover:not(:disabled),.menu button:focus{background:var(--acc)}.menu hr{border:0;border-top:1px solid var(--bd);margin:4px 0}
+.toasts{position:absolute;right:12px;top:46px;z-index:50;display:flex;flex-direction:column;gap:8px;width:290px;max-width:calc(100% - 24px)}
+.toast{background:var(--bg);border:1px solid var(--bd);border-radius:8px;box-shadow:var(--sha);padding:9px 11px;display:flex;gap:9px;align-items:flex-start}
+.toast .ic{margin-top:3px}.toast div{flex:1}.toast.s>.ic{color:var(--ok)}.toast.e>.ic{color:var(--dan)}
+.spin{animation:sp 1s linear infinite;animation-delay:var(--t,0ms)}@keyframes sp{to{transform:rotate(1turn)}}
+.sthead{display:flex;gap:4px 18px;flex-wrap:wrap;padding:10px 14px;align-items:baseline}.sthead h3{margin:0;font-weight:500;font-size:17px;width:100%}
+.sthead span{color:var(--mfg)}
+.sum td{font-weight:600}
+.grp{border-top:1px solid var(--bd);padding-top:10px;display:flex;flex-direction:column;gap:8px}.grp h4{margin:0;font-weight:500;font-size:17px}
+.win .stat b.neg,.win .cmd .lead b.neg{color:var(--dan)}
+/* 單字練習本 */
+[lang=ja]{font-family:"Yu Gothic UI","Meiryo UI","Noto Sans JP",sans-serif}
+.bdg{display:inline-block;border:1px solid var(--inb);border-radius:4px;padding:0 5px;font-size:12px;line-height:18px;color:var(--mfg);white-space:nowrap}
+.dt th button{border:0;background:none;padding:0;color:inherit;font-weight:inherit;display:inline-flex;gap:3px;align-items:center}.dt th .ic{width:13px;height:13px}.dt th.on{color:var(--fg)}
+.gbar{background:var(--mut)}.gbar button{border:0;background:none;width:100%;text-align:left;padding:5px 12px;font-weight:600;display:flex;justify-content:space-between}
+.gbar small{font-weight:400;color:var(--mfg);font-size:13px}
+.row.nr{padding:6px 12px;border-bottom:1px solid var(--bd);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:1px 10px}
+.nr>*{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}.nr .w{font-size:17px}.nr .w small{font-size:14px;color:var(--mfg);margin-left:6px}.nr .r{text-align:right}.nr .s{font-size:14px;color:var(--mfg)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;padding:12px;align-content:flex-start}.tiles button{border:1px solid var(--bd);border-radius:6px;background:none;min-width:92px;padding:8px 12px;text-align:left}.tiles button:hover{background:var(--acc)}.tiles b{font-size:19px;font-weight:400;display:block}.tiles small{color:var(--mfg)}
+.dlg.word{width:800px}.dlg.word .c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:8px 20px;align-items:start;align-content:start}.dlg.word .c>.al{grid-column:1/-1}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}.dlg.word .col{gap:6px}.narrow .dlg.word .c{grid-template-columns:minmax(0,1fr)}
+textarea.in1{resize:none;display:block;line-height:1.45}.rad{display:flex;gap:6px 16px;flex-wrap:wrap;min-height:28px;align-items:center}
+.fr{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,1fr) 30px;gap:5px 6px;align-items:center;font-size:14px}.fr.n1{grid-template-columns:72px minmax(0,1fr) 30px}.fr .in1{min-height:30px;padding:3px 8px}.fr .h{color:var(--mfg);font-size:12px}.fr.sn{grid-template-columns:minmax(0,1fr) 30px}
+.sec{display:flex;align-items:center;gap:8px;min-height:28px}.sec b{font-weight:600;font-size:14px;flex:1}.sec .gh{font-size:13px;min-height:26px;padding:2px 7px}
+.info{font-size:14px;color:var(--mfg);min-height:21px}.info:empty{min-height:0}.info.warn{color:var(--dan)}
+.dlg.view{width:540px}.vw{font-size:30px;line-height:1.25;overflow-wrap:anywhere}.vr{color:var(--mfg);font-size:17px}.vm{font-size:17px;margin:0;padding-left:22px}.vl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:3px 10px;font-size:15px}.vl>span:nth-child(odd){color:var(--mfg);font-size:14px}.vl small{color:var(--mfg);font-size:13px}
+.sen{border-left:3px solid var(--bd);padding-left:10px}.sen small{display:block;color:var(--mfg);font-size:14px}
+.qz{max-width:620px;width:100%;margin:0 auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px}.narrow .qz{padding:14px}
+.qt{color:var(--mfg);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.qp{font-size:30px;line-height:1.3;overflow-wrap:anywhere}.qm{font-size:17px;color:var(--mfg)}.bdg.hint{font-size:15px;line-height:24px;padding:0 8px;vertical-align:middle;color:var(--fg)}.qp small{font-size:18px;color:var(--mfg);margin-left:10px}
+.qf{display:grid;grid-template-columns:76px minmax(0,1.2fr) 20px minmax(0,1fr);gap:6px 10px;align-items:center}.qf .an{font-size:15px;min-width:0;overflow-wrap:anywhere}.narrow .qf{grid-template-columns:76px minmax(0,1fr) 20px;gap:3px 10px}.narrow .qf .an{grid-column:2/4;margin-bottom:4px}.narrow .qf .an.nil{display:none}.qfoot{flex:none;border-top:1px solid var(--bd)}.qfoot .qz{padding-top:10px;padding-bottom:10px}.qfoot .btn{font-size:14px}.qf .an small{color:var(--mfg)}.qf .ic{width:19px;height:19px}
+.bdg.nw{background:var(--pri);color:var(--prifg);border-color:var(--pri)}
+.tgs{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}.tg{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--inb);border-radius:11px;padding:0 9px;font-size:13px;line-height:20px;background:none;color:var(--fg);max-width:100%}button.tg:hover{background:var(--acc)}.tg.on{background:var(--sec);border-color:var(--sec);padding-right:2px}.tg.on button{border:0;background:none;padding:0 3px;display:flex;color:var(--mfg)}.tg .ic{width:13px;height:13px}
+.tbox{background:var(--bg)!important;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;min-height:34px;padding:3px 6px}.tbox input{border:0;outline:0;background:none;color:inherit;font:inherit;flex:1;min-width:90px;padding:2px 3px}.tbox:focus-within{border-color:var(--ring)}
+.tlb{display:flex;gap:8px;align-items:center;min-height:22px}.tlb .tgs{flex:1;height:22px;overflow:hidden}.tlb .tg{color:var(--mfg);border-style:dashed}.many{max-height:88px;overflow:auto}.yes{color:var(--ok)}.no{color:var(--dan)}.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--bd);border-radius:6px;padding:9px 12px;cursor:pointer}.opt:hover{background:var(--acc)}.opt input{accent-color:var(--bar);width:16px;height:16px;margin:0}.opt span{flex:1;overflow-wrap:anywhere}.opt.y{border-color:var(--ok)}.opt.n{border-color:var(--dan)}.opt kbd{font:12px "Segoe UI";color:var(--mfg)}
+.vd{display:flex;gap:8px;align-items:center;font-size:18px}.vd .ic{width:22px;height:22px}.rest{border-top:1px solid var(--bd);padding-top:10px;grid-template-columns:76px minmax(0,1fr)}.piv>button{flex:none;white-space:nowrap}.qfl{display:flex;align-items:center;gap:6px;flex:0 1 260px;min-width:0;margin-left:auto;border:1px solid var(--inb);border-radius:6px;background:var(--bg);padding:0 4px 0 9px;height:30px;align-self:center}.qfl:focus-within{outline:2px solid var(--ring);outline-offset:1px}.qfl .ic{color:var(--mfg)}.qfl input{flex:1;min-width:0;border:0;background:none;outline:0!important;padding:0}.qfl .gh,.piv .qfl button{padding:2px 4px;min-height:22px;border:0}.pins .piv[data-n]::before{right:auto;left:4px}.filter .qfl{flex:0 1 240px}.filter .qfl+*{flex:none}
+.syn{font-size:15px}.syn span{color:var(--mfg)}
+.dt .mtr{margin-top:7px}.mtr{height:8px;background:var(--sec);border-radius:4px;overflow:hidden;min-width:40px}.mtr i{display:block;height:100%;background:var(--blue)}
+.u{color:var(--mfg);font-size:12px}
+/* 標註 */
+.pins [data-n]{position:relative}
+.pins .dt th[data-n]{position:sticky}.pins .menu[data-n]{position:absolute}
+.pins .tbar[data-n]::before{right:112px;top:8px}.pins .cmd[data-n]::before,.pins .mon[data-n]::before{right:auto;left:4px;top:4px}.pins .mon[data-n]::before{left:auto;right:4px}
+.pins [data-n]::before{content:attr(data-n);position:absolute;right:4px;top:4px;z-index:9;background:#b45309;color:#fff;border-radius:9px;min-width:17px;height:17px;font:11px/17px "Segoe UI",sans-serif;text-align:center;padding:0 3px;pointer-events:none}
+.pins .sheet[data-n]::before,.pins .dlg[data-n]::before{left:auto;right:6px;top:6px}
+.pins .st[data-n]::before{right:auto;left:8px;top:7px}
+.hl{outline:3px solid #b45309!important;outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+ <h1>簡易單字練習本 · gpui-kit 互動原型</h1>
+ <span class="seg" data-set="w"><button data-v="wide">寬視窗</button><button data-v="mid">中</button><button data-v="narrow">窄</button></span>
+ <span class="seg" data-set="theme"><button data-v="light">淺色</button><button data-v="dark">深色</button></span>
+ <span class="seg" data-set="pins"><button data-v="on">標註開</button><button data-v="off">關</button></span>
+</div>
+<div class="work">
+ <nav class="side" id="cases" aria-label="情境"></nav>
+ <main class="stage">
+  <div class="hint" id="hint"></div>
+  <div class="win" id="win"></div>
+ </main>
+ <aside class="side r">
+  <div class="tabs2" role="tablist"><button role="tab" data-rt="notes">元件對照</button><button role="tab" data-rt="log">事件紀錄</button></div>
+  <div class="pane" id="pane"></div>
+ </aside>
+</div>
+<script>
+"use strict";
+const ICONS=/*ICONS*/{};
+/* 練習的演算法在 quiz.js，建置時放進來 */
+const Q=(()=>{/*QUIZ*/})();
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic=(n,c="")=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
+
+/* ---------- 日期 ---------- */
+const d2n=d=>d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate();
+const n2s=n=>`${Math.floor(n/1e4)}/${Math.floor(n/100)%100}/${n%100}`;
+const n2i=n=>{const s=String(n);return `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6)}`};
+const i2n=s=>+String(s).replace(/-/g,"");
+const TODAY=d2n(new Date()),ago=k=>{const n=new Date();return d2n(new Date(n.getFullYear(),n.getMonth(),n.getDate()-k))};
+const MONTH=["一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"];
+
+/* ---------- 詞性與變化形：沿用 easyvocabook 的代碼 ---------- */
+const LANG={en:"英文",ja:"日文",other:"其他"},bcp=l=>l==="other"?"":l; // 「其他」不指定語言，字型由系統決定
+const POS={en:{noun:"名詞",verb:"動詞",adjective:"形容詞",adverb:"副詞",pronoun:"代名詞",preposition:"介系詞",conjunction:"連接詞",interjection:"感嘆詞",other:"其他"},
+ ja:{noun:"名詞",verb:"動詞","i-adj":"い形容詞","na-adj":"な形容詞",adverb:"副詞",particle:"助詞","aux-verb":"助動詞",conjunction:"接續詞",other:"其他"},
+ other:{noun:"名詞",verb:"動詞",adjective:"形容詞",adverb:"副詞",other:"其他"}};
+const ABBR={en:{noun:"N",verb:"V",adjective:"Adj",adverb:"Adv",pronoun:"Pron",preposition:"Prep",conjunction:"Conj",interjection:"Interj",other:"Oth"},
+ ja:{noun:"名",verb:"動","i-adj":"い","na-adj":"な",adverb:"副",particle:"助","aux-verb":"助動",conjunction:"接",other:"其"},
+ other:{noun:"名",verb:"動",adjective:"形",adverb:"副",other:"其"}};
+const TRANS={intransitive:["自動詞","自"],transitive:["他動詞","他"],ambitransitive:["自他兩用","自他"]};
+const GROUP={godan:"五段（I 類）",ichidan:"一段（II 類）",irregular:"不規則"};
+const FORM={past_tense:"過去式",past_participle:"過去分詞",gerund:"動名詞",plural:"複數",comparative:"比較級",superlative:"最高級",masu_form:"ます形",te_form:"て形",nai_form:"ない形",transitive_pair:"對應動詞",negative:"否定形",past:"過去形",collocation:"搭配用法",counter:"量詞",particle:"助詞",pitch_accent:"音調",origin:"語源"};
+/* 原形、辭書形、單數和「單字」欄位相同，不再列出；た形和て形的變化相同，只留て形 */
+const FORMS={"en/verb":["past_tense","past_participle","gerund"],"en/noun":["plural"],"en/adjective":["comparative","superlative"],"ja/verb":["masu_form","te_form","nai_form","transitive_pair"],"ja/i-adj":["te_form","negative","past"],"ja/na-adj":["te_form","negative"]};
+const COMPANION={"en/verb":"past_tense","en/noun":"plural","en/adjective":"comparative","ja/verb":"transitive_pair","ja/i-adj":"negative","ja/na-adj":"negative"};
+const formsOf=(l,p)=>FORMS[l+"/"+p]||[],formName=l=>FORM[l]||l;
+const form=(w,l)=>w.forms.find(f=>f.l===l);
+const badge=w=>w.lang==="ja"&&w.pos==="verb"&&w.trans?TRANS[w.trans][1]:ABBR[w.lang][w.pos]||"";
+const className=w=>w.lang==="ja"&&w.pos==="verb"&&w.trans?TRANS[w.trans][0]:POS[w.lang][w.pos]||"未分類";
+const companion=w=>form(w,COMPANION[w.lang+"/"+w.pos])?.v||"";
+const rate=w=>Q.skill(w.log),times=w=>new Set(w.log.map(r=>r.t)).size,lastOf=w=>Math.floor(Math.max(...w.log.map(r=>r.t))/1e6),
+ dueIn=w=>Q.nextIn(w.log,TODAY),dueText=w=>{const k=dueIn(w);return k==null?"":k<=0?"今天該複習":k===1?"明天複習":`${k} 天後複習`},pct=x=>x==null?"—":Math.round(x*100)+"%";
+const L=(w,t)=>`<span lang="${bcp(w.lang)}">${esc(t)}</span>`;
+
+/* ---------- 日文變化規則（自動填入用） ----------
+   s 是要變化的文字（漢字或讀音），w 是單字本身：讀音要看漢字才知道是不是例外。沒有把握的就不填。 */
+const G={う:"いわっ",く:"きかい",ぐ:"ぎがい",す:"しさし",つ:"ちたっ",ぬ:"になん",ぶ:"びばん",む:"みまん",る:"りらっ"};
+const IE="いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ"; // 一段動詞「る」前面的假名
+function conj(s,pos,group,w=s){
+ if(!s)return {};const a=s.slice(0,-1),z=s.slice(-1),is=re=>re.test(w),form3=(m,t,n)=>({masu_form:m,te_form:t,...(n?{nai_form:n}:{})});
+ if(pos==="i-adj"){if(z!=="い")return {};const b=is(/^いい$|(かっこ|カッコ|格好)いい$|[良好]い$/)&&s.endsWith("いい")?s.slice(0,-2)+"よ":a;return {te_form:b+"くて",negative:b+"くない",past:b+"かった"}}
+ if(pos==="na-adj")return {te_form:s+"で",negative:s+"じゃない"};
+ if(pos!=="verb")return {};
+ if(group==="ichidan")return z==="る"&&(!/[ぁ-ん]/.test(s.slice(-2,-1))||IE.includes(s.slice(-2,-1)))?form3(a+"ます",a+"て",a+"ない"):{};
+ if(group==="irregular"){const b=s.slice(0,-2);
+  if(s.endsWith("する"))return form3(b+"します",b+"して",is(/^[一-龠]する$/)?"":b+"しない"); // 愛する、属する等說法不一，不填
+  if(s.endsWith("来る"))return form3(b+"来ます",b+"来て",b+"来ない");if(s.endsWith("くる"))return form3(b+"きます",b+"きて",b+"こない");return {}}
+ const g=G[z];if(group!=="godan"||!g)return {};
+ const te=is(/[行逝]く$|^いく$|ていく$/)?"って":is(/[問請乞]う$/)?"うて":g[2]+("ぐぬぶむ".includes(z)?"で":"て");
+ return form3(a+(is(/(くださ|下さ|いらっしゃ|おっしゃ|仰|なさ|ござ|御座)る$/)?"い":g[0])+"ます",a+te,is(/^(ある|有る|在る)$/)?"ない":a+g[1]+"ない")}
+
+/* ---------- 範例資料 ---------- */
+let NO=1;
+function seed(){
+ let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const W=(lang,word,read,pos,mean,o={})=>{const n=rnd()<.25?0:1+Math.floor(rnd()*9),c=Math.round(n*(.35+rnd()*.65));
+  const old=20+Math.floor(rnd()*110),L=Math.floor(rnd()*20),ok=Array.from({length:n},(_,i)=>i<c);for(let i=0;i+1<n;i++)if(rnd()<.3)[ok[i],ok[i+1]]=[ok[i+1],ok[i]];
+  const log=ok.map((x,i)=>({t:ago(Math.min(old,L+Math.round(i*i*.8+i*2)))*1e6+90000+i,item:rnd()<.5?"word":"meaning",ok:x}));
+  return {id:NO++,lang,word,read,pos,mean:mean.split("、"),trans:"",group:"",forms:[],sent:[],note:"",log,date:ago(old),...o}};
+ const E=(w,r,p,m,f="",o)=>W("en",w,r,p,m,{forms:f?f.split(",").map((v,i)=>({l:formsOf("en",p)[i],v,r:""})):[],...o});
+ const J=(w,r,p,m,o={})=>{const a=conj(w,p,o.group),b=conj(r||w,p,o.group,w),{pair,...x}=o;return W("ja",w,r,p,m,{forms:[...Object.keys(a).map(l=>({l,v:a[l],r:r?b[l]:""})),...(pair?[{l:"transitive_pair",v:pair[0],r:pair[1]}]:[])],...x})};
+ const V=(w,r,g,t,m,pair,o={})=>J(w,r,"verb",m,{group:{g:"godan",i:"ichidan",x:"irregular"}[g],trans:{i:"intransitive",t:"transitive",a:"ambitransitive"}[t],pair,...o});
+ const en=[E("abandon","/əˈbændən/","verb","放棄、拋棄","abandoned,abandoned,abandoning",{sent:[["They had to abandon the car in the snow.","他們只好把車子丟在雪地裡。"]]}),
+  E("forsake","/fəˈseɪk/","verb","放棄","forsook,forsaken,forsaking"),E("run","/rʌn/","verb","跑、經營","ran,run,running",{sent:[["She runs a small bakery.","她經營一家小麵包店。"]]}),
+  E("run","/rʌn/","noun","跑步","runs"),E("choose","/tʃuːz/","verb","選擇","chose,chosen,choosing"),E("lend","/lend/","verb","借出","lent,lent,lending",{note:"和 borrow（借入）相反"}),E("write","/raɪt/","verb","寫","wrote,written,writing"),
+  E("bank","/bæŋk/","noun","銀行、河岸","banks",{sent:[["We had lunch on the bank of the river.","我們在河岸邊吃午餐。"]]}),E("child","/tʃaɪld/","noun","小孩","children"),E("schedule","/ˈskedʒuːl/","noun","行程表","schedules"),E("opportunity","/ˌɒpəˈtjuːnəti/","noun","機會","opportunities"),E("receipt","/rɪˈsiːt/","noun","收據","receipts",{note:"p 不發音"}),E("knowledge","/ˈnɒlɪdʒ/","noun","知識","",{note:"不可數"}),
+  E("good","/ɡʊd/","adjective","好的","better,best"),E("reliable","/rɪˈlaɪəbl/","adjective","可靠的","more reliable,most reliable"),E("busy","/ˈbɪzi/","adjective","忙碌的","busier,busiest"),E("generous","/ˈdʒenərəs/","adjective","慷慨的","more generous,most generous"),
+  E("quickly","/ˈkwɪkli/","adverb","很快地"),E("hardly","/ˈhɑːdli/","adverb","幾乎不",""),E("despite","/dɪˈspaɪt/","preposition","儘管"),E("although","/ɔːlˈðəʊ/","conjunction","雖然")];
+ const ja=[V("開く","あく","g","i","打開",["開ける","あける"]),V("開ける","あける","i","t","打開",["開く","あく"],{sent:[["窓を開けてください。","請打開窗戶。"]]}),V("閉まる","しまる","g","i","關上",["閉める","しめる"]),V("閉める","しめる","i","t","關上",["閉まる","しまる"]),
+  V("始まる","はじまる","g","i","開始",["始める","はじめる"]),V("始める","はじめる","i","t","開始",["始まる","はじまる"]),V("消える","きえる","i","i","消失、熄滅",["消す","けす"]),V("消す","けす","g","t","關掉、擦掉",["消える","きえる"]),
+  V("食べる","たべる","i","t","吃",null,{sent:[["朝ご飯を食べました。","吃過早餐了。"]]}),V("飲む","のむ","g","t","喝"),V("待つ","まつ","g","t","等待"),V("書く","かく","g","t","寫"),V("帰る","かえる","g","i","回家",null,{note:"五段動詞，不是一段"}),V("勉強する","べんきょうする","x","t","讀書、學習"),
+  J("雨","あめ","noun","雨",{sent:[["雨が降っています。","正在下雨。"]]}),J("飴","あめ","noun","糖果"),J("橋","はし","noun","橋"),J("箸","はし","noun","筷子"),J("駅","えき","noun","車站"),J("約束","やくそく","noun","約定"),J("会議","かいぎ","noun","會議"),J("荷物","にもつ","noun","行李"),
+  J("高い","たかい","i-adj","高的、貴的"),J("安い","やすい","i-adj","便宜的"),J("忙しい","いそがしい","i-adj","忙碌的"),J("静か","しずか","na-adj","安靜的"),J("便利","べんり","na-adj","方便的"),J("もう","","adverb","已經"),J("ゆっくり","","adverb","慢慢地")];
+ const trip=[J("空港","くうこう","noun","機場"),J("切符","きっぷ","noun","車票"),J("両替","りょうがえ","noun","換錢"),V("泊まる","とまる","g","i","住宿",["泊める","とめる"]),J("免税","めんぜい","noun","免稅"),J("駅","えき","noun","車站")];
+ const lesson=(l,f)=>l.forEach((w,i)=>w.tags=f(i));
+ lesson(ja,i=>[`第 ${1+Math.floor(i/5)} 課`,...(i%9===4?["第 10 課"]:[])]);lesson(en,i=>i<14?[`Unit ${1+Math.floor(i/7)}`]:[]);lesson(trip,()=>["旅遊會話"]);
+ const copy=l=>l.map(w=>({...structuredClone(w),id:NO++}));
+ const b=(file,desc,lang,words)=>({file,desc,lang,words});
+ return [b("english.db","英文單字","en",en),b("japanese.db","日文 N4","ja",ja),b("trip.db","旅遊日文","ja",trip),b("toeic.db","","en",copy(en.slice(8,15)))];
+}
+const OPT0=()=>({type:"ftp",host:"nas.example.com",port:"21",enc:"explicit",user:"demo",pass:"password",dir:"/backup/vocabulary",shost:"nas.example.com",sport:"22",suser:"demo",sauth:"pass",spass:"password",skey:"",sphrase:"",sdir:"/backup/vocabulary",google:null,gdir:"EasyVocaBook",ms:null,mdir:"EasyVocaBook"});
+
+/* ---------- 狀態 ---------- */
+let S,logs=[],rt="notes",timers=[],AGAIN=true;
+const view={w:"wide",theme:"light",pins:"on",id:"qz-type"};
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+function fresh(){
+ timers.forEach(clearTimeout);timers=[];NO=1;AGAIN=true;
+ return {dbs:seed(),cur:-1,loading:false,multi:false,picked:new Set(),pages:[],tab:"words",zoom:false,sel:null,sort:{k:"word",asc:true},qcfg:{type:true,pick:true,mate:true},findNo:1,
+  sheet:null,dlgs:[],menu:null,toasts:[],open:null,opt:OPT0(),out:{save:"ok",sync:"older"},keyring:true,secret:"",narrow:win.offsetWidth<720};
+}
+const db=()=>S.dbs[S.cur];
+const topPage=()=>S.pages[S.pages.length-1];
+const VER=1,tooNew=x=>(x.ver??VER)>VER;
+const total=x=>x.words.length;
+const zq=()=>topPage()?.quiz,onQuiz=()=>topPage()?.k==="quiz"||topPage()?.k==="db"&&S.tab==="quiz";
+const pool=()=>{const p=[...S.pages].reverse().find(x=>x.ids);return p?db().words.filter(w=>p.ids.has(w.id)):db().words};
+const word=id=>db().words.find(w=>w.id===id);
+
+/* ---------- 排序與分組：標題可以點，縮小成索引（同記帳本的月份） ---------- */
+const SORT={word:"單字",class:"類別",rate:"熟練度",date:"加入日期"};
+const KANA=["あいうえお","かきくけこがぎぐげご","さしすせそざじずぜぞ","たちつてとだぢづでどっ","なにぬねの","はひふへほばびぶべぼぱぴぷぺぽ","まみむめも","やゆよゃゅょ","らりるれろ","わをん"];
+const hira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+/* 其他語言：去掉重音符號再比對；韓文拆成字母，就能依子音分組 */
+const plain=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),LEAD="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const sound=w=>w.lang==="ja"?hira(w.read||w.word):w.lang==="en"?w.word.toLowerCase():plain(w.word);
+const initial=w=>{const c=sound(w)[0]||"";if(w.lang==="ja"){const r=KANA.find(k=>k.includes(c));return r?r[0]:"#"}if(w.lang==="other")return LEAD[c.charCodeAt(0)-0x1100]||(/\p{L}/u.test(c)?c.toUpperCase():"#");return /[a-z]/.test(c)?c.toUpperCase():"#"};
+const band=w=>{const r=rate(w);return r==null?0:r<Q.RULE.known?1:r<.85?2:3},BAND=["還沒練習","不熟（低於 65%）","65% – 84%","85% 以上"];
+const ORDER=[...Object.keys(TRANS).map(k=>TRANS[k][0])];
+const GR={word:w=>[w.lang+initial(w),initial(w)],class:w=>{const n=className(w),i=ORDER.indexOf(n),p=Object.keys(POS[w.lang]).indexOf(w.pos);return [w.lang+String(i<0?20+p:i).padStart(2,"0"),n]},rate:w=>[String(band(w)),BAND[band(w)]],date:w=>{const m=Math.floor(w.date/100);return [String(m),`${Math.floor(m/100)} ${MONTH[m%100-1]}`]}};
+const cmp=(a,b)=>a<b?-1:a>b?1:0;
+function recs(){const {k,asc}=S.sort,s=asc?1:-1,key={word:()=>0,class:()=>0,rate:w=>rate(w)??-1,date:w=>w.date}[k];
+ return pool().filter(w=>quick(w,topPage()?.q||"")).map(w=>({w,g:k==="word"?w.lang:GR[k](w)[0],k:key(w),s:sound(w)})).sort((a,b)=>cmp(a.g,b.g)*(k==="word"?1:s)||cmp(a.k,b.k)*s||cmp(a.w.lang,b.w.lang)||(a.w.lang==="ja"?a.s.localeCompare(b.s,"ja"):cmp(a.s,b.s))*(k==="word"?s:1)||a.w.id-b.w.id).map(x=>x.w)}
+const groups=l=>{const g=[];for(const w of l){const [id,n]=GR[S.sort.k](w);if(!g.length||g[g.length-1].id!==id)g.push({id,n,lang:w.lang,l:[]});g[g.length-1].l.push(w)}return g};
+const MINW={word:110,read:100,cls:50,mean:120,cmp:92,rate:76},needW=()=>Object.values(MINW).reduce((a,b)=>a+b,0)+12; // 12：捲軸
+const paneW=()=>win.offsetWidth-2-(win.offsetWidth<720?0:250),asTable=()=>paneW()>=needW();
+const quick=(w,q)=>{const t=hira(q.trim().toLowerCase());return !t||[w.word,w.read,...w.mean,...tagsOf(w),...w.forms.flatMap(f=>[f.v,f.r])].some(x=>hira(String(x||"").toLowerCase()).includes(t))};
+/* 同一個字、讀音和詞性都相同才算重複：run 可以有動詞和名詞兩筆 */
+/* 標籤：最近用到的排前面；清單則依名稱，第 2 課在第 10 課前面 */
+const tagsOf=w=>w.tags||[],byName=(a,b)=>a.localeCompare(b,"zh-Hant",{numeric:true});
+const tagList=(l=db().words)=>[...new Set(l.flatMap(tagsOf))].sort(byName);
+const recent=()=>{const m=new Map();db().words.forEach(w=>tagsOf(w).forEach(t=>{const k=w.date*1e4+w.id;if(!(m.get(t)>=k))m.set(t,k)}));return [...m].sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
+const splitTags=t=>String(t||"").split(/[,，、]/).map(x=>x.trim()).filter(Boolean),union=(a,b)=>[...new Set([...a,...b])];
+const suggest=f=>{const t=(f.tag||"").trim().toLowerCase();return recent().filter(x=>!f.tags.includes(x)&&x.toLowerCase().includes(t)).slice(0,6).map(x=>`<button class="tg" type="button" data-act="addTag" data-v="${esc(x)}">${ic("plus")}${esc(x)}</button>`).join("")};
+const same=(a,b)=>a.lang===b.lang&&(a.pos||"")===(b.pos||"")&&a.word.trim().toLowerCase()===b.word.trim().toLowerCase()&&(a.read||"").trim()===(b.read||"").trim();
+
+const dbName=d=>d.desc||"[未命名]";
+function title(){
+ const p=topPage();if(!p)return "單字本列表";if(p.k==="update")return db().file;
+ return p.k==="stat"?"練習統計":p.k==="quiz"?`練習 - ${p.from||dbName(db())}`:p.k==="find"?p.from?`標籤 - ${p.from}`:`搜尋結果 - ${p.no}`:dbName(db());
+}
+function log(a,st,ui){logs.unshift({a,st,ui,t:new Date().toLocaleTimeString("zh-TW",{hour12:false})});logs.length=Math.min(logs.length,80);if(rt==="log")drawPane()}
+function toast(msg,k="s"){const t={msg,k,id:Math.random()};S.toasts.push(t);later(()=>{S.toasts=S.toasts.filter(x=>x!==t);render()},k==="e"?9000:3500)}
+
+const phase=o=>o?`style="--t:-${Math.round(performance.now()-o.t0)}ms"`:""; // 重畫後動畫從原本的位置接續
+const count=t=>{const e=$("#cnt");if(e)e.textContent=t}; // 只改數字，不重畫
+
+/* ---------- 對話框 ---------- */
+const open_=(k,o={})=>{S.dlgs.push({k,f:{},seen:new Set(),...o});S.menu=null;S.focus=true};
+const close_=()=>{S.dlgs.pop()};
+const cur=()=>S.dlgs[S.dlgs.length-1];
+const msg=(text,o={})=>open_("msg",{text,...o});
+const fld=(d,n,label,o={})=>{const v=d.f[n]??"",e=d.seen.has(n)&&o.err;
+ return `<label class="fl"><span>${label}</span><input class="in1${e?" bad":""}" id="f-${n}" name="${n}" value="${esc(v)}" ${o.type?`type="${o.type}"`:""} ${o.ro?"readonly":""} ${o.dis?"disabled":""} lang="${o.lang??"zh-Hant"}" placeholder="${o.ph||""}" ${o.num?'inputmode="decimal"':""} autocomplete="off">${o.noerr?"":`<em data-err="${n}">${e?o.err:""}</em>`}</label>`};
+const sel=(d,n,label,opts,dis)=>`<label class="fl"><span>${label}</span><select id="f-${n}" name="${n}" ${dis?"disabled":""}>${opts.map(([v,t])=>`<option value="${esc(v)}" ${String(d.f[n])===String(v)?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
+const chk=(d,n,label,type="checkbox",v)=>`<label class="ck"><input type="${type}" name="${n}" ${v!==undefined?`value="${v}"`:""} ${type==="radio"?(d.f[n]===v?"checked":""):(d.f[n]?"checked":"")}>${label}</label>`;
+const alertBox=(k,t,i="triangle-alert")=>`<div class="al ${k}" role="alert">${ic(i)}<div>${t}</div></div>`;
+
+function save(d,name,fn){ // 寫入結果由目前情境決定
+ d.err="";
+ const job=d.job={t0:performance.now()};
+ const fin=()=>{if(d.job!==job)return;d.busy=false;d.job=null;
+  if(S.out.save==="fail"){d.err="無法寫入單字本檔案，內容尚未儲存。請確認磁碟空間或檔案是否被其他程式使用。";log(name,"寫入失敗，表單內容保留","對話框內顯示錯誤");}
+  else fn();render()};
+ if(S.out.save==="slow"){d.busy=true;log(name,"寫入中","「確定」停用並轉圈，「取消」仍可按");render();later(fin,3000)}else fin();
+}
+const fname=s=>{s=s.trim();return s&&!/\.db$/i.test(s)?s+".db":s};
+const badName=s=>/[\\/:*?"<>|]/.test(s);
+const used=n=>S.dbs.some((x,i)=>x.file.toLowerCase()===n.toLowerCase());
+
+const D={
+ msg:{n:15,t:d=>d.title||"",body:d=>`<div style="white-space:pre-wrap">${esc(d.text)}</div>`,
+  foot:d=>(d.btns||[["確定",d.ok,"p"],...(d.ok?[["取消",d.no]]:[])]).map(([t,,c],i)=>`<button class="btn ${c||""}" data-act="msgBtn" data-i="${i}">${t}</button>`).join(""),
+  ok:d=>A.msgBtn({dataset:{i:0}})},
+ word:{n:9,w:"word",t:d=>({create:"新增單字",as:"新增單字",modify:"修改單字",del:"刪除單字"}[d.mode]),
+  v:d=>{const f=d.f,e={};let info="",warn=false;if(d.mode==="del")return {e,ok:true};
+   if(!f.word?.trim())e.word="必填";if(!lines(f.mean).length)e.mean="必填";
+   const me={lang:f.lang,pos:f.pos,word:f.word||"",read:f.read||""},dup=me.word.trim()&&db().words.find(w=>w.id!==d.id&&same(w,me));
+   if(dup){info=`已經有「${dup.word}」（${dup.mean.join("、")}${tagsOf(dup).length?`；${tagsOf(dup).join("、")}`:""}）。仍然可以儲存。`;warn=true}
+   return {e,info,warn,dup:d.mode==="modify"?null:dup,ok:!Object.keys(e).length}},
+  body:d=>{const f=d.f,{e,info,warn,dup}=D.word.v(d),ja=f.lang==="ja",verb=ja&&f.pos==="verb",fs=formsOf(f.lang,f.pos);
+   if(d.mode==="del"){const w=word(d.id);return alertBox("w","刪除後無法復原，練習紀錄也會一起刪除。")+(d.err?alertBox("e",d.err):"")+`<div class="col">${card(w)}</div>`}
+   const cell=(n,ph="",l=f.lang)=>`<input class="in1" lang="${bcp(l)}" id="f-${n}" name="${n}" value="${esc(f[n]??"")}" placeholder="${ph}" autocomplete="off">`;
+   const row=l=>`<span>${formName(l)}</span>${cell("v_"+l)}${ja?cell("r_"+l):""}<span></span>`;
+   const auto=ja&&(["i-adj","na-adj"].includes(f.pos)||verb&&f.group);
+   return (d.err?alertBox("e",d.err):"")+`<div class="col"><div class="two">${fld(d,"word","單字",{err:e.word,lang:bcp(f.lang)})}${fld(d,"read",ja?"讀音（假名）":f.lang==="en"?"音標":"讀音",{noerr:1,lang:bcp(f.lang)})}</div>
+    ${sel(d,"pos","詞性",[["","（未指定）"],...Object.entries(POS[f.lang])])}
+    ${verb?`<div class="fl"><span>自他</span><div class="rad">${Object.entries(TRANS).map(([k,t])=>chk(d,"trans",t[0],"radio",k)).join("")}</div></div><div class="fl"><span>動詞分類</span><div class="rad">${Object.entries(GROUP).map(([k,t])=>chk(d,"group",t,"radio",k)).join("")}</div></div>`:""}
+    <label class="fl"><span>意思 <small class="u">一行一個</small></span><textarea class="in1${d.seen.has("mean")&&e.mean?" bad":""}" rows="3" id="f-mean" name="mean">${esc(f.mean)}</textarea><em data-err="mean">${d.seen.has("mean")&&e.mean||""}</em></label>
+    ${fld(d,"note","補充說明",{noerr:1})}
+    <div class="fl" data-n="26"><div class="tlb"><span>標籤</span><div class="tgs" data-sug>${suggest(f)}</div></div><div class="in1 tbox">${f.tags.map(t=>`<span class="tg on">${esc(t)}<button type="button" data-act="rmTag" data-v="${esc(t)}" aria-label="移除${esc(t)}">${ic("x")}</button></span>`).join("")}<input id="f-tag" name="tag" value="${esc(f.tag)}" placeholder="${f.tags.length?"":"例如：第 3 課，按 Enter 加入"}" aria-label="新增標籤" autocomplete="off"></div></div>
+    <div data-info class="info${warn?" warn":""}">${esc(info)}</div><div data-dup ${dup?"":"hidden"}><button class="btn" type="button" data-act="openDup" title="把這次的標籤、新的意思和例句加到原有的單字">改為修改原有的單字</button></div></div>
+    <div class="col"><div class="sec"><b>變化形</b>${auto?`<button class="gh" type="button" data-act="auto" title="依詞性和動詞分類填入空白的欄位">${ic("wand-sparkles")}自動填入</button>`:""}<button class="gh" type="button" data-act="addForm">${ic("plus")}其他</button></div>
+    ${fs.length||d.ex.length?`<div class="fr ${ja?"":"n1"}">${ja?`<span></span><span class="h">文字</span><span class="h">讀音</span><span></span>`:""}${fs.map(row).join("")}${d.ex.map(i=>`${cell("xl"+i,"名稱","zh")}${cell("xv"+i)}${ja?cell("xr"+i):""}<button class="gh" type="button" data-act="rmForm" data-i="${i}" aria-label="移除">${ic("x")}</button>`).join("")}</div>`:`<div class="info">這個詞性沒有固定的變化形。</div>`}
+    ${d.auto?`<div class="info">${d.auto}</div>`:""}
+    <div class="sec"><b>例句</b><button class="gh" type="button" data-act="addSen">${ic("plus")}例句</button></div>
+    ${d.sn.map(i=>`<div class="fr sn">${cell("s"+i,"例句")}<button class="gh" type="button" data-act="rmSen" data-i="${i}" aria-label="移除">${ic("x")}</button>${cell("t"+i,"翻譯","zh")}<span></span></div>`).join("")||`<div class="info">還沒有例句。</div>`}</div>`},
+  extra:d=>d.mode==="create"?chk(d,"again","儲存後繼續新增"):"",
+  okT:d=>d.mode==="del"?["刪除","x"]:["儲存","p"],
+  ok:d=>{const f=d.f,l=db().words,t=s=>(s||"").trim();save(d,"單字對話框「儲存」",()=>{
+   if(d.mode==="del"){const w=word(d.id);db().words=l.filter(x=>x!==w);S.sel=null;close_();log("刪除單字",w.word,"關閉對話框，清單停在原位置");toast(`已刪除「${w.word}」`);return}
+   const verb=f.lang==="ja"&&f.pos==="verb",fr=[...formsOf(f.lang,f.pos).map(k=>({l:k,v:t(f["v_"+k]),r:t(f["r_"+k])})),...d.ex.map(i=>({l:Object.keys(FORM).find(k=>FORM[k]===t(f["xl"+i]))||t(f["xl"+i]),v:t(f["xv"+i]),r:t(f["xr"+i])}))].filter(x=>x.v||x.r);
+   const row={lang:f.lang,word:t(f.word),read:t(f.read),pos:f.pos,mean:[...new Set(lines(f.mean))],note:t(f.note),trans:verb?f.trans||"":"",group:verb?f.group||"":"",forms:fr,sent:d.sn.map(i=>[t(f["s"+i]),t(f["t"+i])]).filter(x=>x[0]),tags:union(f.tags,splitTags(f.tag))};
+   if(d.mode==="modify"){Object.assign(word(d.id),row);S.reveal=d.id;close_();log("修改單字",row.word,"關閉對話框，捲動到該字");toast("已儲存修改");if(d.cont){wordDlg("create",null,d.cont);S.focusId="f-word"}return}
+   const id=NO++;l.push({id,...row,log:[],date:TODAY});if(topPage().q&&!quick(word(id),topPage().q))topPage().q="";S.reveal=S.sel=id;close_();log("新增單字",row.word,"選取新的單字");toast(`已新增「${row.word}」`);
+   if(d.mode==="create"){AGAIN=!!f.again;if(AGAIN){wordDlg("create",null,{pos:f.pos,tags:row.tags});S.focusId="f-word"}}})}},
+
+ view:{n:14,w:"view",t:()=>"單字內容",body:d=>card(word(d.id),true),
+  foot:d=>{const l=d.list,i=l.indexOf(d.id);return `<label style="display:flex;gap:4px"><button class="btn" data-act="vwGo" data-d="-1" ${i>0?"":"disabled"} aria-label="上一個" title="上一個（←）">${ic("chevron-left")}</button><button class="btn" data-act="vwGo" data-d="1" ${i>=0&&i<l.length-1?"":"disabled"} aria-label="下一個" title="下一個（→）">${ic("chevron-right")}</button></label><button class="btn" data-act="vwEdit">修改</button><button class="btn p" data-act="dlgNo">關閉</button>`},ok:()=>close_()},
+
+ file:{n:3,t:d=>({create:"新增單字本",rename:"單字本檔案名稱",desc:"單字本說明",del:"刪除單字本",saveas:"另存單字本"}[d.mode]),
+  v:d=>{const n=fname(d.f.file||""),e={};
+   if(["create","rename","saveas"].includes(d.mode)){if(badName(n))e.file='不可含 \\ / : * ? " < > |';else if(n&&used(n)&&n!==d.old)e.file="檔案已存在！";return {e,ok:!!n&&!e.file&&n!==d.old}}
+   return {e,ok:d.mode==="del"||(d.f.desc||"")!==d.oldDesc}},
+  body:d=>{const m=d.mode,{e}=D.file.v(d),r=m==="desc"||m==="del";
+   return (m==="del"?alertBox("w","即將刪除單字本檔案，您確定嗎？"):"")+(d.err?alertBox("e",d.err):"")+fld(d,"file","單字本檔名：",{ro:r,ph:"輸入單字本檔案名稱",err:e.file})+(m==="rename"?"":fld(d,"desc","單字本描述：",{ro:m==="del",ph:"輸入單字本描述",noerr:1}))+(m==="create"?sel(d,"lang","單字的語言：",Object.entries(LANG))+`<div class="info">一本單字本只放一種語言，建立後不能改。「其他」沒有固定的變化形，可以自己加項目。</div>`:"")},
+  okT:d=>d.mode==="del"?["刪除","x"]:["確定","p"],
+  ok:d=>{const n=fname(d.f.file||""),x=S.dbs[d.i],ds=(d.f.desc||"").trim();save(d,D.file.t(d),()=>{
+    if(d.mode==="create"){S.dbs.push({file:n,desc:ds,lang:d.f.lang,words:[]});close_();openDb(S.dbs.length-1);log("新增單字本",`建立 ${n}`,"直接開啟，顯示入門提示")}
+    if(d.mode==="saveas"){S.dbs.push({...structuredClone(db()),file:n,desc:ds});close_();log("另存單字本",`建立 ${n}`,"通知，清單出現新檔");toast(`已另存為 ${n}`)}
+    if(d.mode==="rename"){x.file=n;close_();log("修改檔名",n,"清單更新");}
+    if(d.mode==="desc"){x.desc=ds;close_();log("編輯說明",ds||"（空白）","清單與標題更新")}
+    if(d.mode==="del"){const act=S.dbs[S.cur];S.dbs.splice(d.i,1);S.cur=S.dbs.indexOf(act);if(S.cur<0)S.pages=[];close_();log("刪除單字本",d.old,"從清單移除；若正開啟則關閉右側");toast(`已刪除 ${d.old}`)}
+   })}},
+
+ find:{n:13,t:()=>"搜尋",v:d=>({e:{},ok:["word","mean","pos","tag","weak","date"].some(k=>d.f["c_"+k])&&(!d.f.c_word||!!d.f.word?.trim())&&(!d.f.c_mean||!!d.f.mean?.trim())&&(!d.f.c_pos||Object.keys(d.f).some(k=>k.startsWith("p_")&&d.f[k]))&&(!d.f.c_tag||Object.keys(d.f).some(k=>k.startsWith("t_")&&d.f[k]))&&(!d.f.c_date||d.f.from<=d.f.to)}),
+  body:d=>{const f=d.f,x=(k,l,b)=>`<div class="fl">${chk(d,"c_"+k,l)}${b}</div>`,ps=Object.entries(POS[db().lang]).filter(([p])=>pool().some(w=>w.pos===p));
+   return `<div class="rad">${chk(d,"any","滿足所有條件","radio","all")}${chk(d,"any","滿足任一條件","radio","any")}</div>`+
+   x("word","單字、讀音或變化形",`<input class="in1" id="f-word" name="word" value="${esc(f.word)}" autocomplete="off">`)+x("mean","意思、例句或補充說明",`<input class="in1" id="f-mean" name="mean" value="${esc(f.mean)}" autocomplete="off">`)+
+   x("pos","詞性（可以選多個）",`<div class="rad">${ps.map(([v,n])=>chk(d,"p_"+v,n)).join("")}</div>`)+
+   (tagList(pool()).length?x("tag","標籤（可以選多個，符合其中一個就算）",`<div class="rad many" data-n="26">${tagList(pool()).map(t=>chk(d,"t_"+esc(t),esc(t))).join("")}</div>`):"")+
+   x("weak","練習狀況",`<select id="f-weak" name="weak">${[["new","還沒練習"],["low","不熟（熟練度低於 65%）"],["due","今天該複習"]].map(([v,n])=>`<option value="${v}" ${f.weak===v?"selected":""}>${n}</option>`).join("")}</select>`)+
+   x("date","加入日期",`<div class="two"><input class="in1" type="date" id="f-from" name="from" value="${f.from}"><input class="in1" type="date" id="f-to" name="to" value="${f.to}"></div>`)},
+  okT:()=>["搜尋","p"],
+  ok:d=>{const f=d.f,has=(s,q)=>hira(String(s||"").toLowerCase()).includes(hira(q.trim().toLowerCase())),T={
+    word:w=>[w.word,w.read,...w.forms.flatMap(x=>[x.v,x.r])].some(s=>has(s,f.word)),mean:w=>[...w.mean,w.note,...w.sent.flat()].some(s=>has(s,f.mean)),
+    pos:w=>!!f["p_"+w.pos],tag:w=>tagsOf(w).some(t=>f["t_"+t]),weak:w=>f.weak==="new"?!w.log.length:f.weak==="due"?dueIn(w)<=0:w.log.length>0&&rate(w)<Q.RULE.known,date:w=>w.date>=i2n(f.from)&&w.date<=i2n(f.to)};
+   const on=Object.keys(T).filter(k=>f["c_"+k]),l=pool().filter(w=>f.any==="all"?on.every(k=>T[k](w)):on.some(k=>T[k](w)));
+   close_();S.pages.push({k:"find",no:S.findNo++,ids:new Set(l.map(w=>w.id))});S.tab="words";S.sel=null;S.zoom=false;log("搜尋",`找到 ${l.length} 個單字`,"推入結果頁，返回鍵回上一頁")}},
+
+ imp:{n:3,t:()=>"匯入單字本",v:d=>({e:{},ok:d.done||(d.f.file!==""&&!d.busy)}),
+  body:d=>{return sel(d,"file","選擇要匯入的檔案",[["","請選擇…"],...S.dbs.map((x,i)=>[i,`${dbName(x)}（${x.file}）`]).filter(x=>x[0]!==S.cur&&!tooNew(S.dbs[x[0]])&&S.dbs[x[0]].lang===db().lang)],d.busy||d.done)+
+   (d.busy||d.done?`<div class="pg"><i style="width:${d.done?100:50}%"></i></div><div>${d.done?`匯入完成，加入 ${d.n} 個單字${d.skip?`，略過 ${d.skip} 個已經有的單字${d.m?`（其中 ${d.m} 個加上了標籤）`:""}`:""}。`:"匯入中…"}</div>`:
+    chk(d,"keep","一併匯入練習紀錄")+`<div class="info">${db().lang==="other"?"只列出語言也是「其他」的單字本，請確認是同一種語言。":`只列出同樣是${LANG[db().lang]}的單字本。`}單字、讀音和詞性都相同的會略過，只加上它的標籤。</div>`)},
+  okT:d=>[d.done?"關閉":"匯入","p"],
+  ok:d=>{if(d.done){close_();return}d.busy=true;const job=d.job={t0:performance.now()};log("匯入","開始","顯示進度，可以取消");later(()=>{if(d.job!==job)return;const src=S.dbs[+d.f.file].words,l=db().words,add=[];d.m=0;src.forEach(w=>{const o=l.find(x=>same(x,w));if(!o){add.push(w);return}const n=union(tagsOf(o),tagsOf(w));if(n.length>tagsOf(o).length){o.tags=n;d.m++}});
+   l.push(...add.map(w=>({...structuredClone(w),id:NO++,...(d.f.keep?{}:{log:[]})})));d.n=add.length;d.skip=src.length-add.length;d.busy=false;d.job=null;d.done=true;log("匯入",`加入 ${d.n} 個，略過 ${d.skip} 個`,"清單更新");render()},900)}},
+
+ qopt:{n:17,t:()=>"練習方式",v:d=>({e:{},ok:picked_(d.f).length>0}),
+  body:d=>`<div class="fl"><span>題目（可以選多種，混合出題）</span>${kindsHere().map(k=>chk(d,k,KIND[k])).join("")}</div>`,
+  ok:d=>{const was=JSON.stringify(S.qcfg);S.qcfg={...d.f};close_();const same_=JSON.stringify(S.qcfg)===was;log("練習方式",picked_(S.qcfg).map(k=>KIND[k]).join("、"),same_?"沒有改變，題目不變":"換一題");if(!same_)nextQ()}},
+ picker:{t:d=>d.t,body:d=>`<div class="al">${ic("folder-open")}<div>這裡會開啟 Windows 的系統檔案對話框，原型只做模擬。</div></div><div>${esc(d.text)}</div>`,
+  okT:()=>["（模擬）選好了","p"],ok:d=>{close_();d.done()}},
+
+ sync:{n:11,t:()=>"單字本同步",v:d=>({e:{},ok:d.st!=="run"&&d.st!=="cancel"}),
+  body:d=>`<div class="pg ${d.st==="err"?"e":""}"><i style="width:${d.pc}%"></i></div><div style="text-align:center">${d.pc} %</div>`+
+   (d.st==="err"?alertBox("e",esc(d.m)):`<div style="text-align:center;white-space:pre-line" aria-live="polite">${esc(d.m)}</div>`),
+  foot:d=>d.st==="run"||d.st==="cancel"?`<button class="btn" data-act="syncCancel" ${d.st==="cancel"||(d.i===STEP.length-1)?'disabled title="正在取代遠端檔案，馬上完成"':""}>取消</button>`:
+   d.st==="err"?`${d.cfg?`<button class="btn" data-act="syncCfg">同步設定</button>`:""}<button class="btn" data-act="syncRetry">重試</button><button class="btn p" data-act="dlgOk">關閉</button>`:`<button class="btn p" data-act="dlgOk">確定</button>`,
+  ok:()=>close_(),esc:d=>{if(d.st==="run")A.syncCancel();else if(d.st!=="cancel")close_()}},
+
+ cert:{n:20,t:d=>d.chg?"伺服器身分和上次不同":S.opt.type==="sftp"?"第一次連線到這台伺服器":"無法確認伺服器身分",
+  body:d=>{const sf=S.opt.type==="sftp",w=sf?"金鑰":"憑證";return (d.chg?alertBox("e",`${w}指紋和上次記住的不同。可能是伺服器重新產生了${w}，也可能是連線被攔截。不確定原因時，請不要繼續。`,"shield-alert"):
+    alertBox("w",sf?"請確認指紋和您的伺服器相同。信任後會記住，下次不再詢問。":"這台 FTPS 伺服器使用自簽憑證，系統無法驗證。請確認指紋和您的伺服器相同。信任後會記住，下次不再詢問。","shield-alert"))+
+   `<div class="al"><div>主機：${esc(sf?S.opt.shost:S.opt.host)}<br>${sf?"金鑰類型：ED25519":"簽發者：與主機相同（自簽）"}<br>${d.chg?`上次的指紋：<br><code>${sf?"SHA256:kW3nTq…9fLxA（範例）":"3F:A1:09:7C:52:EE:48:B0:…:D4:17（範例）"}</code><br>這次的指紋：<br><code>${sf?"SHA256:Zp81Rc…eM2oY（範例）":"9B:04:E7:31:AD:60:1F:C8:…:72:5E（範例）"}</code>`:
+    `SHA-256 指紋：<br><code>${sf?"SHA256:kW3nTq…9fLxA（範例）":"3F:A1:09:7C:52:EE:48:B0:…:D4:17（範例）"}</code>`}</div></div>`},
+  foot:d=>`<button class="btn" data-act="certYes">${d.chg?"改為信任新的指紋":"信任並繼續"}</button><button class="btn p" data-act="certNo">中止同步</button>`,ok:()=>A.certNo(),esc:()=>A.certNo()},
+
+ conflict:{n:11,t:()=>"兩邊都有新的修改",body:d=>{const l=d.up,n=total(db());return `<div>上次同步之後，本機和遠端都改過「${esc(dbName(db()))}」的單字，這次是<b>${l?"本機":"遠端"}較新</b>。<br>要用${l?"本機的內容覆蓋遠端":"遠端的內容覆蓋本機"}嗎？</div>
+   <table class="dt"><tr><th></th><th>最後修改</th><th class="m">單字</th></tr><tr><td>本機</td><td>今天 ${l?"18:30":"14:20"}</td><td class="m">${n}</td></tr><tr><td>遠端</td><td>今天 16:05</td><td class="m">${n+1}</td></tr></table>
+   <div style="color:var(--mfg);font-size:14px">兩邊的練習紀錄都會保留。被覆蓋的單字會先備份在這台電腦。</div>`},
+  okT:d=>[d.up?"覆蓋遠端":"覆蓋本機","p"],ok:d=>{const up=d.up;close_();const c=cur();c.cf=1;log("兩邊都改過",up?"確認用本機覆蓋遠端":"確認用遠端覆蓋本機","先備份被覆蓋的那一份，再繼續");if(up)tick(c);else{pull();c.st="ok";c.pc=100;c.m="單字本同步完成。\n單字：已從遠端更新，原本的本機檔案已備份\n練習紀錄：已合併"}},
+  esc:()=>{close_();const d=cur();d.st="err";d.m="尚未同步：兩邊都有修改，沒有變更任何檔案。"}},
+
+ restored:{n:11,t:()=>"本機的版本比較舊",body:()=>`<div>「${esc(dbName(db()))}」從上次同步之後只有本機改變，但內容比遠端舊，可能是還原了舊的備份。要保留哪一份？</div>
+   <table class="dt"><tr><th></th><th>最後修改</th><th class="m">單字</th></tr><tr><td>本機</td><td>12 月 2 日 09:15</td><td class="m">${total(db())}</td></tr><tr><td>遠端</td><td>今天 16:05</td><td class="m">${total(db())+1}</td></tr></table>
+   <div style="color:var(--mfg);font-size:14px">被覆蓋的那一份會先備份在這台電腦。</div>`,
+  foot:()=>`<button class="btn" data-act="rsLocal">保留本機</button><button class="btn" data-act="rsRemote">保留遠端</button><button class="btn p" data-act="dlgNo">取消</button>`,ok:()=>A.dlgNo(),
+  esc:()=>{close_();const d=cur();d.st="err";d.m="尚未同步：沒有變更任何檔案。"}},
+
+ vernew:{n:21,t:()=>"遠端的檔案格式較新",body:()=>`<div>遠端的「${esc(db().file)}」是版本 ${VER+1}，這個程式支援到版本 ${VER}。</div>${alertBox("w","如果繼續同步，本機檔案會換成新版格式，<b>更新程式之前無法開啟</b>。原本的本機檔案會先備份。")}`,
+  foot:()=>`<button class="btn p" data-act="vfUpdate">先更新程式</button><button class="btn" data-act="vfGo">繼續同步</button><button class="btn" data-act="dlgNo">取消</button>`,ok:()=>A.vfUpdate(),
+  esc:()=>{close_();const d=cur();d.st="err";d.m="尚未同步：遠端的檔案格式較新，沒有變更任何檔案。"}},
+
+ nokey:{n:22,t:()=>"這台電腦沒有密碼保險箱",v:d=>({e:{},ok:!!d.f.how}),
+  body:d=>`<div>同步設定已經儲存，但找不到系統鑰匙圈，密碼還沒有存。要怎麼處理？</div>`+
+   chk(d,"how","安裝系統鑰匙圈（建議）","radio","install")+(d.f.how==="install"?`<div class="al"><div style="flex:1">在終端機執行（Ubuntu / Debian）：<br><code>sudo apt install gnome-keyring</code></div><button class="gh" data-act="copyCmd">複製</button></div><div style="color:var(--mfg);font-size:14px">裝好後按「重試」。系統第一次會請您設定鑰匙圈的密碼。</div>`:"")+
+   chk(d,"how","存在這台電腦的檔案","radio","file")+(d.f.how==="file"?alertBox("w","密碼<b>不會加密</b>，檔案只有您的帳號能讀取。能取得這個檔案的人就能看到密碼。"):"")+
+   chk(d,"how","不要記住，每次開啟程式後輸入","radio","session"),
+  okT:d=>[d.f.how==="install"?"重試":"確定","p"],
+  ok:d=>{const h=d.f.how;close_();if(h==="install"){S.keyring=true;S.secret="";log("密碼保管","原型假設已裝好","存入鑰匙圈");toast("密碼已存入系統鑰匙圈")}
+   else{S.secret=h;log("密碼保管",h==="file"?"存在檔案（未加密）":"只保留到程式關閉","記住這個選擇，可在同步設定變更");toast(h==="file"?"密碼已存在檔案":"密碼只會保留到程式關閉")}}},
+
+ oauth:{n:23,t:d=>`登入 ${d.who}`,body:d=>`<div class="al">${ic("loader-circle","spin")}<div>已在瀏覽器開啟 ${d.who} 登入頁面，完成後會自動回到這裡。</div></div><div style="color:var(--mfg);font-size:14px">簡易單字練習本不會看到您的密碼，只使用您指定目錄裡的單字本。</div>`,
+  foot:()=>`<button class="btn" data-act="oaNo">（模擬）拒絕授權</button><button class="btn p" data-act="oaYes">（模擬）瀏覽器已授權</button><button class="btn" data-act="dlgNo">取消</button>`,ok:()=>A.oaYes()},
+};
+
+/* ---------- 同步 ----------
+   舊版 WinRT 順序是「先刪遠端舊檔，再上傳」；這裡改成先上傳暫存檔、驗證後才取代。 */
+const STEP=[["登入中…",0],["切換目錄…",14],["下載遠端檔案並比對…",28],["上傳暫存檔…",50],["驗證內容…",70],["取代遠端檔案…",88]];
+function startSync(){const t=S.opt.type;
+ if(t==="none"){msg("您必須啟用遠端主機的設定。請至【設定】→【同步設定】進行設定。",{btns:[["開啟同步設定",()=>{S.sheet="sync";loadOpt()},"p"],["取消"]]});log("同步","尚未設定","提示訊息");return}
+ const who={google:"Google",ms:"Microsoft"}[t];
+ if(who&&!S.opt[t]){open_("oauth",{who,t,then:startSync});log("同步",`尚未登入 ${who}`,"開啟系統瀏覽器，app 等待結果");return}
+ open_("sync",{st:"run",pc:0,m:"單字本同步中...",i:0});log("同步","開始","進度對話框");tick(cur())}
+function tick(d){if(!S.dlgs.includes(d)||d.st!=="run")return;
+ const o=S.out.sync,fail=(m,cfg)=>{d.st="err";d.m=m;d.cfg=cfg;log("同步",`失敗：${m}`,"停在目前進度，提供重試");render()};
+ const done=(m,st)=>{d.st="ok";d.pc=100;d.m=m;log("同步",st,"完成");render()};
+ const [m,pc]=STEP[d.i];d.pc=pc;d.m=m;render();
+ const next=()=>{if(d.st!=="run"||!S.dlgs.includes(d))return;if(d.ask){later(next,150);return}
+  if(d.i===0){if(o==="conn")return fail("無法連線至遠端主機。",1);if((o==="cert"||o==="certchg")&&!d.trust){open_("cert",{chg:o==="certchg"});log("同步",o==="certchg"?"指紋和上次不同":"伺服器身分未確認","暫停並詢問");return render()}if(o==="login")return fail("使用者名稱或密碼錯誤。",1)}
+  if(d.i===1&&o==="dir")return fail("找不到單字本目錄。",1);
+  if(d.i===2){if(o==="practice"){pull();return done("單字本同步完成。\n單字：已從遠端更新\n練習紀錄：已合併，本機 12 題、遠端 8 題","單字和練習分開處理")}
+   if(o==="equal")return done("兩邊內容相同，不需要更新。","已是最新");
+   if(o==="restored"&&!d.cf){open_("restored",{});log("同步","本機比上次同步時舊","暫停並詢問");return render()}
+   if(o==="vernew"){open_("vernew",{});log("同步","遠端的檔案格式較新","暫停並詢問");return render()}
+   if(o==="newer"){pull();return done("單字本同步完成。\n單字：已從遠端更新，原本的本機檔案已備份\n練習紀錄：沒有新的",o==="conflict"?"遠端較新，本機修改被覆蓋":"遠端較新，已更新本機")}
+   if((o==="conflict"||o==="conflict2")&&!d.cf){open_("conflict",{up:o==="conflict2"});log("同步","兩邊都改過","暫停並詢問");return render()}}
+  if(d.i===3&&o==="put")return fail("傳送資料時發生錯誤。遠端原本的檔案沒有變更。");
+  d.i++;if(d.i>=STEP.length)return done("單字本同步完成。\n單字：已上傳本機的修改\n練習紀錄：沒有新的","已上傳本機版本");tick(d)};later(next,o==="slow"?1600:420)}
+function pull(){db().words.push({id:NO++,lang:"ja",word:"電話",read:"でんわ",pos:"noun",mean:["電話"],trans:"",group:"",forms:[],sent:[],note:"（從手機新增的單字）",log:[],date:TODAY})}
+
+const lines=s=>String(s||"").split("\n").map(x=>x.trim()).filter(Boolean);
+/* 單字內容：明細和刪除確認共用 */
+function card(w,same_){const v=(x,r)=>`<span lang="${bcp(w.lang)}">${esc(x||r)}</span>${x&&r?` <small lang="${bcp(w.lang)}">${esc(r)}</small>`:""}`,
+  oth=same_?db().words.filter(x=>x!==w):[],twin=oth.filter(x=>norm(x.word)===norm(w.word)),hom=oth.filter(x=>w.read&&x.read===w.read&&!twin.includes(x));
+ return `<div><span class="vw" lang="${bcp(w.lang)}">${esc(w.word)}</span> <span class="vr" lang="${bcp(w.lang)}">${esc(w.read)}</span></div><div class="rad" style="gap:6px"><span class="bdg">${className(w)}</span>${w.group?`<span class="bdg">${GROUP[w.group]}</span>`:""}${tagsOf(w).map(t=>same_&&!onQuiz()?`<button class="tg" data-act="tagFind" data-v="${esc(t)}" title="列出這個標籤的所有單字">${esc(t)}</button>`:`<span class="tg">${esc(t)}</span>`).join("")}</div>
+ <ol class="vm" ${w.mean.length<2?'style="list-style:none;padding:0"':""}>${w.mean.map(m=>`<li>${esc(m)}</li>`).join("")}</ol>`+(w.forms.length?`<div class="vl">${w.forms.map(f=>`<span>${esc(formName(f.l))}</span><span>${v(f.v,f.r)}</span>`).join("")}</div>`:"")+
+ w.sent.map(([s,t])=>`<div class="sen"><span lang="${bcp(w.lang)}">${esc(s)}</span><small>${esc(t)}</small></div>`).join("")+(w.note?`<div class="al">${ic("info")}<div>${esc(w.note)}</div></div>`:"")+
+ (twin.length?`<div class="vl"><span>同一個字</span><span>${twin.map(x=>`<span class="bdg">${className(x)}</span> ${esc(x.mean.join("、"))}`).join("；")}</span></div>`:"")+(hom.length?`<div class="vl"><span>同音</span><span>${hom.map(x=>`${L(x,x.word)} ${esc(x.mean.join("、"))}`).join("；")}</span></div>`:"")+
+ `<div class="info">${w.log.length?`練習 ${times(w)} 題，熟練度 ${pct(rate(w))}，上次 ${n2s(lastOf(w))}，${dueText(w)}`:"還沒練習"}。${n2s(w.date)} 加入</div>`}
+
+/* ---------- 練習：出題規則在 quiz.js（Q），這裡只有題目的畫面和評分 ---------- */
+/* 題目的種類；mate 只有填了對應動詞的自動詞或他動詞才能問 */
+const KIND={type:"看意思，寫出單字",pick:"看單字，選出意思",mate:"看自動詞，寫出他動詞；或反過來"},OTHER={intransitive:"transitive",transitive:"intransitive"};
+const kindsHere=()=>Object.keys(KIND).filter(k=>k!=="mate"||db().lang==="ja"),picked_=c=>kindsHere().filter(k=>c[k]);
+const kinds=w=>{const l=picked_(S.qcfg);return (l.length?l:kindsHere()).filter(k=>k!=="mate"||OTHER[w.trans]&&form(w,"transitive_pair")?.v)};
+const qpool=()=>pool().filter(w=>kinds(w).length);
+const shuffle=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+const norm=s=>String(s||"").trim().toLowerCase(),hit=(s,v,r)=>!!norm(s)&&(norm(s)===norm(v)||norm(s)===norm(r));
+function ask(w,mode,meaning,one){ // 一題只問單字，加上隨機一項：變化形、對應動詞或自他
+ const all=db().words.filter(x=>x.lang===w.lang),q={id:w.id,mode,f:{},done:false};
+ if(mode==="mate"){q.one="transitive_pair";q.fs=[q.one]}
+ else if(mode==="type"){q.mean=meaning||w.mean[Math.floor(Math.random()*w.mean.length)];
+  if(w.trans&&all.some(x=>x.trans&&x.trans!==w.trans&&x.mean.includes(q.mean)))q.hint=w.trans; // 同一個意思有自動詞也有他動詞：標出要哪一種
+  const can=[...formsOf(w.lang,w.pos).filter(l=>l==="transitive_pair"||form(w,l)),...(w.trans&&!q.hint?["trans"]:[])];q.one=one||Q.pickItem(can,w.log);q.fs=q.one&&q.one!=="trans"?[q.one]:[]}
+ else{const near=all.filter(x=>norm(x.word)!==norm(w.word)&&!x.mean.some(m=>w.mean.includes(m))),o=[...new Set(near.flatMap(x=>x.mean))];q.opts=shuffle([...w.mean,...shuffle(o).slice(0,3)]);q.pick=new Set()}
+ return q}
+function nextQ(){const l=qpool(),z=zq();if(z.q)Q.noteRound(z.round,z.q.id);if(!l.length){z.q=null;return}
+ const p=Q.pickWord(l,z.round,TODAY);const k=kinds(word(p.id));z.q=ask(word(p.id),k[Math.floor(Math.random()*k.length)]);z.q.why=p.why;S.focusId=z.q.mode==="mate"?"q-transitive_pair":"q-word"}
+function startQuiz(){topPage().quiz={n:0,ok:0,q:null,round:Q.newRound()};nextQ()}
+/* 一題的各項用同一個時間；同一秒內又答同一個字時往後推一秒 */
+const stamp=w=>{const d=new Date(),t=TODAY*1e6+d.getHours()*1e4+d.getMinutes()*100+d.getSeconds();return w.log.length?Math.max(t,Math.max(...w.log.map(r=>r.t))+1):t};
+function grade(giveUp){const q=zq().q,w=word(q.id);if(q.done)return;
+ if(q.mode==="mate"){const x=form(w,"transitive_pair");q.r={transitive_pair:hit(q.f.transitive_pair,x.v,x.r)};q.ok=q.r.transitive_pair;q.syn=[]}
+ else if(q.mode==="type"){const rel=db().words.filter(x=>x.lang===w.lang&&x.mean.includes(q.mean)),fits=x=>!q.hint||x.trans===q.hint,m=[w,...rel.filter(fits)].find(x=>hit(q.f.word,x.word,x.read)),by=m||w;q.other=m?null:rel.find(x=>!fits(x)&&hit(q.f.word,x.word,x.read));q.by=by;q.r={word:!!m};
+  q.fs.forEach(l=>{const x=form(by,l),v=q.f[l];q.r[l]=x?hit(v,x.v,x.r):by!==w||!norm(v)});if(q.one==="trans"&&by.trans)q.r.trans=q.f.trans===by.trans;
+  q.ok=Object.values(q.r).every(Boolean);q.syn=rel.filter(x=>x!==by)}
+ else q.ok=q.opts.every(o=>q.pick.has(o)===w.mean.includes(o));
+ if(giveUp)q.ok=false;q.gave=giveUp;q.done=true;const t=stamp(w),items=q.mode==="pick"?[["meaning",q.ok]]:Object.entries(q.r);
+ items.forEach(([item,ok])=>w.log.push({t,item,ok:!giveUp&&ok}));q.part=!q.ok&&!giveUp&&items.some(x=>x[1]);zq().n++;if(q.ok)zq().ok++;S.focusId="q-next";
+ log(giveUp?"放棄":"送出答案",`${w.word}：${q.ok?"答對":q.part?"部分答對":"答錯"}，記錄 ${items.map(([i,o])=>i+(o&&!giveUp?"✓":"✗")).join(" ")}`,`熟練度 ${pct(rate(w))}，${dueText(w)}`)}
+const rest=(w,one)=>[...formsOf(w.lang,w.pos).filter(l=>l!==one&&form(w,l)).map(l=>[formName(l),form(w,l).v,form(w,l).r]),...(w.trans&&one!=="trans"?[["自他",TRANS[w.trans][0],""]]:[]),...(w.group?[["動詞分類",GROUP[w.group],""]]:[])];
+const fresh_=q=>q.why==="fresh"?`<span class="bdg nw" title="第一次練習這個單字">新單字</span>`:"";
+function quizView(){const z=zq(),q=z&&z.q,w=q&&word(q.id);
+ if(!w&&pool().length)return `<div class="fill"><div class="empty"><div class="big">${ic("graduation-cap")}</div><h3>沒有這種題目可以出</h3>這些單字都沒有填對應動詞。可以在單字的「對應動詞」填寫，或改選其他題目。<div class="acts"><button class="btn p" data-act="qOpt">練習方式</button></div></div></div>`;
+ if(!w)return `<div class="fill"><div class="empty"><div class="big">${ic("graduation-cap")}</div><h3>還沒有可以練習的單字</h3>先到「單字」新增幾個，或用同步從遠端取回。<div class="acts"><button class="btn p" data-act="tab" data-v="words">前往單字</button><button class="btn" data-act="sync">從遠端同步</button></div></div></div>`;
+ const mark=ok=>ic(ok?"circle-check":"circle-x",ok?"yes":"no"),val=(v,r)=>v||r?`<span lang="${bcp(w.lang)}">${esc(v||r)}</span>${v&&r?` <small lang="${bcp(w.lang)}">${esc(r)}</small>`:""}`:"（沒有，要留空白）";
+ let h;
+ if(q.mode!=="pick"){const by=q.by||w,mate=q.mode==="mate",inp=(k,l,x)=>`<label for="q-${k}">${l}</label><input class="in1${q.done&&!q.r[k]?" bad":""}" lang="${bcp(w.lang)}" id="q-${k}" data-q="${k}" value="${esc(q.f[k])}" ${q.done?"readonly":""} autocomplete="off" spellcheck="false" placeholder="${k==="transitive_pair"&&!mate&&!q.done?"沒有就留空白":""}">${q.done?mark(q.r[k])+`<div class="an ${q.r[k]?"":"no"}">${val(x?.v,x?.r)}</div>`:`<span></span><span class="an nil"></span>`}`;
+  h=`<div class="qt"><span class="bdg">${POS[w.lang][w.pos]||"未分類"}</span>${fresh_(q)}${mate?`寫出對應的${TRANS[OTHER[w.trans]][0]}`:"寫出這個意思的單字"}</div><div class="qp">${mate?`${L(w,w.word)}${w.read?`<small lang="${bcp(w.lang)}">${esc(w.read)}</small>`:""} <span class="bdg hint">${TRANS[w.trans][0]}</span><div class="qm">${esc(w.mean.join("、"))}</div>`:esc(q.mean)+(q.hint?` <span class="bdg hint">${TRANS[q.hint][0]}</span>`:"")}</div><div class="qf" data-n="18">${mate?"":inp("word","單字",{v:by.word,r:by.read})}${q.fs.map(l=>inp(l,mate?TRANS[OTHER[w.trans]][0]:formName(l),form(by,l))).join("")}${q.one==="trans"?`<span>自他</span><div class="rad">${Object.entries(TRANS).map(([k,t])=>`<label class="ck"><input type="radio" name="qtrans" data-q="trans" value="${k}" ${q.f.trans===k?"checked":""} ${q.done?"disabled":""}>${t[0]}</label>`).join("")}</div>${q.done?mark(q.r.trans)+`<div class="an ${q.r.trans?"":"no"}">${TRANS[by.trans]?.[0]||""}</div>`:`<span></span><span class="an nil"></span>`}`:""}</div>`+
+   (q.done&&rest(by,q.one).length?`<div class="vl rest">${rest(by,q.one).map(([l,v,x])=>`<span>${l}</span><span>${val(v,x)}</span>`).join("")}</div>`:"")+(q.done&&q.syn.length?`<div class="syn"><span>意思相同的單字：</span>${q.syn.map(x=>L(x,x.word)+(x.read?`（${L(x,x.read)}）`:"")).join("、")}</div>`:"")}
+ else h=`<div class="qt"><span class="bdg">${POS[w.lang][w.pos]||"未分類"}</span>${fresh_(q)}選出所有正確的意思</div><div class="qp" lang="${bcp(w.lang)}">${esc(w.word)}${w.read?`<small>${esc(w.read)}</small>`:""}</div><div class="col" data-n="19">${q.opts.map((o,i)=>{const r=w.mean.includes(o),p=q.pick.has(o);return `<label class="opt ${q.done?(r?"y":p?"n":""):""}"><input type="checkbox" data-qo="${i}" ${p?"checked":""} ${q.done?"disabled":""}><span>${esc(o)}</span>${q.done?(r?ic("circle-check","yes"):p?ic("circle-x","no"):""):`<kbd>${i+1}</kbd>`}</label>`}).join("")}</div>`;
+ const foot=q.done?`<div class="vd" aria-live="polite">${mark(q.ok)}<span style="flex:1">${q.ok?"答對了":q.gave?"已顯示答案，記為答錯":q.other?`${q.part?"部分答對":"答錯了"}，「${esc(q.other.word)}」是${TRANS[q.other.trans]?.[0]||"另一個字"}`:q.part?"部分答對，答對的項目會照樣記錄":"答錯了"}</span><button class="btn" data-act="qView">單字內容</button><button class="btn p" id="q-next" data-act="qNext">下一題</button></div>`:`<div style="display:flex;gap:8px"><button class="btn p" data-act="qSend">送出</button><button class="btn" data-act="qGive">不會，看答案</button></div>`;
+ return `<div class="scroll" data-k="quiz"><div class="qz">${h}</div></div><div class="qfoot"><div class="qz">${foot}</div></div>`}
+
+/* ---------- 指令 ---------- */
+const C={ // id:[圖示,文字,提示]
+ create:["plus","新增","新增一個單字"],zoom:["layout-grid","索引","快速跳至指定的分組"],find:["search","搜尋","使用條件搜尋"],quiz:["graduation-cap","練習","練習目前清單裡的單字"],sync:["refresh-cw","同步單字本","同步本機和網路的單字本檔案"],
+ sort:["arrow-up-down","排序","改變單字的排列方式"],imp:["import","匯入","將其他單字本的內容匯入到目前的單字本"],saveas:["save","另存單字本","將單字本儲存到另一個檔案"],csv:["file-text","匯出CSV","將單字匯出至CSV檔案"],
+ stats:["chart-column","統計","顯示練習的統計"],view:["book-open-text","內容","顯示這個單字的完整內容"],as:["copy-plus","以此建立","以此單字內容新增一個單字"],del:["trash","刪除","刪除此單字"],modify:["pencil","修改","修改此單字"],
+ qSkip:["skip-forward","跳過","換一題，不記錄"],qOpt:["sliders-horizontal","練習方式","選擇題目的種類"],quizWeak:["graduation-cap","練習這些","練習下面列出的單字"],clearStat:["eraser","清除練習紀錄","清除這個單字本的所有練習紀錄"],
+ dbSelect:["list-checks","選擇檔案","選取多個檔案"],dbCreate:["plus","建立","建立一個新的單字本檔案"],dbRestore:["archive-restore","檔案還原","還原單字本檔案"],dbDelMany:["trash","刪除","刪除選取的單字本檔案"],dbBackupMany:["save","檔案備份","備份選取的單字本檔案"],dbCancel:["x","取消","取消選取"],
+ dbDel:["trash","刪除","刪除此單字本檔案"],dbRename:["text-cursor-input","修改檔名","重新命名此單字本檔案"],dbDesc:["pencil","編輯說明","編輯此單字本檔案的說明"],dbBackup:["save","檔案備份","備份此單字本檔案"]};
+const un=i=>i[0]==="!"?i.slice(1):i,off=i=>i[0]==="!",why=()=>"讀取中，請稍候";
+const mi=x=>{if(x.startsWith("s:")){const k=x.slice(2),on=S.sort.k===k;return `<button role="menuitemradio" aria-checked="${on}" data-act="setSort" data-v="${k}">${ic(on?(S.sort.asc?"arrow-up":"arrow-down"):"")}${SORT[k]}</button>`}
+ const id=un(x);return `<button role="menuitem" data-act="${id}" title="${off(x)?why():C[id][2]}" ${off(x)?"disabled":""}>${ic(C[id][0])}${C[id][1]}</button>`};
+function cmdbar(key,pri,sec,n=4,lead=""){const o=S.open===key;return `<div class="cmd ${o?"open":""}" data-n="${n}">${lead}${pri.map(x=>{const i=un(x);return `<button data-act="${i}" title="${off(x)?why():C[i][2]}" aria-label="${C[i][1]}" ${off(x)?"disabled":""}>${ic(C[i][0])}<span>${C[i][1]}</span></button>`}).join("")}<button data-act="more" data-key="${key}" data-sec="${sec.join(",")}" aria-label="更多" title="更多">${ic("ellipsis")}<span>更多</span></button></div>`}
+
+const needSel=f=>{const w=S.sel!=null&&word(S.sel);if(w)f(w)};
+function wordDlg(mode,w,o={}){const f={lang:db().lang,pos:"",word:"",read:"",mean:"",note:"",tag:"",tags:[],again:AGAIN,...o},ex=[],sn=[];
+ if(w){Object.assign(f,{lang:w.lang,pos:w.pos,word:w.word,read:w.read,mean:w.mean.join("\n"),note:w.note,trans:w.trans,group:w.group,tags:[...tagsOf(w)]});const std=formsOf(w.lang,w.pos);
+  w.forms.forEach((x,i)=>{if(std.includes(x.l)){f["v_"+x.l]=x.v;f["r_"+x.l]=x.r}else{ex.push(i);f["xl"+i]=formName(x.l);f["xv"+i]=x.v;f["xr"+i]=x.r}});w.sent.forEach(([s,t],i)=>{sn.push(i);f["s"+i]=s;f["t"+i]=t})}
+ open_("word",{mode,id:w?.id,ex,sn,no:99,f})}
+function openDb(i){S.cur=i;S.pages=[{k:tooNew(db())?"update":"db"}];S.tab=db().words.length&&!db().big?"quiz":"words";S.zoom=false;S.sel=null;S.sort={k:"word",asc:true};S.dload=null;if(S.tab==="quiz"&&topPage().k==="db")startQuiz();
+ if(db().big){const o=S.dload={n:0,t0:performance.now()},t=db().big;log("開啟大型單字本","背景讀取","進度動畫持續到全部讀完");const go=()=>{if(S.dload!==o)return;o.n=Math.min(t,o.n+Math.ceil(t/16));if(o.n>=t){S.dload=null;log("讀取完成",`${t.toLocaleString()} 個單字`,"動畫停止");render()}else{count(o.n.toLocaleString());later(go,160)}};later(go,160)}}
+const dbi=()=>S.ctxDb??S.cur;
+function fileDlg(mode,i=dbi()){const x=S.dbs[i];if(x)open_("file",{mode,i,old:mode==="saveas"?null:x.file,oldDesc:x.desc,f:{file:mode==="saveas"?"":x.file,desc:mode==="saveas"?"":x.desc}})}
+function loadOpt(){S.of={...S.opt};S.ofDirty=false}
+function endQuiz(){const z=zq();if(z&&z.n){toast(`這次練習 ${z.n} 題，答對 ${z.ok} 題`);log("結束練習",`${z.ok}/${z.n}`,"通知")}}
+
+const A={
+ nav(){S.sheet=S.sheet?null:"nav";log("選單按鈕",S.sheet?"開啟導覽":"關閉導覽","左側 Sheet")},
+ goSync(){S.sheet="sync";loadOpt();log("導覽","同步設定","右側 Sheet")},goAbout(){S.sheet="about";log("導覽","關於","右側 Sheet")},
+ shade(){S.sheet=null},
+ back(){if(S.zoom){S.zoom=false;log("返回","離開索引","回到單字清單");return}
+  if(topPage().k==="quiz")endQuiz();S.pages.pop();if(!S.pages.length){S.cur=-1;S.sel=null}log("返回",S.pages.length?title():"關閉單字本",S.narrow?"單欄切回上一層":"右側切回上一頁")},
+ db(el,ev){const i=+el.dataset.i,ctrl=ev&&(ev.ctrlKey||ev.metaKey),sh=ev&&ev.shiftKey,flip=()=>{S.picked.has(i)?S.picked.delete(i):S.picked.add(i);S.anchor=i};
+  if(ctrl||sh){if(!S.multi){S.multi=true;S.anchor=S.cur>=0?S.cur:i;S.picked=new Set(S.cur>=0&&ctrl?[S.cur]:[]);if(ctrl&&i===S.cur)S.picked.clear()}
+   if(sh){const a=S.anchor??i;if(!ctrl)S.picked=new Set();for(let k=Math.min(a,i);k<=Math.max(a,i);k++)S.picked.add(k)}else flip();log(sh?"Shift＋點選":"Ctrl＋點選",`已選 ${S.picked.size} 個`,"進入多選模式");return}
+  if(S.multi){flip();return}openDb(i);log("點選單字本",dbName(db()),S.narrow?"單欄切到內容頁":"右側載入內容")},
+ tab(el){if(S.tab===el.dataset.v)return;S.tab=el.dataset.v;S.zoom=false;if(S.tab==="quiz"){if(!zq())startQuiz();else if(!zq().q||!word(zq().q.id))nextQ()}log("頁籤",S.tab==="quiz"?"練習":"單字","切換內容")},
+ row(el){S.sel=+el.dataset.no;S.reveal=null},
+ clearQuick(){topPage().q="";S.focusId="quick";log("清除比對","顯示全部","輸入框保持焦點")},
+ zoom(){if(recs().length){S.zoom=!S.zoom;log("索引",S.zoom?`依${SORT[S.sort.k]}分組`:"回到單字清單","原地切換")}},
+ grp(el){S.zoom=!S.zoom;S.jump=el.dataset.g;log("點分組標題",el.dataset.t,S.zoom?"縮小成索引":"展開並捲動到該組")},
+ sort(){const m=S.last||{x:40,b:60};S.menu={x:m.x,y:m.y,b:m.b,items:Object.keys(SORT).map(k=>"s:"+k)}},
+ setSort(el){const k=el.dataset.v;S.sort={k,asc:S.sort.k===k?!S.sort.asc:true};if(S.sel)S.reveal=S.sel;log("排序",`${SORT[k]}${S.sort.asc?"（由小到大）":"（由大到小）"}`,"分組標題和索引一起改變")},
+ create(){wordDlg("create");S.focusId="f-word";log("新增單字",LANG[db().lang],"開啟對話框")},
+ as(){needSel(w=>{wordDlg("as",w);S.focusId="f-word";log("以此建立","複製內容","開啟對話框")})},
+ modify(){needSel(w=>{wordDlg("modify",w);S.focusId="f-word";log("修改單字",w.word,"開啟對話框")})},
+ del(){needSel(w=>{wordDlg("del",w);log("刪除單字",w.word,"顯示內容並確認")})},
+ view(){needSel(w=>{open_("view",{id:w.id,list:topPage().k==="stat"?weakest().map(x=>x.id):recs().map(x=>x.id)});log("單字內容",w.word,"唯讀對話框")})},
+ vwGo(el){const d=cur(),n=d.list[d.list.indexOf(d.id)+ +el.dataset.d];if(n){d.id=S.sel=S.reveal=n}},
+ vwEdit(){const d=cur();close_();S.sel=d.id;A.modify()},
+ auto(){const d=cur(),f=d.f,t=(f.word||"").trim(),b=conj((f.read||"").trim()||t,f.pos,f.group,t),ok=Object.keys(b).length,a=ok?conj(t,f.pos,f.group):{};let n=0;for(const k in a){if(!f["v_"+k]){f["v_"+k]=a[k];n++}if(!f["r_"+k]&&b[k]&&f.read)f["r_"+k]=b[k]}log("自動填入",`${n} 個變化形`,"只填空白的欄位，可以再修改");d.auto=n?"已依規則填入，請看一下對不對。少數單字有例外。":ok?"沒有空白的欄位可以填。":"這個單字和選的動詞分類不符，或是沒有規則可用，請自己填。"},
+ addTag(el){const f=cur().f;f.tags=union(f.tags,el?[el.dataset.v]:splitTags(f.tag));f.tag="";S.focusId="f-tag"},rmTag(el){const f=cur().f;f.tags=f.tags.filter(t=>t!==el.dataset.v);S.focusId="f-tag"},
+ openDup(){const d=cur(),f=d.f,o=D.word.v(d).dup;if(!o)return;const tags=union(f.tags,splitTags(f.tag)),mean=lines(f.mean).filter(m=>!o.mean.includes(m)),sen=d.sn.filter(i=>(f["s"+i]||"").trim()),cont=d.mode==="create"&&f.again?{pos:f.pos,tags}:null;
+  close_();S.sel=o.id;wordDlg("modify",o);const n=cur();n.cont=cont;n.f.tags=union(n.f.tags,tags);n.f.mean=[...o.mean,...mean].join("\n");sen.forEach(i=>{const k=n.no++;n.sn.push(k);n.f["s"+k]=f["s"+i];n.f["t"+k]=f["t"+i]});
+  toast("已帶入這次的內容，按「儲存」才會寫入");log("改為修改原有的單字",o.word,"加上這次的標籤、新的意思和例句")},
+ tagFind(el){const t=el.dataset.v,l=db().words.filter(w=>tagsOf(w).includes(t));close_();S.pages.push({k:"find",no:S.findNo++,from:t,ids:new Set(l.map(w=>w.id))});S.sel=null;S.zoom=false;log("標籤",`${t}：${l.length} 個單字`,"推入結果頁")},
+ addForm(){const d=cur(),i=d.no++;d.ex.push(i);S.focusId="f-xl"+i},rmForm(el){const d=cur();d.ex=d.ex.filter(i=>i!==+el.dataset.i)},
+ addSen(){const d=cur(),i=d.no++;d.sn.push(i);S.focusId="f-s"+i},rmSen(el){const d=cur();d.sn=d.sn.filter(i=>i!==+el.dataset.i)},
+ find(){open_("find",{f:{any:"all",c_word:true,word:"",mean:"",weak:"low",from:n2i(ago(30)),to:n2i(TODAY)}});S.focusId="f-word";log("搜尋","開啟條件","對話框")},
+ quiz(){const l=pool();if(!l.length){msg("沒有可以練習的單字。");return}const p=topPage();S.pages.push({k:"quiz",from:p.k==="find"?title():""});S.zoom=false;startQuiz();log("練習",`從 ${l.length} 個單字出題`,"推入練習頁，返回鍵結束")},
+ quizWeak(){const l=weakest();S.pages.push({k:"quiz",from:"最不熟",ids:new Set(l.map(w=>w.id))});startQuiz();log("練習這些",`${l.length} 個單字`,"推入練習頁")},
+ qSend(){const q=zq()?.q;if(!q||q.done)return;grade(false)},qGive(){grade(true)},qNext(){nextQ()},qSkip(){if(!zq()?.q)return;log("跳過","不記錄","換一題");nextQ()},
+ qOpt(){open_("qopt",{f:{...S.qcfg}})},qView(){const id=zq().q.id;S.sel=id;open_("view",{id,list:[id]})},
+ clearStat(){msg("即將清除這個單字本的所有練習紀錄，單字不受影響。下次同步時，其他裝置的練習紀錄也會一起清除。您確定嗎？",{ok(){db().words.forEach(w=>{w.log=[]});log("清除練習紀錄",`${total(db())} 個單字`,"統計更新");toast("已清除練習紀錄")},no(){}})},
+ imp(){open_("imp",{f:{file:"",keep:true}})},saveas(){fileDlg("saveas",S.cur)},
+ getUpdate(){log("前往下載頁","開啟系統瀏覽器","檔案維持不變");toast("（模擬）已在瀏覽器開啟下載頁")},
+ csv(){const n=total(db());open_("picker",{t:"匯出CSV",text:`建議檔名：${db().file.replace(/\.db$/,"")}.csv`,done(){log("匯出CSV",`${n} 個單字`,"通知");toast(`已匯出 ${n} 個單字`)}})},
+ stats(){if(!pool().length){msg("沒有符合的資料。");return}S.pages.push({k:"stat"});S.zoom=false;log("統計",title(),"推入統計頁，返回鍵回上一頁")},
+ sync(){startSync()},
+ more(el){if(S.open===el.dataset.key){S.open=null;S.menu=null;return}log("更多","展開","圖示下方顯示文字"+(el.dataset.sec?"，並開啟選單":""));S.open=el.dataset.key;const s=el.dataset.sec;S.menu={...pos(el,true),items:s?s.split(","):[],bar:true}},
+ dbCreate(){open_("file",{mode:"create",f:{lang:"en"}})},dbDel(){fileDlg("del")},dbRename(){fileDlg("rename")},dbDesc(){fileDlg("desc")},
+ dbBackup(){const x=S.dbs[dbi()];if(x)open_("picker",{t:"檔案備份",text:`建議檔名：${x.file}`,done(){log("檔案備份",x.file,"通知");toast(`已備份 ${x.file}`)}})},
+ dbRestore(){open_("picker",{t:"檔案還原",text:"選擇要還原的 .db 檔案（原型假設選到 english.db）",done(){msg("english.db 單字本檔案已存在，確定要以選擇的檔案覆蓋？",{btns:[["是",()=>{log("檔案還原","覆蓋 english.db","通知");toast("已還原 english.db")},"p"],["否"],["取消"]]})}})},
+ dbSelect(){S.multi=true;S.picked=new Set();S.anchor=null;log("選擇檔案","進入多選模式","指令列換成刪除／備份／取消")},dbCancel(){S.multi=false;log("取消選取","離開多選模式","指令列還原")},
+ dbDelMany(){const l=[...S.picked].map(i=>S.dbs[i]);msg("即將刪除單字本檔案，您確定嗎？\n"+l.map(x=>"・"+x.file).join("\n"),{ok(){const a=db();S.dbs=S.dbs.filter(x=>!l.includes(x));S.cur=S.dbs.indexOf(a);if(S.cur<0)S.pages=[];S.multi=false;log("刪除多個檔案",`${l.length} 個`,"離開多選模式");toast(`已刪除 ${l.length} 個檔案`)},no(){}})},
+ dbBackupMany(){const n=S.picked.size;open_("picker",{t:"檔案備份",text:`選擇資料夾，備份 ${n} 個檔案`,done(){S.multi=false;toast(`已備份 ${n} 個檔案`);log("備份多個檔案",`${n} 個`,"通知")}})},
+ dlgOk(){const d=cur();if(!d||d.busy)return;const x=D[d.k];if(x.v&&!x.v(d).ok)return;x.ok(d)},
+ dlgNo(){const d=cur();if(!d)return;if(d.busy){if(!d.job)return;d.job=null;d.busy=false;close_();log("取消寫入","還原到寫入前，資料沒有變更","關閉對話框並通知");toast("已取消，資料沒有變更");return}if(D[d.k].esc)D[d.k].esc(d);else if(d.k==="msg"&&d.no){close_();d.no()}else close_();log("取消","不變更資料","關閉對話框")},
+ msgBtn(el){const d=cur(),b=(d.btns||[["",d.ok],["",d.no]])[+el.dataset.i];close_();if(b&&b[1])b[1]()},
+ syncCancel(){const d=cur();
+  if(d.st!=="run"||d.i===STEP.length-1)return;d.ask=true;log("取消同步","目前步驟繼續，但不進入下一步","詢問是否終止");
+  msg("您確定要終止同步嗎？",{btns:[["終止同步",()=>{log("終止同步",`中斷連線（${STEP[d.i][0].replace("…","")}）`,"立刻關閉對話框並通知");S.dlgs=S.dlgs.filter(x=>x!==d);toast("已取消同步，兩邊的檔案都沒有變更")},"p"],["繼續同步",()=>{d.ask=false}]],no(){d.ask=false}})},
+ syncRetry(){close_();if(["conn","login","put","dir"].includes(S.out.sync))S.out.sync="older";log("重試","原型假設連線、登入和傳送這次會成功","重新開始");startSync()},
+ syncCfg(){close_();S.sheet="sync";loadOpt()},
+ certYes(){close_();const d=cur();d.trust=true;log("信任憑證","記住指紋，下次不再詢問","繼續同步");tick(d)},certNo(){close_();const d=cur();d.st="err";d.m="已中止：無法確認伺服器身分。";d.cfg=1;log("中止同步","未傳送帳號密碼","顯示原因")},
+ rsLocal(){close_();const d=cur();d.cf=1;log("還原過舊備份","保留本機","備份遠端的版本，上傳本機並更新修改時間");tick(d)},
+ rsRemote(){close_();const d=cur();pull();d.st="ok";d.pc=100;d.m="單字本同步完成。\n單字：已從遠端更新，原本的本機檔案已備份\n練習紀錄：已合併";log("還原過舊備份","保留遠端","備份本機，再下載覆蓋")},
+ vfUpdate(){S.dlgs=[];log("遠端格式較新","選擇先更新程式","同步中止，兩邊都不變");A.getUpdate()},
+ vfGo(){close_();const d=cur(),x=db();pull();x.ver=VER+1;S.pages=[{k:"update"}];S.sel=null;d.st="ok";d.pc=100;d.m="單字本同步完成。更新程式之後才能開啟這個檔案。";log("遠端格式較新","選擇繼續同步","備份並覆蓋本機，右側換成「請更新程式」")},
+ login(el){const t=el.dataset.t;open_("oauth",{who:t==="google"?"Google":"Microsoft",t});log("登入",t,"開啟系統瀏覽器")},
+ pickKey(){open_("picker",{t:"選擇金鑰檔",text:"選擇 SFTP 的私密金鑰",done(){S.of.skey="C:\\Users\\demo\\.ssh\\id_ed25519";S.ofDirty=JSON.stringify(S.of)!==JSON.stringify(S.opt);log("選擇金鑰檔","只記住路徑","按套用才儲存")}})},
+ logout(el){S.opt[el.dataset.t]=null;S.of[el.dataset.t]=null;log("登出",el.dataset.t,"清除憑證")},
+ oaYes(){const d=cur();close_();S.opt[d.t]="demo@example.com";if(S.of)S.of[d.t]="demo@example.com";log("瀏覽器授權完成","取得權杖",d.then?"繼續同步":"設定頁顯示帳號");if(d.then)d.then()},
+ oaNo(){const d=cur();close_();msg(`未取得 ${d.who} 的授權，沒有變更任何設定。`);log("拒絕授權","維持未登入","訊息框")},
+ apply(){S.opt={...S.of};S.ofDirty=false;log("套用同步設定",S.opt.type,"儲存並通知");if(!S.keyring&&!S.secret&&S.opt.type!=="none"){A.secretAsk();return}toast("已儲存同步設定")},
+ secretAsk(){open_("nokey",{f:{how:S.secret||"install"}});log("儲存密碼","找不到系統鑰匙圈","詢問處理方式")},copyCmd(){log("複製指令","sudo apt install gnome-keyring","通知");toast("已複製指令")},
+ untoast(el){S.toasts=S.toasts.filter(t=>String(t.id)!==el.dataset.id)},
+ noop(){}
+};
+function pos(el,up){const w=$("#win").getBoundingClientRect(),r=el.getBoundingClientRect();return up?{x:r.right-w.left-190,b:w.bottom-r.top+2}:{x:r.left-w.left,y:r.bottom-w.top+3}}
+
+/* ---------- 畫面 ---------- */
+function dbList(){
+ if(S.loading)return `<div class="fill"><div class="empty" aria-live="polite">讀取單字本清單… <span id="cnt">${S.loading.n}</span> / ${S.dbs.length}</div></div>`;
+ if(!S.dbs.length)return `<div class="fill"><div class="empty"><div class="big">${ic("book-open-text")}</div><h3>還沒有單字本</h3>建立一個新的，或從備份檔還原。<div class="acts"><button class="btn p" data-act="dbCreate">建立</button><button class="btn" data-act="dbRestore">檔案還原</button></div></div></div>`;
+ return `<div class="scroll" data-k="db" data-n="3" role="listbox">${S.dbs.map((x,i)=>`<button class="row ${!S.multi&&i===S.cur?"sel":""}" data-act="db" data-ctx="db" data-i="${i}" role="option"><div class="dbrow">${S.multi?`<input type="checkbox" tabindex="-1" style="pointer-events:none" ${S.picked.has(i)?"checked":""}>`:""}<div style="min-width:0"><div class="d1">${tooNew(x)?esc(x.file)+ic("triangle-alert"):esc(dbName(x))+""}</div><div class="d2">${tooNew(x)?"需要更新程式":esc(x.file)}</div></div></div></button>`).join("")}</div>`;
+}
+function master(){
+ const one=S.cur>=0;
+ const p=S.multi?[...(S.picked.size?["dbDelMany","dbBackupMany"]:[]),"dbCancel"]:["dbSelect","dbCreate","dbRestore"];
+ const s=S.multi||!one?[]:["dbDel","dbRename","dbDesc","dbBackup"];
+ const bar=cmdbar("db",p,s,S.multi?17:4);
+ return `<section class="master"><div class="ptop ${S.loading?"on":""}" ${phase(S.loading)} data-busy="${S.loading?1:0}"></div>${dbList()}${bar}</section>`;
+}
+const quickBox=()=>`<label class="qfl" data-n="24" title="快速比對單字、讀音、變化形、意思和標籤（Ctrl+E）">${ic("list-filter")}<input id="quick" data-quick="1" value="${esc(topPage().q||"")}" placeholder="快速比對" aria-label="快速比對" autocomplete="off" spellcheck="false">${topPage().q?`<button class="gh" data-act="clearQuick" aria-label="清除">${ic("x")}</button>`:""}</label>`;
+function listView(){
+ const p=topPage(),found=p.k==="find",l=recs(),has=l.some(w=>w.id===S.sel),table=asTable(),n=l.length;let h="";
+ const filter=found?`<div class="filter">${ic("search")}<span>找到 ${p.ids.size} 個單字</span>${quickBox()}</div>`:!S.dload&&db().words.length?`<div class="qrow">${quickBox()}</div>`:"";
+ const attrs=w=>`data-act="row" data-dbl="view" data-ctx="t" data-no="${w.id}"`,cls=w=>w.id===S.sel?"sel":"";
+ if(S.dload)h=`<div class="fill"><div class="empty" aria-live="polite"><h3>讀取單字中…</h3>已讀取 <span id="cnt">${S.dload.n.toLocaleString()}</span> 個</div></div>`;
+ else if(!n)h=found?`<div class="fill"><div class="empty">沒有符合的單字。</div></div>`:p.q?`<div class="fill"><div class="empty">沒有符合「${esc(p.q)}」的單字。<div class="acts"><button class="btn" data-act="clearQuick">清除比對</button></div></div></div>`:`<div class="fill" data-n="16"><div class="empty"><div class="big">${ic("book-open-text")}</div><h3>還沒有單字</h3>新增第一個，從其他單字本匯入，或用同步從遠端取回。<div class="acts"><button class="btn p" data-act="create">新增單字</button><button class="btn" data-act="imp">匯入</button><button class="btn" data-act="sync">從遠端同步</button></div></div></div>`;
+ else{const g=groups(l);
+  if(S.zoom)h=`<div class="scroll" data-k="zoom" data-n="6"><div class="tiles">${g.map(x=>`<button data-act="grp" data-g="${x.id}" data-t="${x.n}"><b ${x.lang==="ja"?'lang="ja"':""}>${x.n}</b><small>${x.l.length} 個</small></button>`).join("")}</div></div>`;
+  else if(table){const w=Math.floor((paneW()-needW())/4),th=(k,t,o="")=>`<th class="${S.sort.k===k?"on":""}" ${o}><button data-act="setSort" data-v="${k}" title="依${t}排序">${t}${S.sort.k===k?ic(S.sort.asc?"arrow-up":"arrow-down"):""}</button></th>`;
+   h=`<div class="scroll" data-k="t"><table class="dt fx"><colgroup>${[MINW.word+w,MINW.read+w,MINW.cls].map(x=>`<col style="width:${x}px">`).join("")}<col><col style="width:${MINW.cmp+w}px"><col style="width:${MINW.rate}px"></colgroup><thead><tr>${th("word","單字",'data-n="7"')}<th>讀音</th>${th("class","類別")}<th>意思</th><th>對照</th>${th("rate","熟練度")}</tr></thead><tbody>`+
+    g.map((x,i)=>`<tr class="g" data-grp="${x.id}"><td colspan="6"><button data-act="grp" data-g="${x.id}" data-t="${x.n}"><span>${x.n}</span></button></td></tr>`+x.l.map(w=>`<tr class="t ${cls(w)}" ${attrs(w)}><td>${L(w,w.word)}</td><td>${L(w,w.read)}</td><td><span class="bdg">${badge(w)}</span></td><td>${esc(w.mean.join("、"))}</td><td>${L(w,companion(w))}</td><td class="m">${pct(rate(w))}</td></tr>`).join("")).join("")+`</tbody></table></div>`}
+  else h=`<div class="scroll" data-k="t">${g.map(x=>`<div data-grp="${x.id}" class="gbar"><button data-act="grp" data-g="${x.id}" data-t="${x.n}"><span>${x.n}</span></button></div>`+x.l.map(w=>`<div class="row nr ${cls(w)}" tabindex="0" ${attrs(w)}><span class="w">${L(w,w.word)}${w.read?`<small lang="${bcp(w.lang)}">${esc(w.read)}</small>`:""}</span><span class="r"><span class="bdg">${badge(w)}</span></span><span>${esc(w.mean.join("、"))}</span><span class="r s">${S.sort.k==="rate"?pct(rate(w)):L(w,companion(w))}</span></div>`).join("")).join("")}</div>`}
+ let pri=found?["zoom","find","quiz"]:["create","zoom","find","sync"],sec=["sort",...(found?[]:["imp","saveas","csv"]),...(has?["view","as","del","modify"]:[])].filter(i=>!found||i!=="as");
+ if(S.dload){pri=pri.map(i=>"!"+i);sec=[]}
+ const done=l.filter(w=>w.log.length).length,lead=!S.narrow&&!S.zoom&&n&&!S.dload?`<div class="lead"><span>${p.q?n.toLocaleString()+" / ":""}${pool().length.toLocaleString()} 個單字</span><span>練習過 <b>${done.toLocaleString()}</b></span></div>`:"";
+ return filter+h+cmdbar("t",pri,sec,4,lead);
+}
+function quizPage(){const z=zq();return quizView()+cmdbar("t",topPage().k==="db"?["qSkip","qOpt","sync"]:["qSkip","qOpt"],topPage().k==="db"?["stats","clearStat"]:[],17,z&&z.n?`<div class="lead"><span>這次 <b>${z.n}</b> 題</span><span>答對 <b>${z.ok}</b></span></div>`:`<div class="lead"><span>從 ${qpool().length.toLocaleString()} 個單字出題</span><span data-n="25">該複習 <b>${qpool().filter(w=>dueIn(w)<=0).length.toLocaleString()}</b></span></div>`)}
+/* ---------- 統計 ---------- */
+const weakest=()=>pool().filter(w=>w.log.length&&rate(w)<Q.RULE.known).sort((a,b)=>rate(a)-rate(b)||times(b)-times(a)||a.id-b.id).slice(0,10);
+function statView(){const l=pool(),m=new Map();[...l].sort((a,b)=>cmp(GR.class(a)[0],GR.class(b)[0])).forEach(w=>{const k=className(w);m.set(k,[...(m.get(k)||[]),w])});
+ const sum=x=>x.reduce((a,w)=>w.log.length?[a[0]+1,a[1]+1,a[2]+(dueIn(w)<=0?1:0),a[3]+rate(w)]:[a[0]+1,a[1],a[2],a[3]],[0,0,0,0]),row=(n,x,c="")=>{const [a,b,t,o]=sum(x),r=b?o/b:null;return `<tr class="${c}"><td>${n}</td><td class="m">${a}</td><td class="m">${b}</td><td class="m">${t}</td><td class="m">${pct(r)}</td><td><div class="mtr"><i style="width:${(r||0)*100}%"></i></div></td></tr>`},wk=weakest();
+ return `<div class="scroll" data-k="st"><table class="dt" data-n="12"><thead><tr><th>類別</th><th class="m">單字</th><th class="m">練習過</th><th class="m">該複習</th><th class="m" title="練習過的單字平均">熟練度</th><th style="width:26%"></th></tr></thead><tbody>${row("全部",l,"sum")}${[...m].map(([k,v])=>row(k,v)).join("")}</tbody></table>
+ ${wk.length?`<div class="sthead"><h3>最不熟</h3></div><table class="dt fx"><colgroup><col style="width:32%"><col><col style="width:86px"></colgroup><tbody>${wk.map(w=>`<tr class="t ${w.id===S.sel?"sel":""}" data-act="row" data-dbl="view" data-no="${w.id}"><td>${L(w,w.word)}</td><td>${esc(w.mean.join("、"))}</td><td class="m">${pct(rate(w))}</td></tr>`).join("")}</tbody></table>`:""}</div>`+cmdbar("t",wk.length?["quizWeak"]:[],["clearStat"])}
+function detail(){const p=topPage();
+ if(!p)return `<section class="detail"><div class="fill"><div class="empty">${S.dbs.length?"從左側選擇一個單字本":""}</div></div></section>`;
+ if(p.k==="update")return `<section class="detail"><div class="ptop"></div><div class="fill" data-n="21"><div class="empty"><div class="big">${ic("triangle-alert")}</div><h3>請更新程式才能開啟這個檔案</h3>「${esc(db().file)}」是由較新版本的程式建立的。為了避免顯示錯誤的內容，這個版本不會讀取它的內容，檔案也不會被更改。<table class="dt" style="margin:16px auto 0;width:auto;text-align:left"><tr><td>檔案格式</td><td class="m">版本 ${db().ver}</td></tr><tr><td>這個程式支援到</td><td class="m">版本 ${VER}</td></tr></table><div class="acts"><button class="btn p" data-act="getUpdate">${ic("external-link")}前往下載頁</button></div></div></div></section>`;
+ const tabs=p.k==="db"&&!(S.dload&&0)?`<div class="piv" role="tablist" data-n="5">${[["quiz","graduation-cap","練習"],["words","book-open-text","單字"]].map(([v,i,t])=>`<button role="tab" data-act="tab" data-v="${v}" aria-selected="${S.tab===v}">${ic(i)}${t}</button>`).join("")}</div>`:"";
+ return `<section class="detail"><div class="ptop ${S.dload?"on":""}" ${phase(S.dload)}></div>${p.k==="stat"?statView():onQuiz()?tabs+quizPage():tabs+listView()}</section>`}
+function optSheet(){const o=S.of,i=(n,l,t="text")=>`<label class="fl"><span>${l}</span><input class="in1" id="o-${n}" data-opt="${n}" type="${t}" value="${esc(o[n])}" autocomplete="off"></label>`;
+ const acct=(t,who)=>S.opt[t]?`<div class="al">${ic("circle-check")}<div>${esc(S.opt[t])}</div><button class="gh" data-act="logout" data-t="${t}">登出</button></div>`:`<button class="btn" data-act="login" data-t="${t}">${ic("external-link")}使用瀏覽器登入 ${who}</button>`;
+ const g={ftp:`<div class="grp" data-n="20"><h4>FTP設定</h4>${i("host","主機名稱或IP位址")}<label class="fl"><span>加密方式</span><select id="o-enc" data-opt="enc">${[["explicit","FTPS 明確式 TLS（建議）"],["implicit","FTPS 隱含式 TLS"],["none","不加密（FTP）"]].map(([v,t])=>`<option value="${v}" ${o.enc===v?"selected":""}>${t}</option>`).join("")}</select></label>${o.enc==="none"?alertBox("w","帳號、密碼和單字本內容會以明文傳送。"):""}${i("port","連接埠")}${i("user","使用者名稱")}${i("pass","密碼","password")}${i("dir","單字本檔案目錄")}</div>`,
+  google:`<div class="grp" data-n="23"><h4>Google Drive設定</h4>${acct("google","Google")}${i("gdir","單字本檔案目錄")}</div>`,ms:`<div class="grp" data-n="23"><h4>Microsoft OneDrive設定</h4>${acct("ms","Microsoft")}${i("mdir","單字本檔案目錄")}</div>`,none:"",
+  sftp:`<div class="grp" data-n="20"><h4>SFTP設定</h4>${i("shost","主機名稱或IP位址")}${i("sport","連接埠")}${i("suser","使用者名稱")}<label class="fl"><span>登入方式</span><select id="o-sauth" data-opt="sauth">${[["pass","密碼"],["key","金鑰檔"]].map(([v,t])=>`<option value="${v}" ${o.sauth===v?"selected":""}>${t}</option>`).join("")}</select></label>${o.sauth==="key"?`${i("skey","金鑰檔")}<button class="btn" data-act="pickKey">${ic("folder-open")}選擇檔案</button>${i("sphrase","金鑰密碼（沒有就留白）","password")}`:i("spass","密碼","password")}${i("sdir","單字本檔案目錄")}</div>`};
+ return `<div style="padding:12px 15px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1"><button class="btn p" id="apply" data-act="apply" ${S.ofDirty?"":"disabled"}>套用</button>${[["none","停用"],["ftp","使用FTP / FTPS"],["sftp","使用SFTP"],["google","使用Google Drive"],["ms","使用Microsoft OneDrive"]].map(([v,t])=>`<label class="ck"><input type="radio" name="otype" data-opt="type" value="${v}" ${o.type===v?"checked":""}>${t}</label>`).join("")}${!S.keyring&&S.secret&&o.type!=="none"?`<div class="al">${ic("lock")}<div style="flex:1">密碼：${S.secret==="file"?"存在檔案（未加密）":"不記住"}</div><button class="gh" data-act="secretAsk">變更</button></div>`:""}${g[o.type]}</div>`}
+function sheet(){if(!S.sheet)return "";
+ if(S.sheet==="nav")return `<div class="cover" data-act="shade"><div class="sheet" data-n="2" data-act="noop"><button class="nav" data-act="shade" aria-label="關閉選單">${ic("menu")}</button><button class="nav" data-act="goSync" title="設定程式的同步選項">${ic("settings")}同步設定</button><button class="nav" data-act="goAbout" title="顯示這個程式的說明">${ic("info")}關於</button></div></div>`;
+ return `<div class="cover" data-act="shade"><div class="sheet rt" data-n="10" data-act="noop">${S.sheet==="sync"?optSheet():`<div style="padding:16px"><div style="font-size:24px">簡易單字練習本</div><p>版本：原型<br>Copyright © 2026 Chien-Hong Chan</p><p>簡易單字練習本是一個簡易的單字紀錄與練習程式。</p><p>參觀網頁</p><p>寄信給我</p></div>`}</div></div>`}
+function dialogs(){return S.dlgs.map((d,i)=>{const x=D[d.k],t=x.t(d),last=i===S.dlgs.length-1,v=x.v?x.v(d):{ok:true},[ot,oc]=x.okT?x.okT(d):["確定","p"];
+ return `<div class="cover dl" ${last?"":"inert"}><div class="dlg ${x.w||""}" role="dialog" aria-modal="true" aria-label="${esc(t||"訊息")}" ${x.n?`data-n="${x.n}"`:""}>${t?`<h3>${esc(t)}</h3>`:'<div style="height:10px"></div>'}<div class="c" ${d.busy?"inert":""}>${x.body(d)}</div><div class="f">${x.foot&&x.foot(d)||`${x.extra?x.extra(d):""}<button class="btn ${oc}" id="dok" ${phase(d.busy&&d.job)} data-act="dlgOk" ${v.ok&&!d.busy?"":"disabled"}>${d.busy?ic("loader-circle","spin"):""}${ot}</button><button class="btn" data-act="dlgNo" ${d.busy&&!d.job?"disabled":""}>取消</button>`}</div></div></div>`}).join("")}
+function menu(){const m=S.menu;if(!m)return "";if(!m.items.length)return "";
+ return `<div class="menu" role="menu" data-n="8" style="left:${Math.max(4,m.x)}px;${m.b?`bottom:${m.b}px`:`top:${m.y}px`}">${m.items.map(mi).join("")}</div>`}
+
+function render(){
+ const w=$("#win"),sc={},ae=document.activeElement,keep=ae&&w.contains(ae)&&ae.id?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
+ $$("[data-k]",w).forEach(e=>sc[e.dataset.k]=e.scrollTop);const ds=$(".dlg .c",w)?.scrollTop,ss=$(".sheet.rt>div",w)?.scrollTop;
+ const n=S.narrow,bk=!!topPage();
+ w.className=`win B ${view.theme} ${n?"narrow":""} ${view.pins==="on"?"pins":""}`;
+ const back=bk?`<button class="gh" data-act="back" aria-label="返回" title="返回（Alt+←）">${ic("arrow-left")}</button>`:"",ham=`<button class="gh" data-act="nav" aria-label="選單">${ic("menu")}</button>`;
+ w.innerHTML=`<div class="tbar" data-n="1">${ham+back}<div class="ttl">${esc(title())}<small>簡易單字練習本</small></div><span class="wc">${ic("minus")}</span><span class="wc">${ic("square")}</span><span class="wc">${ic("x")}</span></div>`+
+  `<div class="body">${n?(bk?detail():master()):master()+detail()}</div>`+sheet()+dialogs()+menu()+
+  `<div class="toasts" aria-live="polite">${S.toasts.map(t=>`<div class="toast ${t.k}" data-n="15">${ic(t.k==="e"?"circle-x":"circle-check")}<div>${esc(t.msg)}</div><button class="gh" data-act="untoast" data-id="${t.id}" aria-label="關閉">${ic("x")}</button></div>`).join("")}</div>`;
+ $$("[data-k]",w).forEach(e=>{if(sc[e.dataset.k])e.scrollTop=sc[e.dataset.k]});if(ds&&$(".dlg .c",w))$(".dlg .c",w).scrollTop=ds;if(ss&&$(".sheet.rt>div",w))$(".sheet.rt>div",w).scrollTop=ss;
+ if(S.menu?.bar){const c=$(".cmd.open",w),m=$(".menu",w);if(c&&m)m.style.bottom=w.clientHeight-(c.getBoundingClientRect().top-w.getBoundingClientRect().top)+"px"}
+ const box=$('[data-k="t"]',w);
+ if(box&&S.jump){const e=$(`[data-grp="${S.jump}"]`,box);if(e)box.scrollTop+=e.getBoundingClientRect().top-box.getBoundingClientRect().top-($("thead",box)?.offsetHeight||0);S.jump=null}
+ if(box&&S.reveal){const e=$(`[data-no="${S.reveal}"]`,box);if(e)box.scrollTop+=e.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/2;S.reveal=null}
+ if(box&&S.end){box.scrollTop=1e6;S.end=false}
+ const dl=$$(".dlg",w).pop();
+ if(S.focusId){$("#"+S.focusId,w)?.focus();S.focusId=null;S.focus=false}
+ else if(S.focus&&dl){(($("input:not([readonly]):not(:disabled):not([type=date]),select:not(:disabled)",dl))||$(".btn.p",dl)||$(".btn",dl))?.focus({preventScroll:true});S.focus=false}
+ else if(keep){const e=document.getElementById(keep.id);if(e){e.focus({preventScroll:true});try{if(keep.s!=null)e.setSelectionRange(keep.s,keep.e)}catch{}}}
+ if(rt==="notes")drawPane();
+}
+function act(el,ev){const a=el.dataset.act;if(!A[a])return;const m=S.last=S.menu;if(!["more"].includes(a)){S.menu=null;S.open=null}
+ A[a](el,ev);if(S.menu===m&&m)S.menu=null;if(!m||!m.ctx)S.ctxDb=undefined;render()}
+
+/* ---------- 事件 ---------- */
+const win=$("#win");
+win.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(el&&win.contains(el)&&!el.disabled){if(el.dataset.act==="noop")return;act(el,e)}else if(S.menu&&!e.target.closest(".menu")){S.menu=null;S.open=null;render()}});
+win.addEventListener("dblclick",e=>{const el=e.target.closest("[data-dbl]");if(!el||!el.dataset.dbl)return;A[el.dataset.dbl]();render()});
+win.addEventListener("contextmenu",e=>{e.preventDefault();const el=e.target.closest("[data-ctx]");if(!el||S.dlgs.length||S.sheet)return;const r=win.getBoundingClientRect(),k=el.dataset.ctx;let items;S.open=null;
+ if(k==="db"){if(S.multi)return;S.ctxDb=+el.dataset.i;items=["dbDel","dbRename","dbDesc","dbBackup"]}
+ else{S.sel=+el.dataset.no;items=["view",...(topPage().k==="find"?[]:["as"]),"del","modify"]}
+ S.menu={x:Math.min(e.clientX-r.left,r.width-185),y:Math.min(e.clientY-r.top,r.height-40*items.length-14),items,ctx:true};log("右鍵",k==="db"?S.dbs[S.ctxDb].file:word(S.sel).word,"快速選單");render()});
+win.addEventListener("mouseover",e=>{const c=e.target.closest(".dt.fx td,.nr>*");if(c)c.title=c.scrollWidth>c.clientWidth+1||c.scrollHeight>c.clientHeight+1?c.textContent.trim():""});
+function upd(e){const t=e.target;
+ if(t.dataset.quick){if(e.isComposing)return;topPage().q=t.value;S.sel=null;const b=win.querySelector('[data-k=t]');if(b)b.scrollTop=0;render();return} // 組字完成才比對
+ if(t.dataset.q){zq().q.f[t.dataset.q]=t.value;return} // 只記住內容，不重畫
+ if(t.dataset.qo){const q=zq().q,o=q.opts[+t.dataset.qo];t.checked?q.pick.add(o):q.pick.delete(o);return}
+ if(t.dataset.opt){if(t.dataset.opt==="type"&&true){if(JSON.stringify({...S.of,type:0})!==JSON.stringify({...S.opt,type:0}))log("切換同步方式","捨棄未套用的修改","其他方式維持上次套用的內容");S.of={...S.opt}}
+  S.of[t.dataset.opt]=t.value;S.ofDirty=JSON.stringify(S.of)!==JSON.stringify(S.opt);if(t.dataset.opt==="enc"){if(t.value==="implicit"&&S.of.port==="21")S.of.port="990";else if(t.value!=="implicit"&&S.of.port==="990")S.of.port="21"}
+  if(t.tagName==="SELECT"||t.type==="radio")render();else $("#apply").disabled=!S.ofDirty;return}
+ const d=cur();if(!d||!t.name)return;const full=t.type==="checkbox"||t.type==="radio"||t.tagName==="SELECT";
+ d.f[t.name]=t.type==="checkbox"?t.checked:t.value;d.seen.add(t.name);if(d.k==="find"&&!t.name.startsWith("c_")&&t.name!=="any"){const c=["from","to"].includes(t.name)?"date":t.name.startsWith("p_")?"pos":t.name.startsWith("t_")?"tag":t.name,b=win.querySelector(`[name=c_${c}]`);d.f["c_"+c]=true;if(b)b.checked=true}
+ if(full){render();return}
+ if(t.name==="tag"&&d.k==="word"){const b=win.querySelector("[data-sug]");if(b)b.innerHTML=suggest(d.f);return}
+ const x=D[d.k];if(!x.v)return;const v=x.v(d),dl=$$(".dlg",win).pop(); // 只更新驗證結果，不重畫，輸入法組字才不會中斷
+ $$("[data-err]",dl).forEach(em=>{const n=em.dataset.err,m=d.seen.has(n)&&v.e[n]||"";em.textContent=m;$("#f-"+n,dl).classList.toggle("bad",!!m)});
+ const i=$("[data-info]",dl);if(i){i.textContent=v.info||"";i.classList.toggle("warn",!!v.warn)}const du=$("[data-dup]",dl);if(du)du.hidden=!v.dup;const ok=$("#dok",dl);if(ok)ok.disabled=!v.ok||!!d.busy}
+win.addEventListener("input",upd);win.addEventListener("compositionend",e=>{if(e.target.dataset.quick)upd({target:e.target})});
+document.addEventListener("keydown",e=>{if(e.isComposing||e.keyCode===229)return;const d=cur(),inW=win.contains(document.activeElement)||document.activeElement===document.body;if(!inW)return;
+ if(e.key==="Escape"&&e.target.dataset?.quick&&!d){e.preventDefault();topPage().q="";render();return}
+ if(e.key==="Escape"){if(S.menu){S.menu=null;S.open=null}else if(d)A.dlgNo();else if(S.sheet)S.sheet=null;else if(S.multi)A.dbCancel();else return;e.preventDefault();render();return}
+ if(d){if(d.k==="view"&&["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();A.vwGo({dataset:{d:e.key==="ArrowRight"?1:-1}});render();return}if(d.k==="word"&&e.target.name==="tag"){const v=e.target.value;if(e.key==="Enter"&&v.trim()){e.preventDefault();d.f.tag=v;A.addTag();render();return}
+   if(e.key==="Backspace"&&!v&&d.f.tags.length){e.preventDefault();d.f.tags=d.f.tags.slice(0,-1);S.focusId="f-tag";render();return}}
+  if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();A.dlgOk();render()}return}
+ if(!topPage()||S.sheet)return;
+ if(e.altKey&&e.key==="ArrowLeft"){e.preventDefault();A.back();render();return}
+ if(e.ctrlKey&&topPage().k==="db"&&!S.dload&&(["1","2"].includes(e.key)||["ArrowLeft","ArrowRight"].includes(e.key)&&e.target.tagName!=="INPUT")){e.preventDefault();A.tab({dataset:{v:["1","ArrowLeft"].includes(e.key)?"quiz":"words"}});render();return}
+ if(e.ctrlKey&&e.key.toLowerCase()==="g"&&onQuiz()){e.preventDefault();A.stats();render();return}
+ if(onQuiz()){const q=zq().q;if(!q)return;
+  if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){e.preventDefault();q.done?A.qNext():A.qSend();render()}
+  else if(!q.done&&q.mode==="pick"&&+e.key>=1&&+e.key<=q.opts.length){const o=q.opts[e.key-1];q.pick.has(o)?q.pick.delete(o):q.pick.add(o);render()}
+  return}
+ if(e.ctrlKey&&e.key.toLowerCase()==="f"&&["db","find"].includes(topPage().k)&&!S.zoom){e.preventDefault();A.find();render();return}
+ if(!S.zoom&&["db","find"].includes(topPage().k)){
+  if(e.ctrlKey&&e.key.toLowerCase()==="e"){e.preventDefault();$("#quick",win)?.focus()}
+  else if(e.key==="Delete"&&S.sel&&!e.target.dataset?.quick){A.del();render()}
+  else if(["ArrowDown","ArrowUp"].includes(e.key)){const l=recs(),i=l.findIndex(t=>t.id===S.sel),n=l[Math.max(0,Math.min(l.length-1,i+(e.key==="ArrowDown"?1:-1)))];if(n){e.preventDefault();S.sel=n.id;render();$(`[data-no="${n.id}"]`,win)?.scrollIntoView({block:"nearest"})}}
+  else if(e.key==="Enter"&&S.sel&&e.target.tagName!=="BUTTON"){A.view();render()}}
+ });
+new ResizeObserver(()=>{if(!S)return;const n=win.offsetWidth<720;if(n!==S.narrow){S.narrow=n;log("視窗寬度",n?"小於 720":"720 以上",n?"改為單欄":"改為雙欄");render()}
+ else if(["db","find"].includes(topPage()?.k)&&S.tab==="words"&&!S.zoom&&!S.dlgs.length&&paneW()!==S.pw){const t=asTable();if(S.table!==undefined&&t!==S.table)log("清單寬度",`表格需要 ${needW()}，現在 ${paneW()}`,t?"改為表格":"改為兩行");S.table=t;S.pw=paneW();render()}}).observe(win);
+
+/* ---------- 標註 ---------- */
+const SM="和記帳本、健康紀錄簿相同。";
+const N={
+1:["標題列與返回","分頁在上方，沒有返回","TitleBar + Button（ghost）",SM],
+2:["導覽","「設定」分頁","Sheet，從左側開啟",SM+"語言和主題跟著系統，不另外設定。"],
+3:["單字本清單","只有一個固定的檔案","List","每個檔案是一本單字本，建立、還原、備份、改名、說明都和資料庫清單相同。"],
+4:["指令列","下方四個按鈕","Toolbar + DropdownMenu","位置和「…」的行為和另外兩個 app 相同。"],
+5:["練習和單字","練習、單字、設定三個分頁","TabBar（underline）","每本單字本固定這兩個功能，和記帳本的交易／類型、健康紀錄簿的三種紀錄相同。"],
+6:["分組標題與索引","沒有","List 的 section header；索引是自訂的格子","和記帳本的月份相同：點標題縮小成索引，再點一格跳過去。分組跟著排序方式改變。"],
+24:["快速比對","上方的搜尋框","Input（前置圖示、清除按鈕）","常駐，邊打邊篩選。要多個條件時用「搜尋」。"],
+7:["單字清單","六欄表格；手機兩行","DataTable；窄版是 VirtualList 自訂列","欄位沿用原本的六欄，放不下就改成手機版的兩行。日文用日文字型，避免漢字顯示成中文字形。"],
+8:["快速選單","右鍵","ContextMenu / DropdownMenu","原本沒作用的「詳細資訊」和「同音詞」合併成「內容」。"],
+9:["單字對話框","一個長表單，要捲動","Dialog + Input + Select + Radio","寬視窗分兩欄：左邊是單字本身，右邊是變化形和例句。"],
+10:["設定面板","「設定」分頁","Sheet，從右側開啟",SM],
+11:["同步","進度指示","Dialog + Progress","一次同步目前開啟的單字本。單字和練習紀錄分開處理：單字用較新的一份，練習紀錄一律合併。"],
+12:["統計","沒有完成","Table + Progress","依類別統計熟練度和該複習的單字數，下面列出最不熟的單字，可以直接練習。從練習頁籤開啟。"],
+13:["搜尋","上方輸入框，即時篩選","Dialog + Checkbox + Radio","和記帳本相同，結果開成新的一頁，可以再搜尋或直接練習。"],
+14:["單字內容","桌面版沒有作用","Dialog","像翻單字本，可以按上一個、下一個。"],
+15:["訊息與通知","訊息框","AlertDialog / Notification",SM],
+16:["沒有單字","提示文字","Empty + Button","直接放上可以按的下一步。"],
+17:["練習的指令列","語言選單和跳過","Toolbar + Dialog","左邊顯示這次的題數和答對數；還沒作答時顯示該複習的單字數。"],
+26:["標籤","沒有","Input + Tag","記錄單字出現在哪一課。一個單字可以有多個；輸入時建議最近用過的。內容裡點標籤，會列出同一個標籤的單字。"],
+25:["出題規則","依答對率加權隨機","獨立的模組（原型是 quiz.js）","同一輪每個字只問一次；到期的字優先，新字照比例加入，第一次出現時標示「新單字」。熟練度和下次複習的日子都由練習紀錄算出來，不存進檔案，所以換算法不用改資料。"],
+18:["填寫題","送出後換成另一個畫面","Input + Radio","在原位置標示對錯和正確答案，不換畫面。Enter 送出，再按 Enter 下一題。"],
+19:["選擇題","選項","Checkbox","可以按數字鍵選擇。"],
+20:["FTPS／SFTP","FTP、SFTP","Select + Input；憑證和指紋用 Alert + Dialog",SM],
+21:["檔案版本較新","錯誤訊息","Empty + Button（獨立頁面）",SM],
+22:["密碼保管","系統鑰匙圈","Dialog + Radio",SM],
+23:["Google／Microsoft 登入","只有 Google","系統瀏覽器 + 本機回呼",SM]};
+function drawPane(){$$("[data-rt]").forEach(b=>b.setAttribute("aria-selected",b.dataset.rt===rt));const p=$("#pane");
+ if(rt==="log"){p.innerHTML=logs.length?logs.map(l=>`<div class="lg"><b>${esc(l.a)}</b> <span style="color:var(--shm)">${l.t}</span><div>狀態：${esc(l.st)}</div><div>畫面：${esc(l.ui)}</div></div>`).join(""):"操作視窗後，這裡會列出每一步的狀態變化。";return}
+ const ids=[...new Set($$("[data-n]",win).map(e=>+e.dataset.n))].sort((a,b)=>a-b);
+ p.innerHTML=ids.map(i=>`<div class="note" data-note="${i}"><h3><span class="num">${i}</span>${N[i][0]}</h3><dl><dt>舊版</dt><dd>${N[i][1]}</dd><dt>gpui</dt><dd>${N[i][2]}</dd><dt>說明</dt><dd>${N[i][3]}</dd></dl></div>`).join("")}
+$("#pane").addEventListener("mouseover",e=>{const n=e.target.closest("[data-note]")?.dataset.note;$$(".hl",win).forEach(x=>x.classList.remove("hl"));if(n)$$(`[data-n="${n}"]`,win).forEach(x=>x.classList.add("hl"))});
+$("#pane").addEventListener("mouseleave",()=>$$(".hl",win).forEach(x=>x.classList.remove("hl")));
+$$("[data-rt]").forEach(b=>b.onclick=()=>{rt=b.dataset.rt;drawPane()});
+
+/* ---------- 情境 ---------- */
+const go=(f,i=1,tab="words")=>{openDb(i);if(S.tab!==tab)A.tab({dataset:{v:tab}});f&&f()},goQ=(f,i=1)=>go(f,i,"quiz");
+const pickW=t=>{const w=db().words.find(w=>w.word===t);S.sel=S.reveal=w.id;return w};
+const quizOn=(t,mode,mean,one,f={})=>{zq().q=ask(db().words.find(w=>w.word===t),mode,mean,one);Object.assign(zq().q.f,f);S.focusId=mode==="mate"?"q-transitive_pair":"q-word"};
+const fill=w=>({word:w.read||w.word,trans:w.trans,...Object.fromEntries(w.forms.map(f=>[f.l,f.r||f.v]))});
+const CASES=[
+["練習",[
+ ["qz-type","看意思寫單字","按 Enter 送出，再按 Enter 下一題。讀音或漢字都可以。「打開」同時有 開く 和 開ける，所以標出要他動詞。","",()=>goQ(()=>quizOn("開ける","type","打開","te_form"))],
+ ["qz-hint","填成另一種動詞","題目要他動詞，填了自動詞 開く，單字算錯，並說明原因。","",()=>goQ(()=>{quizOn("開ける","type","打開","te_form",{word:"あく",te_form:"あけて"});grade(false)})],
+ ["qz-mate","看自動詞寫他動詞","第三種題目，自動詞和他動詞都會當題目。只問有填對應動詞的單字，只有日文單字本有。","",()=>goQ(()=>quizOn("開く","mate"))],
+ ["qz-mate2","看他動詞寫自動詞","","",()=>goQ(()=>{quizOn("始める","mate",null,null,{transitive_pair:"はじまる"});grade(false)})],
+ ["qz-pair","附加問對應動詞","變化形、對應動詞、自他，每題只隨機問其中一項。沒有對應動詞就留空白。","",()=>goQ(()=>quizOn("食べる","type","吃","transitive_pair"))],
+ ["qz-trans","問自他","","",()=>goQ(()=>quizOn("消える","type","消失","trans"))],
+ ["qz-en","英文","英文也一樣只問一項。名詞問複數，形容詞問比較級或最高級。","",()=>goQ(()=>quizOn("write","type","寫","past_participle"),0)],
+ ["qz-right","答對","這題沒問到的變化形列在下面，順便複習。","",()=>goQ(()=>{const w=db().words.find(w=>w.word==="始める");quizOn("始める","type","開始","nai_form",fill(w));grade(false)})],
+ ["qz-wrong","答錯","在原位置標示。「單字內容」可以看例句，也可以直接修改。","",()=>goQ(()=>{quizOn("消す","type","關掉","te_form",{word:"けせる",te_form:"けすて"});grade(false)})],
+ ["qz-part","部分答對","單字對、變化形錯。每一項分開記錄，熟練度照答對的比例算，這一題算答對一半。","",()=>goQ(()=>{quizOn("消す","type","關掉","te_form",{word:"けす",te_form:"けすて"});grade(false)})],
+ ["qz-new","新單字","第一次練習的單字會標示出來。","",()=>goQ(()=>{const w=db().words.find(w=>!w.log.length&&w.pos!=="verb")||db().words.find(w=>!w.log.length);quizOn(w.word,"pick");zq().q.why="fresh"})],
+ ["qz-syn","同義詞","題目是 abandon，填 forsake 也算對，變化形就用 forsake 的來檢查。","",()=>goQ(()=>{const w=db().words.find(w=>w.word==="forsake");quizOn("abandon","type","放棄","past_tense",fill(w));grade(false)},0)],
+ ["qz-pick","看單字選意思","可以按數字鍵 1–5 選擇。所有正確的都要選到。","",()=>goQ(()=>quizOn("bank","pick"),0)],
+ ["qz-opt","練習方式","按指令列的「練習方式」才會出現。預設全部勾選，每題隨機選一種；記住上次的選擇。沒有改變時，按確定不會換題。英文單字本沒有第三種。","",()=>goQ(()=>{quizOn("開く","mate");A.qOpt()})],
+ ["qz-empty","還沒有單字","剛建立的單字本，切到「練習」時。","",()=>{S.dbs.push({file:"new.db",desc:"商用英文",lang:"en",words:[]});goQ(null,4)}],
+ ["st-all","練習統計","在練習的「…」裡，或按 Ctrl+G。「練習這些」會拿最不熟的 10 個出題。","",()=>goQ(()=>A.stats())],
+ ["st-clear","清除練習紀錄","只清除練習紀錄，單字不變。","",()=>goQ(()=>A.clearStat())]]],
+["單字",[
+ ["w-ja","日文單字","點欄位標題可以排序；點「あ」「か」這種分組標題會縮小成索引。清單上方可以快速比對。","",()=>go()],
+ ["w-en","英文單字","對照欄是過去式、複數或比較級。","",()=>go(null,0)],
+ ["w-quick","快速比對","常駐在單字清單上方，邊打邊篩選。比對單字、讀音、變化形、意思和標籤；平假名和片假名視為相同。按 Esc 清除。","",()=>go(()=>{topPage().q="はし";S.focusId="quick"})],
+ ["w-twin","同一個字，不同詞性","run 的動詞和名詞各是一筆，因為變化形不同。內容會互相列出。","",()=>go(()=>{pickW("run");A.view()},0)],
+ ["w-zoom","索引","和記帳本「選擇月份」一樣的操作，換成字首。","",()=>go(()=>{S.zoom=true})],
+ ["w-sort","依熟練度排序","分組變成熟練度的範圍。「…」裡的「排序」還可以選加入日期，那時就依月份分組。","",()=>go(()=>{S.sort={k:"rate",asc:true}})],
+ ["w-view","單字內容","像翻單字本，用左右鍵看上一個、下一個。「雨」和「飴」同音，會互相列出。","",()=>go(()=>{pickW("雨");A.view()})],
+ ["w-find","搜尋","按搜尋後關閉，開啟結果頁。","",()=>go(()=>{A.find();cur().f.word="あ"})],
+ ["w-tag","用標籤找一課的單字","勾選標籤再搜尋，結果頁的「練習」就只練這幾課。也可以在「單字內容」點標籤，或在快速比對輸入「第 3 課」。","",()=>go(()=>{A.find();Object.assign(cur().f,{c_word:false,c_tag:true,"t_第 3 課":true})})],
+ ["w-other","其他語言","韓文、法文等都用「其他」。只有基本詞性，沒有固定的變化形，也沒有自動填入；可以自己加項目，但練習時不會問。","",()=>{const k=(word,read,pos,mean,forms=[])=>({id:NO++,lang:"other",word,read,pos,mean:[mean],trans:"",group:"",forms,sent:[],note:"",tags:["第 1 課"],log:[],date:ago(3)});
+  S.dbs.push({file:"korean.db",desc:"韓文",lang:"other",words:[k("가다","gada","verb","去",[{l:"敬語",v:"갑니다",r:""}]),k("오다","oda","verb","來"),k("먹다","meokda","verb","吃"),k("물","mul","noun","水"),k("학교","hakgyo","noun","學校"),k("사람","saram","noun","人"),k("크다","keuda","adjective","大的"),k("빨리","ppalli","adverb","快")]});go(()=>pickW("가다"),4)}],
+ ["w-found","搜尋結果","「練習」只用找到的單字出題，返回後回到結果。","",()=>go(()=>{const l=pool().filter(w=>w.log.length&&rate(w)<Q.RULE.known);S.pages.push({k:"find",no:S.findNo++,ids:new Set(l.map(w=>w.id))})})],
+ ["w-empty","還沒有單字","剛建立的單字本。","",()=>{S.dbs.push({file:"new.db",desc:"商用英文",lang:"en",words:[]});go(null,4)}],
+ ["w-big","大量單字","模擬 12,000 個單字，讀取時有動畫。讀完後原型只放 900 個代表。","",()=>{const b=["abandon","bank","child","despite","early","friend","garden","house","island","journey","kitchen","lend","mountain","notice","opportunity","paper","quickly","receipt","schedule","travel","under","village","write","year","zone"];S.dbs.push({file:"big.db",desc:"字典",lang:"en",big:12000,words:Array.from({length:900},(_,i)=>({id:9000+i,lang:"en",word:b[i%25]+(i<25?"":" "+Math.floor(i/25)),read:"",pos:"noun",mean:["範例 "+(i+1)],trans:"",group:"",forms:[],sent:[],note:"",log:Array.from({length:i%4},(_,k)=>({t:ago(k*3+i%5)*1e6+90000,item:"meaning",ok:!!(i%3)||k>1})),date:ago(i%300)}))});openDb(4)}],
+ ["w-key","快速鍵","在清單上可以試：上下鍵選取、Enter 看內容、Delete 刪除、Ctrl+F 搜尋、Ctrl+←／→ 或 Ctrl+1／2 切換頁籤、Alt+← 返回。練習時可以試 Ctrl+G 統計。另外有 Ctrl+N 新增、Ctrl+Y 同步。（有些會被瀏覽器拿走）","",()=>go(()=>pickW("雨"))]]],
+["新增與修改",[
+ ["new-en","新增英文單字","選詞性後，右邊會出現對應的變化形。","",()=>go(()=>A.create(),0)],
+ ["new-ja","新增日文動詞","變化形分成文字和讀音兩欄。","",()=>go(()=>{A.create();Object.assign(cur().f,{pos:"verb",word:"読む",read:"よむ",mean:"讀",trans:"transitive",group:"godan"})})],
+ ["new-auto","變化形自動填入","按「自動填入」。只填空白的欄位，填完請看一下，仍可以改。已處理 行く、ある、いい、来る、くださる 等例外；沒有把握的就不填。","",()=>go(()=>{A.create();Object.assign(cur().f,{pos:"verb",word:"急ぐ",read:"いそぐ",mean:"趕快",trans:"intransitive",group:"godan"})})],
+ ["new-dup","已經有的單字","新的一課又出現學過的單字時，按「改為修改原有的單字」，會把這次的標籤、新的意思和例句加上去。也可以照樣儲存成另一筆。","",()=>go(()=>{A.create();Object.assign(cur().f,{pos:"noun",word:"雨",read:"あめ",mean:"下雨天",tags:["第 7 課"]})})],
+ ["new-mod","修改","","",()=>go(()=>{pickW("abandon");A.modify()},0)],
+ ["new-del","刪除","先看到內容再確認。","",()=>go(()=>{pickW("帰る");A.del()})],
+ ["new-fail","寫入失敗","按儲存，內容會保留。","",()=>go(()=>{S.out.save="fail";A.create();Object.assign(cur().f,{pos:"noun",word:"傘",read:"かさ",mean:"雨傘"})})]]],
+["多個單字本",[
+ ["db-list","單字本清單","和資料庫清單相同，右鍵有快速選單，也可以多選。","",()=>{}],
+ ["db-new","建立單字本","多了「單字的語言」。","",()=>{A.dbCreate();cur().f.lang="en"}],
+ ["db-import","匯入其他單字本","把「旅遊日文」併進來。只列出語言相同的單字本，練習紀錄可以一起帶過來。單字、讀音和詞性都相同才算重複，重複的只加上標籤。","",()=>go(()=>{A.imp();cur().f.file="2"})],
+ ["db-empty","第一次使用","沒有任何單字本，不自動建立。","",()=>{S.dbs=[]}],
+ ["db-newer","需要更新程式","右側是獨立頁面。","",()=>{S.dbs.push({file:"from-new-app.db",desc:"",lang:"en",ver:2,words:[]});openDb(4)}]]],
+["同步與匯出",[
+ ["sync-practice","兩邊都練習過","單字和練習紀錄分開處理，所以不會再問要覆蓋哪一邊。","",()=>goQ(()=>{S.out.sync="practice";startSync()})],
+ ["sync-conflict","兩邊都改過單字","只有這種情形才詢問，而且只覆蓋單字，練習紀錄兩邊都保留。","",()=>go(()=>{S.out.sync="conflict";startSync()})],
+ ["sync-ok","上傳成功","一次同步目前開啟的單字本，和另外兩個 app 相同。","",()=>go(()=>startSync())],
+ ["sync-vernew","遠端格式較新","","",()=>go(()=>{S.out.sync="vernew";startSync()})],
+ ["sync-login","密碼錯誤","按「同步設定」會直接打開設定。","",()=>go(()=>{S.out.sync="login";startSync()})],
+ ["sync-opt","同步設定","多了 OneDrive 和 FTPS 加密方式。","",()=>go(()=>{S.sheet="sync";loadOpt()})],
+ ["io-csv","匯出 CSV","","",()=>go(()=>A.csv())],
+ ["about","關於","","",()=>{S.sheet="about"}]]]];
+const SAME="和記帳本、健康紀錄簿的決定相同。";
+const DEC=Object.fromEntries(["db-list","db-empty","db-newer","new-fail","w-big","sync-ok","sync-vernew","sync-login","sync-opt","about"].map(k=>[k,SAME]));
+Object.assign(DEC,{"w-other":"詞性只有名詞、動詞、形容詞、副詞、其他。","w-tag":"先不做整本一起改標籤名稱：輸入時會建議已經有的標籤，不容易打出兩種寫法。","w-quick":"放在「單字」頁籤的內容裡，不放在頁籤列，以後增加頁籤也不會擠到。它只影響單字清單，不影響「練習」出題；要練習特定單字，用搜尋結果的「練習」。","qz-type":"第一個頁籤是「練習」，開啟單字本就直接出題；第二個是「單字」。一題只問單字，加上隨機一項。啟動程式時停在單字本清單，不記住上次開啟的，和另外兩個 app 相同。","new-auto":"保留這個功能。新增和修改都有；英文的規則動詞例外比較多，不做。","new-ja":"原形、辭書形、單數和單字欄位一樣，不列出。た形和て形的變化相同，只留て形。","db-new":"一本只放一種語言，新增單字、搜尋和練習都不用再選語言。","w-ja": "雙擊開啟「內容」，裡面再按「修改」。", "w-find": "和記帳本相同用對話框，給特定條件或多個條件使用。詞性可以選多個。", "w-found": "搜尋結果可以修改和刪除。", "new-en": "一行一個意思，第一行是主要意思。", "new-dup": "只提醒，仍然可以儲存。", "db-import": "重複的略過，不會出現兩次。", "io-csv": "先不做從 CSV 匯入，以後需要再加。","sync-practice":"練習紀錄和單字分開存、分開同步。"});
+const ALL=CASES.flatMap(g=>g[1]);
+function setCase(id){const c=ALL.find(x=>x[0]===id)||ALL[0];view.id=c[0];S=fresh();logs=[];c[4]();S.focus=!!S.dlgs.length;
+ $("#hint").innerHTML=`<b>${esc(c[1])}</b><span>${c[2]||"直接操作看看。"}</span>${c[3]?`<b class="ask">待討論</b><span class="ask">${c[3]}</span>`:""}${DEC[c[0]]?`<b class="dec">已定案</b><span class="dec">${DEC[c[0]]}</span>`:""}`;
+ $$(".case").forEach(b=>b.setAttribute("aria-current",b.dataset.id===view.id));syncBar();render();if(rt==="log")drawPane()}
+function syncBar(){$$(".seg").forEach(s=>$$("button",s).forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view[s.dataset.set])));const h=`#${view.id}/${view.w}/${view.theme}`;if(location.hash!==h)history.replaceState(null,"",h)}
+function setW(){win.style.width=({mid:"820px",narrow:"420px"})[view.w]||"";win.style.height=""}
+$("#cases").innerHTML=CASES.map(([g,l])=>`<h2>${g}</h2>`+l.map(c=>`<button class="case" data-id="${c[0]}">${c[1]}${c[3]?'<span class="new">討論</span>':""}</button>`).join("")).join("");
+$("#cases").addEventListener("click",e=>{const b=e.target.closest(".case");if(b)setCase(b.dataset.id)});
+$$(".seg").forEach(s=>s.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=s.dataset.set;view[k]=b.dataset.v;if(k==="w")setW();syncBar();render()}));
+function fromHash(){const [id,w,th]=location.hash.slice(1).split("/");if(["wide","mid","narrow"].includes(w))view.w=w;if(["light","dark"].includes(th))view.theme=th;setW();setCase(id||"qz-type")}
+addEventListener("hashchange",fromHash);fromHash();
+</script>
+</body>
+</html>

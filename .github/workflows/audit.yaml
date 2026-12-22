@@ -1,0 +1,46 @@
+name: Audit releases
+# Checks the dependencies of the latest release of each app for security advisories, and opens an
+# issue when one has any. Dependabot only checks the main branch, not what users have installed.
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  audit:
+    name: Audit the latest releases
+    runs-on: ubuntu-26.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - name: Audit
+        run: |
+          for app in eca ehr evb; do
+            tag=$(git tag -l "$app/v*" --sort=-v:refname | head -1)
+            if [ -z "$tag" ]; then echo "$app: no release yet"; continue; fi
+            git show "$tag:rust/Cargo.lock" > "$app.lock"
+            # Only vulnerabilities fail; unmaintained crates are warnings.
+            if cargo audit --file "$app.lock" --json > "$app.json"; then echo "$tag: ok"; continue; fi
+            title="Security advisories in $tag"
+            if [ -n "$(gh issue list --state open --search "\"$title\" in:title" --json number -q '.[].number')" ]; then
+              echo "$tag: issue exists"; continue
+            fi
+            {
+              echo "The release $tag depends on crates with security advisories:"
+              echo
+              jq -r '.vulnerabilities.list[] | "- \(.package.name) \(.package.version): [\(.advisory.id)](https://rustsec.org/advisories/\(.advisory.id)) \(.advisory.title)"' "$app.json"
+              echo
+              echo "Update them on main, then tag a new release."
+            } > body.md
+            gh issue create --title "$title" --body-file body.md
+          done

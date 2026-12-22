@@ -1,0 +1,2081 @@
+_version: 2
+app:
+  name:
+    en: "EasyVocaBook"
+    zh-TW: "簡易單字練習本"
+    zh-CN: "简易单词练习本"
+  menu:
+    en: "Menu"
+    zh-TW: "選單"
+    zh-CN: "菜单"
+  back:
+    en: "Back (Alt+Left)"
+    zh-TW: "返回（Alt+←）"
+    zh-CN: "返回（Alt+←）"
+  more:
+    en: "More"
+    zh-TW: "更多"
+    zh-CN: "更多"
+  untitled:
+    en: "[Untitled]"
+    zh-TW: "[未命名]"
+    zh-CN: "[未命名]"
+  sync_options:
+    en: "Sync Options"
+    zh-TW: "同步設定"
+    zh-CN: "同步设置"
+  about:
+    en: "About"
+    zh-TW: "關於"
+    zh-CN: "关于"
+  version:
+    en: "Version: %{version}"
+    zh-TW: "版本：%{version}"
+    zh-CN: "版本：%{version}"
+  about_text:
+    en: "%{name} is a simple program to keep words and practice them."
+    zh-TW: "%{name}是一個簡易的單字紀錄與練習程式。"
+    zh-CN: "%{name}是一个简易的单词记录与练习程序。"
+  website:
+    en: "Visit the website"
+    zh-TW: "參觀網頁"
+    zh-CN: "访问网页"
+  mail:
+    en: "Send me a mail"
+    zh-TW: "寄信給我"
+    zh-CN: "写信给我"
+title:
+  files:
+    en: "Books"
+    zh-TW: "單字本列表"
+    zh-CN: "单词本列表"
+  stats:
+    en: "Practice Statistics"
+    zh-TW: "練習統計"
+    zh-CN: "练习统计"
+  practice:
+    en: "Practice - %{title}"
+    zh-TW: "練習 - %{title}"
+    zh-CN: "练习 - %{title}"
+  tag:
+    en: "Tag - %{tag}"
+    zh-TW: "標籤 - %{tag}"
+    zh-CN: "标签 - %{tag}"
+  found:
+    en: "Search Results - %{number}"
+    zh-TW: "搜尋結果 - %{number}"
+    zh-CN: "搜索结果 - %{number}"
+button:
+  ok:
+    en: "OK"
+    zh-TW: "確定"
+    zh-CN: "确定"
+  cancel:
+    en: "Cancel"
+    zh-TW: "取消"
+    zh-CN: "取消"
+  close:
+    en: "Close"
+    zh-TW: "關閉"
+    zh-CN: "关闭"
+  save:
+    en: "Save"
+    zh-TW: "儲存"
+    zh-CN: "保存"
+  delete:
+    en: "Delete"
+    zh-TW: "刪除"
+    zh-CN: "删除"
+  overwrite:
+    en: "Overwrite"
+    zh-TW: "覆蓋"
+    zh-CN: "覆盖"
+  clear:
+    en: "Clear"
+    zh-TW: "清除"
+    zh-CN: "清除"
+command:
+  select_files:
+    en: "Select Files"
+    zh-TW: "選擇檔案"
+    zh-CN: "选择文件"
+  create_file:
+    en: "Create"
+    zh-TW: "建立"
+    zh-CN: "建立"
+  restore:
+    en: "Restore"
+    zh-TW: "檔案還原"
+    zh-CN: "文件还原"
+  delete_files:
+    en: "Delete"
+    zh-TW: "刪除"
+    zh-CN: "删除"
+  rename_file:
+    en: "Rename File"
+    zh-TW: "修改檔名"
+    zh-CN: "修改文件名"
+  edit_descript:
+    en: "Edit Description"
+    zh-TW: "編輯說明"
+    zh-CN: "编辑说明"
+  backup:
+    en: "Backup"
+    zh-TW: "檔案備份"
+    zh-CN: "文件备份"
+  cancel_selection:
+    en: "Cancel"
+    zh-TW: "取消"
+    zh-CN: "取消"
+  create:
+    en: "Create"
+    zh-TW: "新增"
+    zh-CN: "新增"
+  sync:
+    en: "Synchronize"
+    zh-TW: "同步單字本"
+    zh-CN: "同步单词本"
+  import:
+    en: "Import"
+    zh-TW: "匯入"
+    zh-CN: "汇入"
+  save_as:
+    en: "Save As"
+    zh-TW: "另存單字本"
+    zh-CN: "另存单词本"
+  export_csv:
+    en: "Export CSV"
+    zh-TW: "匯出CSV"
+    zh-CN: "汇出CSV"
+  create_as:
+    en: "Create As This"
+    zh-TW: "以此建立"
+    zh-CN: "以此建立"
+  delete:
+    en: "Delete"
+    zh-TW: "刪除"
+    zh-CN: "删除"
+  modify:
+    en: "Modify"
+    zh-TW: "修改"
+    zh-CN: "修改"
+  view:
+    en: "Show"
+    zh-TW: "內容"
+    zh-CN: "内容"
+  stats:
+    en: "Statistics"
+    zh-TW: "統計"
+    zh-CN: "统计"
+  index:
+    en: "Index"
+    zh-TW: "索引"
+    zh-CN: "索引"
+  find:
+    en: "Search"
+    zh-TW: "搜尋"
+    zh-CN: "搜索"
+  practice:
+    en: "Practice"
+    zh-TW: "練習"
+    zh-CN: "练习"
+  sort:
+    en: "Sort"
+    zh-TW: "排序"
+    zh-CN: "排序"
+  skip:
+    en: "Skip"
+    zh-TW: "跳過"
+    zh-CN: "跳过"
+  kinds:
+    en: "Questions"
+    zh-TW: "練習方式"
+    zh-CN: "练习方式"
+  practice_weakest:
+    en: "Practice These"
+    zh-TW: "練習這些"
+    zh-CN: "练习这些"
+  clear_practice:
+    en: "Clear Practice Log"
+    zh-TW: "清除練習紀錄"
+    zh-CN: "清除练习记录"
+tip:
+  select_files:
+    en: "Select multiple files"
+    zh-TW: "選取多個檔案"
+    zh-CN: "选取多个文件"
+  create_file:
+    en: "Create a new book file"
+    zh-TW: "建立一個新的單字本檔案"
+    zh-CN: "建立一个新的单词本文件"
+  restore:
+    en: "Restore book files"
+    zh-TW: "還原單字本檔案"
+    zh-CN: "还原单词本文件"
+  delete_files:
+    en: "Delete the selected book files"
+    zh-TW: "刪除選取的單字本檔案"
+    zh-CN: "删除选取的单词本文件"
+  rename_file:
+    en: "Rename this book file"
+    zh-TW: "重新命名此單字本檔案"
+    zh-CN: "重新命名此单词本文件"
+  edit_descript:
+    en: "Edit the description of this book file"
+    zh-TW: "編輯此單字本檔案的說明"
+    zh-CN: "编辑此单词本文件的说明"
+  backup:
+    en: "Backup the selected book files"
+    zh-TW: "備份選取的單字本檔案"
+    zh-CN: "备份选取的单词本文件"
+  cancel_selection:
+    en: "Cancel selection"
+    zh-TW: "取消選取"
+    zh-CN: "取消选取"
+  create:
+    en: "Add a word (Ctrl+N)"
+    zh-TW: "新增一個單字（Ctrl+N）"
+    zh-CN: "新增一个单词（Ctrl+N）"
+  sync:
+    en: "Synchronize this book with the one on the network (Ctrl+Y)"
+    zh-TW: "同步本機和網路的單字本檔案（Ctrl+Y）"
+    zh-CN: "同步本机和网络的单词本文件（Ctrl+Y）"
+  import:
+    en: "Import the words of another book into this one"
+    zh-TW: "將其他單字本的內容匯入到目前的單字本"
+    zh-CN: "将其他单词本的内容导入到当前的单词本"
+  save_as:
+    en: "Save the book as a new file"
+    zh-TW: "將單字本儲存到另一個檔案"
+    zh-CN: "将单词本保存到另一个文件"
+  export_csv:
+    en: "Export the words to a CSV file"
+    zh-TW: "將單字匯出至CSV檔案"
+    zh-CN: "将单词导出至CSV文件"
+  create_as:
+    en: "Add a word with the content of this one"
+    zh-TW: "以此單字內容新增一個單字"
+    zh-CN: "以此单词内容新增一个单词"
+  delete:
+    en: "Delete this word (Delete)"
+    zh-TW: "刪除此單字（Delete）"
+    zh-CN: "删除此单词（Delete）"
+  modify:
+    en: "Modify this word"
+    zh-TW: "修改此單字"
+    zh-CN: "修改此单词"
+  view:
+    en: "Show everything about this word (Enter)"
+    zh-TW: "顯示這個單字的完整內容（Enter）"
+    zh-CN: "显示这个单词的完整内容（Enter）"
+  stats:
+    en: "Show how well the words are known (Ctrl+G)"
+    zh-TW: "顯示練習的統計（Ctrl+G）"
+    zh-CN: "显示练习的统计（Ctrl+G）"
+  index:
+    en: "Jump to a group"
+    zh-TW: "快速跳至指定的分組"
+    zh-CN: "快速跳至指定的分组"
+  find:
+    en: "Search with conditions (Ctrl+F)"
+    zh-TW: "使用條件搜尋（Ctrl+F）"
+    zh-CN: "使用条件搜索（Ctrl+F）"
+  practice:
+    en: "Practice the words of this list"
+    zh-TW: "練習目前清單裡的單字"
+    zh-CN: "练习当前列表里的单词"
+  sort:
+    en: "Change the order of the words"
+    zh-TW: "改變單字的排列方式"
+    zh-CN: "改变单词的排列方式"
+  skip:
+    en: "Ask something else, without counting this one"
+    zh-TW: "換一題，不記錄"
+    zh-CN: "换一题，不记录"
+  kinds:
+    en: "Choose the kinds of questions"
+    zh-TW: "選擇題目的種類"
+    zh-CN: "选择题目的种类"
+  practice_weakest:
+    en: "Practice the words listed below"
+    zh-TW: "練習下面列出的單字"
+    zh-CN: "练习下面列出的单词"
+  clear_practice:
+    en: "Delete all answers of this book"
+    zh-TW: "清除這個單字本的所有練習紀錄"
+    zh-CN: "清除这个单词本的所有练习记录"
+reason:
+  loading:
+    en: "Reading data..."
+    zh-TW: "正在讀取資料"
+    zh-CN: "正在读取数据"
+  empty:
+    en: "There are no words"
+    zh-TW: "沒有單字"
+    zh-CN: "没有单词"
+  no_files:
+    en: "There are no books"
+    zh-TW: "沒有單字本"
+    zh-CN: "没有单词本"
+  nothing_picked:
+    en: "No file is selected"
+    zh-TW: "尚未選取檔案"
+    zh-CN: "尚未选取文件"
+  too_new:
+    en: "Update the program to change this file"
+    zh-TW: "需要更新程式才能變更這個檔案"
+    zh-CN: "需要更新程序才能更改这个文件"
+  no_question:
+    en: "There is no question"
+    zh-TW: "沒有題目"
+    zh-CN: "没有题目"
+  no_practice:
+    en: "Nothing has been practiced yet"
+    zh-TW: "還沒有練習紀錄"
+    zh-CN: "还没有练习记录"
+files:
+  loading:
+    en: "Reading books... %{done} / %{total}"
+    zh-TW: "讀取單字本清單… %{done} / %{total}"
+    zh-CN: "读取单词本列表… %{done} / %{total}"
+  empty:
+    en: "No books yet"
+    zh-TW: "還沒有單字本"
+    zh-CN: "还没有单词本"
+  empty_hint:
+    en: "Create a new one, or restore a backup file."
+    zh-TW: "建立一個新的，或從備份檔還原。"
+    zh-CN: "建立一个新的，或从备份文件还原。"
+  needs_update:
+    en: "Program update required"
+    zh-TW: "需要更新程式"
+    zh-CN: "需要更新程序"
+  failed:
+    en: "Cannot read %{name}: %{error}"
+    zh-TW: "無法讀取 %{name}：%{error}"
+    zh-CN: "无法读取 %{name}：%{error}"
+  list_failed:
+    en: "Cannot read the book folder: %{error}"
+    zh-TW: "無法讀取單字本資料夾：%{error}"
+    zh-CN: "无法读取单词本文件夹：%{error}"
+  choose:
+    en: "Select a book on the left"
+    zh-TW: "從左側選擇一個單字本"
+    zh-CN: "从左侧选择一个单词本"
+  picked:
+    en: "%{count} selected"
+    zh-TW: "已選 %{count} 個"
+    zh-CN: "已选 %{count} 个"
+update:
+  title:
+    en: "Update the program to open this file"
+    zh-TW: "請更新程式才能開啟這個檔案"
+    zh-CN: "请更新程序才能打开这个文件"
+  text:
+    en: "This file was created by a newer version. To avoid showing wrong content, it is not opened, and it has not been changed."
+    zh-TW: "這個檔案是由較新版本的程式建立的。為了避免顯示錯誤的內容，這個版本不會讀取它，檔案也沒有任何變動。"
+    zh-CN: "这个文件是由较新版本的程序建立的。为了避免显示错误的内容，这个版本不会读取它，文件也没有任何变动。"
+  file:
+    en: "File format version"
+    zh-TW: "檔案的格式版本"
+    zh-CN: "文件的格式版本"
+  program:
+    en: "Supported by this program"
+    zh-TW: "這個程式支援的版本"
+    zh-CN: "这个程序支持的版本"
+  download:
+    en: "Download page"
+    zh-TW: "前往下載頁"
+    zh-CN: "前往下载页"
+book:
+  loading:
+    en: "Reading words... %{count}"
+    zh-TW: "讀取單字中… %{count} 個"
+    zh-CN: "读取单词中… %{count} 个"
+  failed:
+    en: "Cannot open this file"
+    zh-TW: "無法開啟這個檔案"
+    zh-CN: "无法打开这个文件"
+  retry:
+    en: "Retry"
+    zh-TW: "重試"
+    zh-CN: "重试"
+  hint:
+    en: "Add the first one, import another book, or fetch this one by synchronizing."
+    zh-TW: "新增第一個，從其他單字本匯入，或用同步從遠端取回。"
+    zh-CN: "新增第一个，从其他单词本导入，或用同步从远端取回。"
+  hint_changed:
+    en: "Add the first one, or import another book."
+    zh-TW: "新增第一個，或從其他單字本匯入。"
+    zh-CN: "新增第一个，或从其他单词本导入。"
+  no_match:
+    en: "No matching words."
+    zh-TW: "沒有符合的單字。"
+    zh-CN: "没有符合的单词。"
+  count:
+    en: "%{count} words"
+    zh-TW: "%{count} 個單字"
+    zh-CN: "%{count} 个单词"
+  month:
+    en: "%{year} %{month}"
+    zh-TW: "%{year} %{month}"
+    zh-CN: "%{year} %{month}"
+  sync:
+    en: "Synchronize"
+    zh-TW: "從遠端同步"
+    zh-CN: "从远程同步"
+  no_words:
+    en: "No words yet"
+    zh-TW: "還沒有單字"
+    zh-CN: "还没有单词"
+  add_first:
+    en: "Add a Word"
+    zh-TW: "新增單字"
+    zh-CN: "新增单词"
+  no_filter_match:
+    en: "No words match \"%{text}\"."
+    zh-TW: "沒有符合「%{text}」的單字。"
+    zh-CN: "没有符合“%{text}”的单词。"
+  filter:
+    en: "Filter"
+    zh-TW: "快速比對"
+    zh-CN: "快速筛选"
+  filter_tip:
+    en: "Looks in the words, readings, forms, meanings and tags (Ctrl+E)"
+    zh-TW: "快速比對單字、讀音、變化形、意思和標籤（Ctrl+E）"
+    zh-CN: "快速筛选单词、读音、变化形、意思和标签（Ctrl+E）"
+  clear_filter:
+    en: "Clear Filter"
+    zh-TW: "清除比對"
+    zh-CN: "清除筛选"
+  found:
+    en: "%{count} words found"
+    zh-TW: "找到 %{count} 個單字"
+    zh-CN: "找到 %{count} 个单词"
+  practiced:
+    en: "%{count} practiced"
+    zh-TW: "練習過 %{count}"
+    zh-CN: "练习过 %{count}"
+  and:
+    en: ", "
+    zh-TW: "、"
+    zh-CN: "、"
+file:
+  create_title:
+    en: "New Book"
+    zh-TW: "新增單字本"
+    zh-CN: "新增单词本"
+  rename_title:
+    en: "Book File Name"
+    zh-TW: "單字本檔案名稱"
+    zh-CN: "单词本文件名称"
+  descript_title:
+    en: "Book Description"
+    zh-TW: "單字本說明"
+    zh-CN: "单词本说明"
+  save_as_title:
+    en: "Save Book As"
+    zh-TW: "另存單字本"
+    zh-CN: "另存单词本"
+  delete_title:
+    en: "Delete Book"
+    zh-TW: "刪除單字本"
+    zh-CN: "删除单词本"
+  name:
+    en: "Book file name"
+    zh-TW: "單字本檔名"
+    zh-CN: "单词本文件名"
+  name_hint:
+    en: "Enter book file name"
+    zh-TW: "輸入單字本檔案名稱"
+    zh-CN: "输入单词本文件名称"
+  descript:
+    en: "Book description"
+    zh-TW: "單字本描述"
+    zh-CN: "单词本描述"
+  descript_hint:
+    en: "Enter book description"
+    zh-TW: "輸入單字本描述"
+    zh-CN: "输入单词本描述"
+  delete_warn:
+    en: "These files will be removed and cannot be recovered:"
+    zh-TW: "即將刪除以下檔案，刪除後無法復原："
+    zh-CN: "即将删除以下文件，删除后无法恢复："
+  created:
+    en: "Created %{name}"
+    zh-TW: "已建立 %{name}"
+    zh-CN: "已建立 %{name}"
+  saved:
+    en: "Saved as %{name}"
+    zh-TW: "已另存為 %{name}"
+    zh-CN: "已另存为 %{name}"
+  deleted:
+    en: "Deleted %{count} files"
+    zh-TW: "已刪除 %{count} 個檔案"
+    zh-CN: "已删除 %{count} 个文件"
+  backed_up:
+    en: "Backed up %{count} files"
+    zh-TW: "已備份 %{count} 個檔案"
+    zh-CN: "已备份 %{count} 个文件"
+  restored:
+    en: "Restored %{count} files"
+    zh-TW: "已還原 %{count} 個檔案"
+    zh-CN: "已还原 %{count} 个文件"
+  overwrite_title:
+    en: "File Exists"
+    zh-TW: "檔案已存在"
+    zh-CN: "文件已存在"
+  overwrite_warn:
+    en: "These files already exist. Overwrite them?"
+    zh-TW: "以下檔案已存在，確定要覆蓋？"
+    zh-CN: "以下文件已存在，确定要覆盖？"
+  choose_folder:
+    en: "Select a folder"
+    zh-TW: "選擇資料夾"
+    zh-CN: "选择文件夹"
+  choose_files:
+    en: "Select book files"
+    zh-TW: "選擇單字本檔案"
+    zh-CN: "选择单词本文件"
+  changed:
+    en: "Saved"
+    zh-TW: "已儲存"
+    zh-CN: "已保存"
+  more:
+    en: "... and %{count} more"
+    zh-TW: "…還有 %{count} 個"
+    zh-CN: "…还有 %{count} 个"
+  exported:
+    en: "Exported %{count} words"
+    zh-TW: "已匯出 %{count} 個單字"
+    zh-CN: "已导出 %{count} 个单词"
+  language:
+    en: "Language of the words"
+    zh-TW: "單字的語言"
+    zh-CN: "单词的语言"
+  language_note:
+    en: "A book has words of one language only, which cannot be changed later. \"Other\" has no fixed forms, but you can add your own."
+    zh-TW: "一本單字本只放一種語言，建立後不能改。「其他」沒有固定的變化形，可以自己加項目。"
+    zh-CN: "一本单词本只放一种语言，建立后不能改。“其他”没有固定的变化形，可以自己加项目。"
+import:
+  title:
+    en: "Import Book"
+    zh-TW: "匯入單字本"
+    zh-CN: "汇入单词本"
+  choose:
+    en: "Select a file to import"
+    zh-TW: "選擇要匯入的檔案"
+    zh-CN: "选择要汇入的文件"
+  confirm:
+    en: "Import \"%{from}\" into \"%{to}\"?"
+    zh-TW: "要把「%{from}」匯入「%{to}」嗎？"
+    zh-CN: "要把“%{from}”汇入“%{to}”吗？"
+  no_undo:
+    en: "This cannot be undone."
+    zh-TW: "匯入後無法復原。"
+    zh-CN: "汇入后无法恢复。"
+  nothing:
+    en: "All words of \"%{from}\" are already there, so there is nothing to import."
+    zh-TW: "「%{from}」的單字都已經有了，沒有東西可以匯入。"
+    zh-CN: "“%{from}”的单词都已经有了，没有东西可以导入。"
+  no_files:
+    en: "There are no other books of the same language."
+    zh-TW: "沒有其他相同語言的單字本可以匯入。"
+    zh-CN: "没有其他相同语言的单词本可以导入。"
+  done:
+    en: "Import complete. %{counts}."
+    zh-TW: "匯入完成，%{counts}。"
+    zh-CN: "导入完成，%{counts}。"
+  with_log:
+    en: "Also import the practice log"
+    zh-TW: "一併匯入練習紀錄"
+    zh-CN: "一并导入练习记录"
+  note:
+    en: "Only books whose language is %{language} are listed. "
+    zh-TW: "只列出同樣是%{language}的單字本。"
+    zh-CN: "只列出同样是%{language}的单词本。"
+  note_other:
+    en: "Only books whose language is \"Other\" are listed. Please check that it is the same language. "
+    zh-TW: "只列出語言也是「其他」的單字本，請確認是同一種語言。"
+    zh-CN: "只列出语言也是“其他”的单词本，请确认是同一种语言。"
+  note_same:
+    en: "Words with the same writing, reading and part of speech are skipped, but their tags are added."
+    zh-TW: "單字、讀音和詞性都相同的會略過，只加上它的標籤。"
+    zh-CN: "单词、读音和词性都相同的会略过，只加上它的标签。"
+  added:
+    en: "Words to add: %{count}"
+    zh-TW: "加入 %{count} 個單字"
+    zh-CN: "加入 %{count} 个单词"
+  skipped:
+    en: "; existing words to skip: %{count}"
+    zh-TW: "，略過 %{count} 個已經有的單字"
+    zh-CN: "，略过 %{count} 个已经有的单词"
+  tagged:
+    en: " (%{count} of them get more tags)"
+    zh-TW: "（其中 %{count} 個加上標籤）"
+    zh-CN: "（其中 %{count} 个加上标签）"
+sync:
+  title:
+    en: "Synchronize"
+    zh-TW: "單字本同步"
+    zh-CN: "单词本同步"
+  title_changed:
+    en: "The server has another identity than before"
+    zh-TW: "伺服器身分和上次不同"
+    zh-CN: "服务器身份和上次不同"
+  title_unknown:
+    en: "Confirm the identity of the server"
+    zh-TW: "請確認伺服器身分"
+    zh-CN: "请确认服务器身份"
+  title_conflict:
+    en: "Both sides have changed"
+    zh-TW: "兩邊都有新的修改"
+    zh-CN: "两边都有新的修改"
+  title_restored:
+    en: "The local file is older"
+    zh-TW: "本機的版本比較舊"
+    zh-CN: "本机的版本比较旧"
+  title_emptied:
+    en: "The local book is empty"
+    zh-TW: "本機沒有任何單字"
+    zh-CN: "本机没有任何单词"
+  title_newer_format:
+    en: "The remote file has a newer format"
+    zh-TW: "遠端的檔案格式較新"
+    zh-CN: "远程的文件格式较新"
+  connecting:
+    en: "Connecting..."
+    zh-TW: "連線中…"
+    zh-CN: "连接中…"
+  comparing:
+    en: "Downloading and comparing the remote file..."
+    zh-TW: "下載遠端檔案並比對…"
+    zh-CN: "下载远程文件并比较…"
+  uploading:
+    en: "Uploading a temporary file..."
+    zh-TW: "上傳暫存檔…"
+    zh-CN: "上传临时文件…"
+  verifying:
+    en: "Verifying the content..."
+    zh-TW: "驗證內容…"
+    zh-CN: "验证内容…"
+  replacing:
+    en: "Replacing the file..."
+    zh-TW: "取代檔案…"
+    zh-CN: "替换文件…"
+  same:
+    en: "Both sides are the same. There is nothing to update."
+    zh-TW: "兩邊內容相同，不需要更新。"
+    zh-CN: "两边内容相同，不需要更新。"
+  created:
+    en: "Finished. There was no remote file, so a new one has been uploaded."
+    zh-TW: "單字本同步完成。遠端沒有這個檔案，已上傳一份新的。"
+    zh-CN: "单词本同步完成。远程没有这个文件，已上传一份新的。"
+  cancelled:
+    en: "The synchronization has been stopped. No file has been changed."
+    zh-TW: "已終止同步，沒有變更任何檔案。"
+    zh-CN: "已终止同步，没有变更任何文件。"
+  confirm_cancel:
+    en: "Do you want to stop the synchronization?"
+    zh-TW: "您確定要終止同步嗎？"
+    zh-CN: "您确定要终止同步吗？"
+  not_set_up:
+    en: "Set up the remote host first."
+    zh-TW: "您必須先設定遠端主機，才能同步單字本。"
+    zh-CN: "您必须先设置远程主机，才能同步单词本。"
+  stop:
+    en: "Stop"
+    zh-TW: "終止同步"
+    zh-CN: "终止同步"
+  continue:
+    en: "Continue"
+    zh-TW: "繼續同步"
+    zh-CN: "继续同步"
+  trust:
+    en: "Trust and Continue"
+    zh-TW: "信任並繼續"
+    zh-CN: "信任并继续"
+  trust_new:
+    en: "Trust the New Fingerprint"
+    zh-TW: "改為信任新的指紋"
+    zh-CN: "改为信任新的指纹"
+  overwrite_remote:
+    en: "Overwrite Remote"
+    zh-TW: "覆蓋遠端"
+    zh-CN: "覆盖远程"
+  overwrite_local:
+    en: "Overwrite Local"
+    zh-TW: "覆蓋本機"
+    zh-CN: "覆盖本机"
+  keep_local:
+    en: "Keep Local"
+    zh-TW: "保留本機"
+    zh-CN: "保留本机"
+  keep_remote:
+    en: "Keep Remote"
+    zh-TW: "保留遠端"
+    zh-CN: "保留远程"
+  update_first:
+    en: "Update Program"
+    zh-TW: "先更新程式"
+    zh-CN: "先更新程序"
+  server:
+    en: "Server"
+    zh-TW: "伺服器"
+    zh-CN: "服务器"
+  fingerprint:
+    en: "Fingerprint"
+    zh-TW: "指紋"
+    zh-CN: "指纹"
+  fingerprint_old:
+    en: "Previous"
+    zh-TW: "上次的指紋"
+    zh-CN: "上次的指纹"
+  fingerprint_new:
+    en: "Now"
+    zh-TW: "這次的指紋"
+    zh-CN: "这次的指纹"
+  identity_unknown:
+    en: "The system cannot verify this server. Check that the fingerprint is the one of your server. It will be remembered."
+    zh-TW: "系統無法驗證這台伺服器。請確認指紋和您的伺服器相同，信任後會記住，下次不再詢問。"
+    zh-CN: "系统无法验证这台服务器。请确认指纹和您的服务器相同，信任后会记住，下次不再询问。"
+  identity_changed:
+    en: "The server may have been set up again, or somebody may intercept the connection. Do not continue unless you know the reason."
+    zh-TW: "可能是伺服器重新產生了金鑰或憑證，也可能是連線被攔截。不確定原因時，請不要繼續。"
+    zh-CN: "可能是服务器重新生成了密钥或证书，也可能是连接被拦截。不确定原因时，请不要继续。"
+  conflict_local:
+    en: "The words of %{name} have changed on both sides since the last synchronization, and the local ones are newer. Overwrite the remote ones?"
+    zh-TW: "上次同步之後，本機和遠端都改過「%{name}」的單字，這次是本機較新。要用本機的單字覆蓋遠端嗎？"
+    zh-CN: "上次同步之后，本机和远端都改过“%{name}”的单词，这次是本机较新。要用本机的单词覆盖远端吗？"
+  conflict_remote:
+    en: "The words of %{name} have changed on both sides since the last synchronization, and the remote ones are newer. Overwrite the local ones?"
+    zh-TW: "上次同步之後，本機和遠端都改過「%{name}」的單字，這次是遠端較新。要用遠端的單字覆蓋本機嗎？"
+    zh-CN: "上次同步之后，本机和远端都改过“%{name}”的单词，这次是远端较新。要用远端的单词覆盖本机吗？"
+  restored:
+    en: "Only the local %{name} has changed since the last synchronization, but it is older than the remote one. Perhaps an old backup was restored. Which one do you want to keep?"
+    zh-TW: "「%{name}」從上次同步之後只有本機改變，但內容比遠端舊，可能是還原了舊的備份。要保留哪一份？"
+    zh-CN: "“%{name}”从上次同步之后只有本机改变，但内容比远程旧，可能是还原了旧的备份。要保留哪一份？"
+  emptied:
+    en: "The local %{name} has no words any more, but the remote one has. Which one do you want to keep?"
+    zh-TW: "本機的「%{name}」沒有任何單字，但遠端有。要保留哪一份？"
+    zh-CN: "本机的“%{name}”没有任何单词，但远端有。要保留哪一份？"
+  newer_format:
+    en: "The remote %{name} has version %{version}. This program supports up to version %{supported}."
+    zh-TW: "遠端的「%{name}」是版本 %{version}，這個程式支援到版本 %{supported}。"
+    zh-CN: "远程的“%{name}”是版本 %{version}，这个程序支持到版本 %{supported}。"
+  newer_format_warning:
+    en: "If you continue, the local file will be replaced, and this program cannot open it until you update. The current local file will be backed up."
+    zh-TW: "如果繼續同步，本機檔案會換成新版格式，更新程式之前無法開啟。原本的本機檔案會先備份。"
+    zh-CN: "如果继续同步，本机文件会换成新版格式，更新程序之前无法打开。原本的本机文件会先备份。"
+  newer_format_changes:
+    en: " The local file may have changes that the remote one does not have."
+    zh-TW: "本機檔案可能有尚未同步的修改，遠端不會有這些內容。"
+    zh-CN: "本机文件可能有尚未同步的修改，远程不会有这些内容。"
+  backup_note:
+    en: "The answers of both sides are kept. The words that get overwritten are backed up on this computer first."
+    zh-TW: "兩邊的練習紀錄都會保留。被覆蓋的單字會先備份在這台電腦。"
+    zh-CN: "两边的练习记录都会保留。被覆盖的单词会先备份在这台电脑。"
+  last_modify:
+    en: "Last change"
+    zh-TW: "最後修改"
+    zh-CN: "最后修改"
+  count:
+    en: "Words"
+    zh-TW: "單字"
+    zh-CN: "单词"
+  local:
+    en: "Local"
+    zh-TW: "本機"
+    zh-CN: "本机"
+  remote:
+    en: "Remote"
+    zh-TW: "遠端"
+    zh-CN: "远程"
+  done:
+    en: "The synchronization is finished."
+    zh-TW: "單字本同步完成。"
+    zh-CN: "单词本同步完成。"
+  replaced:
+    en: "The synchronization is finished. You have to update the program before you can open this file."
+    zh-TW: "單字本同步完成。更新程式之後才能開啟這個檔案。"
+    zh-CN: "单词本同步完成。更新程序之后才能打开这个文件。"
+  words:
+    en: "Words"
+    zh-TW: "單字"
+    zh-CN: "单词"
+  practice:
+    en: "Practice log"
+    zh-TW: "練習紀錄"
+    zh-CN: "练习记录"
+  nothing_new:
+    en: "Nothing new"
+    zh-TW: "沒有新的"
+    zh-CN: "没有新的"
+  words_uploaded:
+    en: "The local changes have been uploaded"
+    zh-TW: "已上傳本機的修改"
+    zh-CN: "已上传本机的修改"
+  words_downloaded:
+    en: "Updated from the remote side; the local file has been backed up"
+    zh-TW: "已從遠端更新，原本的本機檔案已備份"
+    zh-CN: "已从远端更新，原本的本机文件已备份"
+  practice_merged:
+    en: "Merged: %{local} questions from here, %{remote} from the remote side"
+    zh-TW: "已合併，本機 %{local} 題、遠端 %{remote} 題"
+    zh-CN: "已合并，本机 %{local} 题、远端 %{remote} 题"
+sync_error:
+  connect:
+    en: "Cannot connect to the remote host: %{error}"
+    zh-TW: "無法連線至遠端主機：%{error}"
+    zh-CN: "无法连接至远程主机：%{error}"
+  no_tls:
+    en: "The server refuses the encrypted connection: %{error}"
+    zh-TW: "伺服器不接受加密連線：%{error}"
+    zh-CN: "服务器不接受加密连接：%{error}"
+  login:
+    en: "The user name or the password is wrong."
+    zh-TW: "使用者名稱或密碼錯誤。"
+    zh-CN: "用户名或密码错误。"
+  logged_out:
+    en: "The login is no longer valid, or does not allow enough. Please log in again."
+    zh-TW: "登入已經失效或權限不足，請重新登入。"
+    zh-CN: "登录已经失效或权限不足，请重新登录。"
+  denied:
+    en: "You did not allow the access. No option and no file has been changed."
+    zh-TW: "沒有取得授權，沒有變更任何設定或檔案。"
+    zh-CN: "没有取得授权，没有变更任何设置或文件。"
+  full:
+    en: "There is no space left on the remote side. The remote file has not been changed."
+    zh-TW: "遠端的儲存空間不足。遠端原本的檔案沒有變更。"
+    zh-CN: "远程的存储空间不足。远程原本的文件没有变更。"
+  untrusted:
+    en: "Not synchronized: the server is not trusted. Nothing has been sent or changed."
+    zh-TW: "尚未同步：沒有信任這台伺服器。沒有送出帳號密碼，也沒有變更任何檔案。"
+    zh-CN: "尚未同步：没有信任这台服务器。没有送出账号密码，也没有变更任何文件。"
+  key_file:
+    en: "Cannot read the key file: %{error}"
+    zh-TW: "無法讀取金鑰檔：%{error}"
+    zh-CN: "无法读取密钥文件：%{error}"
+  passphrase:
+    en: "The passphrase of the key file is missing or wrong."
+    zh-TW: "金鑰檔需要密碼，或密碼錯誤。"
+    zh-CN: "密钥文件需要密码，或密码错误。"
+  folder:
+    en: "Cannot find the book folder on the remote host."
+    zh-TW: "在遠端主機找不到單字本檔案目錄。"
+    zh-CN: "在远程主机找不到单词本文件目录。"
+  several_folders:
+    en: "Google Drive has several folders with the name \"%{name}\" in the same place, so it is not clear which one to use. Merge or rename them on the website, and try again."
+    zh-TW: "Google Drive 的同一個位置有多個名為「%{name}」的目錄，無法判斷要用哪一個。請在網頁上合併或改名，再重試。"
+    zh-CN: "Google Drive 的同一个位置有多个名为“%{name}”的目录，无法判断要用哪一个。请在网页上合并或改名，再重试。"
+  missing:
+    en: "There is no %{name} on the remote host. Check the file name and the folder. The local book is still empty, so it has not been uploaded."
+    zh-TW: "遠端找不到「%{name}」，請確認檔名和目錄。本機的單字本還是空的，所以沒有上傳。"
+    zh-CN: "远程找不到“%{name}”，请确认文件名和目录。本机的单词本还是空的，所以没有上传。"
+  network:
+    en: "The connection was interrupted: %{error}"
+    zh-TW: "傳送資料時連線中斷：%{error}"
+    zh-CN: "传送数据时连接中断：%{error}"
+  refused:
+    en: "The server refused the request: %{error}"
+    zh-TW: "伺服器拒絕了要求：%{error}"
+    zh-CN: "服务器拒绝了请求：%{error}"
+  damaged:
+    en: "The content arrived damaged several times. The remote file has not been changed."
+    zh-TW: "上傳的內容多次驗證不符。遠端原本的檔案沒有變更。"
+    zh-CN: "上传的内容多次验证不符。远程原本的文件没有变更。"
+  remote_invalid:
+    en: "The remote file is not a valid book. No file has been changed."
+    zh-TW: "遠端的檔案不是有效的單字本，沒有變更任何檔案。"
+    zh-CN: "远程的文件不是有效的单词本，没有变更任何文件。"
+  local_invalid:
+    en: "The local file is not a valid book."
+    zh-TW: "本機的檔案不是有效的單字本。"
+    zh-CN: "本机的文件不是有效的单词本。"
+  local_changed:
+    en: "The local file has been changed during the synchronization. Please try again."
+    zh-TW: "同步期間本機檔案又有修改，請重試。"
+    zh-CN: "同步期间本机文件又有修改，请重试。"
+  local:
+    en: "Local file: %{error}"
+    zh-TW: "本機檔案：%{error}"
+    zh-CN: "本机文件：%{error}"
+  stopped:
+    en: "Not synchronized. No file has been changed."
+    zh-TW: "尚未同步，沒有變更任何檔案。"
+    zh-CN: "尚未同步，没有变更任何文件。"
+  other_language:
+    en: "The remote book has the same file name, but words of another language. No file has been changed. Rename one of them, or select another folder."
+    zh-TW: "遠端有相同檔名、但語言不同的單字本，沒有變更任何檔案。請修改其中一個的檔名，或使用不同的目錄。"
+    zh-CN: "远端有相同文件名、但语言不同的单词本，没有更改任何文件。请修改其中一个的文件名，或使用不同的目录。"
+options:
+  apply:
+    en: "Apply"
+    zh-TW: "套用"
+    zh-CN: "应用"
+  saved:
+    en: "The options have been saved."
+    zh-TW: "同步設定已儲存。"
+    zh-CN: "同步设置已保存。"
+  off:
+    en: "Off"
+    zh-TW: "停用"
+    zh-CN: "停用"
+  ftp:
+    en: "Use FTP / FTPS"
+    zh-TW: "使用 FTP / FTPS"
+    zh-CN: "使用 FTP / FTPS"
+  sftp:
+    en: "Use SFTP"
+    zh-TW: "使用 SFTP"
+    zh-CN: "使用 SFTP"
+  google:
+    en: "Use Google Drive"
+    zh-TW: "使用 Google Drive"
+    zh-CN: "使用 Google Drive"
+  onedrive:
+    en: "Use Microsoft OneDrive"
+    zh-TW: "使用 Microsoft OneDrive"
+    zh-CN: "使用 Microsoft OneDrive"
+  account:
+    en: "%{company} account"
+    zh-TW: "%{company} 帳號"
+    zh-CN: "%{company} 账号"
+  log_in:
+    en: "Log In with the Browser"
+    zh-TW: "使用瀏覽器登入"
+    zh-CN: "使用浏览器登录"
+  log_out:
+    en: "Log Out"
+    zh-TW: "登出"
+    zh-CN: "登出"
+  folder_google:
+    en: "The folder must exist already. Leave it empty for My Drive."
+    zh-TW: "目錄必須已經存在。留白表示「我的雲端硬碟」。"
+    zh-CN: "目录必须已经存在。留空表示“我的云端硬盘”。"
+  folder_onedrive:
+    en: "The folder must exist already. Leave it empty for the top folder."
+    zh-TW: "目錄必須已經存在。留白表示最上層。"
+    zh-CN: "目录必须已经存在。留空表示最上层。"
+  host:
+    en: "Host name or IP address"
+    zh-TW: "主機名稱或 IP 位址"
+    zh-CN: "主机名称或 IP 地址"
+  host_only:
+    en: "Enter only the name or the address, without ftp:// or a folder."
+    zh-TW: "只需要名稱或位址，不包含 ftp:// 或目錄。"
+    zh-CN: "只需要名称或地址，不包含 ftp:// 或目录。"
+  port:
+    en: "Port"
+    zh-TW: "連接埠"
+    zh-CN: "端口"
+  port_wrong:
+    en: "Enter a number from 1 to 65535."
+    zh-TW: "請輸入 1 到 65535 的數字。"
+    zh-CN: "请输入 1 到 65535 的数字。"
+  user:
+    en: "User name"
+    zh-TW: "使用者名稱"
+    zh-CN: "用户名"
+  password:
+    en: "Password"
+    zh-TW: "密碼"
+    zh-CN: "密码"
+  passphrase:
+    en: "Passphrase of the key file"
+    zh-TW: "金鑰密碼"
+    zh-CN: "密钥密码"
+  passphrase_hint:
+    en: "Leave it empty if the key has none."
+    zh-TW: "沒有就留白。"
+    zh-CN: "没有就留空。"
+  secret_stored:
+    en: "It is saved. Leave this empty to keep it."
+    zh-TW: "已經儲存過，留白表示不變更。"
+    zh-CN: "已经保存过，留空表示不变更。"
+  secret_missing:
+    en: "If you leave it empty, you will be asked when synchronizing."
+    zh-TW: "留白的話，同步時再詢問。"
+    zh-CN: "留空的话，同步时再询问。"
+  secret_failed:
+    en: "Cannot save the password: %{error}"
+    zh-TW: "無法儲存密碼：%{error}"
+    zh-CN: "无法保存密码：%{error}"
+  folder:
+    en: "Book folder"
+    zh-TW: "單字本檔案目錄"
+    zh-CN: "单词本文件目录"
+  folder_note:
+    en: "Leave it empty for the folder after logging in."
+    zh-TW: "留白表示登入後的目錄。"
+    zh-CN: "留空表示登录后的目录。"
+  tls:
+    en: "Encryption"
+    zh-TW: "加密方式"
+    zh-CN: "加密方式"
+  tls_explicit:
+    en: "FTPS, explicit TLS (recommended)"
+    zh-TW: "FTPS 明確式 TLS（建議）"
+    zh-CN: "FTPS 显式 TLS（建议）"
+  tls_implicit:
+    en: "FTPS, implicit TLS"
+    zh-TW: "FTPS 隱含式 TLS"
+    zh-CN: "FTPS 隐式 TLS"
+  tls_off:
+    en: "Not encrypted (FTP)"
+    zh-TW: "不加密（FTP）"
+    zh-CN: "不加密（FTP）"
+  tls_off_warning:
+    en: "The password and the content of the book are sent in plain text."
+    zh-TW: "帳號、密碼和單字本內容會以明文傳送。"
+    zh-CN: "账号、密码和单词本内容会以明文传送。"
+  login:
+    en: "Log in with"
+    zh-TW: "登入方式"
+    zh-CN: "登录方式"
+  key_file:
+    en: "Key file"
+    zh-TW: "金鑰檔"
+    zh-CN: "密钥文件"
+  choose_key:
+    en: "Choose File"
+    zh-TW: "選擇檔案"
+    zh-CN: "选择文件"
+  place_file:
+    en: "Passwords: in a file (not encrypted)"
+    zh-TW: "密碼：存在檔案（未加密）"
+    zh-CN: "密码：存在文件（未加密）"
+  place_session:
+    en: "Passwords: not remembered"
+    zh-TW: "密碼：不記住"
+    zh-CN: "密码：不记住"
+  change:
+    en: "Change"
+    zh-TW: "變更"
+    zh-CN: "变更"
+login:
+  title:
+    en: "Log in to %{company}"
+    zh-TW: "登入 %{company}"
+    zh-CN: "登录 %{company}"
+  waiting:
+    en: "The login page of %{company} is open in your browser. This program continues when you have finished."
+    zh-TW: "已在瀏覽器開啟 %{company} 登入頁面，完成後會自動回到這裡。"
+    zh-CN: "已在浏览器打开 %{company} 登录页面，完成后会自动回到这里。"
+  promise_google:
+    en: "The program never sees your password. Google gives it access to all your files, but it only uses the books in the folder that you choose."
+    zh-TW: "簡易單字練習本不會看到您的密碼。Google 會授權存取您的所有檔案，但程式只使用您指定目錄裡的單字本。"
+    zh-CN: "简易单词练习本不会看到您的密码。Google 会授权访问您的所有文件，但程序只使用您指定目录里的单词本。"
+  promise_onedrive:
+    en: "The program never sees your password. Microsoft gives it access to all your files, but it only uses the books in the folder that you choose."
+    zh-TW: "簡易單字練習本不會看到您的密碼。Microsoft 會授權存取您的所有檔案，但程式只使用您指定目錄裡的單字本。"
+    zh-CN: "简易单词练习本不会看到您的密码。Microsoft 会授权访问您的所有文件，但程序只使用您指定目录里的单词本。"
+  open:
+    en: "Open the Browser Again"
+    zh-TW: "重新開啟瀏覽器"
+    zh-CN: "重新打开浏览器"
+  other_browser:
+    en: "To use another browser or a private window, copy this link. The address in the browser only works there."
+    zh-TW: "要改用其他瀏覽器或無痕視窗，請複製這個連結。瀏覽器網址列的網址換了瀏覽器就不能用。"
+    zh-CN: "要改用其他浏览器或无痕窗口，请复制这个链接。浏览器地址栏的网址换了浏览器就不能用。"
+  copy:
+    en: "Copy Link"
+    zh-TW: "複製連結"
+    zh-CN: "复制链接"
+  copied:
+    en: "Copied"
+    zh-TW: "已複製"
+    zh-CN: "已复制"
+  page:
+    en: "You can close this page and return to EasyVocaBook."
+    zh-TW: "您可以關閉這個頁面，回到簡易單字練習本。"
+    zh-CN: "您可以关闭这个页面，回到简易单词练习本。"
+keyring:
+  title_change:
+    en: "Where to keep passwords"
+    zh-TW: "密碼的保存方式"
+    zh-CN: "密码的保存方式"
+  title:
+    en: "This computer has no keyring"
+    zh-TW: "這台電腦沒有密碼保險箱"
+    zh-CN: "这台电脑没有密码保险箱"
+  text:
+    en: "The options are saved, but the system has no place to keep passwords. What do you want to do?"
+    zh-TW: "同步設定已經儲存，但找不到系統鑰匙圈，密碼還沒有存。要怎麼處理？"
+    zh-CN: "同步设置已经保存，但找不到系统密钥环，密码还没有存。要怎么处理？"
+  install:
+    en: "Install a keyring (recommended)"
+    zh-TW: "安裝系統鑰匙圈（建議）"
+    zh-CN: "安装系统密钥环（建议）"
+  file:
+    en: "Save in a file on this computer"
+    zh-TW: "存在這台電腦的檔案"
+    zh-CN: "存在这台电脑的文件"
+  session:
+    en: "Do not remember, ask after each start"
+    zh-TW: "不要記住，每次開啟程式後輸入"
+    zh-CN: "不要记住，每次打开程序后输入"
+  run:
+    en: "Run this in a terminal:"
+    zh-TW: "在終端機執行："
+    zh-CN: "在终端执行："
+  copy:
+    en: "Copy"
+    zh-TW: "複製"
+    zh-CN: "复制"
+  then:
+    en: "Press Retry afterwards. The system may ask you to set a password for the keyring."
+    zh-TW: "裝好後按「重試」。系統第一次可能會請您設定鑰匙圈的密碼。"
+    zh-CN: "装好后按“重试”。系统第一次可能会请您设置密钥环的密码。"
+  other:
+    en: "Install a package that provides the Secret Service, such as gnome-keyring, and press Retry."
+    zh-TW: "請安裝提供 Secret Service 的套件，例如 gnome-keyring，再按「重試」。"
+    zh-CN: "请安装提供 Secret Service 的软件包，例如 gnome-keyring，再按“重试”。"
+  file_warning:
+    en: "The password is not encrypted. Only your account can read the file, but whoever gets the file can see the password."
+    zh-TW: "密碼不會加密，檔案只有您的帳號能讀取。能取得這個檔案的人就能看到密碼。"
+    zh-CN: "密码不会加密，文件只有您的账号能读取。能取得这个文件的人就能看到密码。"
+  still_missing:
+    en: "There is still no keyring."
+    zh-TW: "仍然找不到系統鑰匙圈。"
+    zh-CN: "仍然找不到系统密钥环。"
+  in_system:
+    en: "The password is in the keyring now."
+    zh-TW: "密碼已存入系統鑰匙圈。"
+    zh-CN: "密码已存入系统密钥环。"
+  in_file:
+    en: "The password has been saved in a file."
+    zh-TW: "密碼已存在檔案。"
+    zh-CN: "密码已存在文件。"
+  in_session:
+    en: "The password is kept until the program ends."
+    zh-TW: "密碼只會保留到程式關閉。"
+    zh-CN: "密码只会保留到程序关闭。"
+work:
+  progress:
+    en: "%{done} / %{total}"
+    zh-TW: "%{done} / %{total}"
+    zh-CN: "%{done} / %{total}"
+  cancelled:
+    en: "Cancelled. The data has not been changed."
+    zh-TW: "已取消，資料沒有變更。"
+    zh-CN: "已取消，数据没有变更。"
+error:
+  sqlite:
+    en: "Cannot read or write the book: %{error}"
+    zh-TW: "單字本讀寫錯誤：%{error}"
+    zh-CN: "单词本读写错误：%{error}"
+  busy:
+    en: "The file is in use by another program."
+    zh-TW: "檔案正由其他程式使用中。"
+    zh-CN: "文件正由其他程序使用中。"
+  full:
+    en: "The disk is full."
+    zh-TW: "磁碟空間不足。"
+    zh-CN: "磁盘空间不足。"
+  damaged:
+    en: "The file is damaged."
+    zh-TW: "檔案已損壞。"
+    zh-CN: "文件已损坏。"
+  in_use:
+    en: "The file cannot be changed. Perhaps another program has it open. Close that program and try again. (%{error})"
+    zh-TW: "無法變更檔案，可能有其他程式正在開啟它。請先關閉那個程式再重試。（%{error}）"
+    zh-CN: "无法更改文件，可能有其他程序正在打开它。请先关闭那个程序再重试。（%{error}）"
+  io:
+    en: "File error: %{error}"
+    zh-TW: "檔案存取錯誤：%{error}"
+    zh-CN: "文件访问错误：%{error}"
+  too_new:
+    en: "The file needs a newer version of this program."
+    zh-TW: "這個檔案需要較新版本的程式。"
+    zh-CN: "这个文件需要较新版本的程序。"
+  cancelled:
+    en: "Cancelled."
+    zh-TW: "已取消。"
+    zh-CN: "已取消。"
+  not_found:
+    en: "The data no longer exists."
+    zh-TW: "資料已經不存在。"
+    zh-CN: "数据已经不存在。"
+  file_exists:
+    en: "File exists!"
+    zh-TW: "檔案已存在！"
+    zh-CN: "文件已存在！"
+  same_file:
+    en: "The source and the destination are the same file."
+    zh-TW: "來源和目的是同一個檔案。"
+    zh-CN: "来源和目的是同一个文件。"
+  name_empty:
+    en: "Enter a file name."
+    zh-TW: "請輸入檔名。"
+    zh-CN: "请输入文件名。"
+  name_forbidden:
+    en: "It must not start with . or contain \\ / : * ? \" < > |"
+    zh-TW: "開頭不可為 . ，也不可包含 \\ / : * ? \" < > |"
+    zh-CN: "开头不可为 . ，也不可包含 \\ / : * ? \" < > |"
+  name_reserved:
+    en: "This name is reserved by Windows."
+    zh-TW: "這個名稱由 Windows 保留，不能使用。"
+    zh-CN: "这个名称由 Windows 保留，不能使用。"
+  name_too_long:
+    en: "The file name is too long."
+    zh-TW: "檔名太長。"
+    zh-CN: "文件名太长。"
+  settings:
+    en: "Cannot save the settings: %{error}"
+    zh-TW: "無法儲存設定：%{error}"
+    zh-CN: "无法保存设置：%{error}"
+  not_ours:
+    en: "This is not a book of this program."
+    zh-TW: "這不是本程式的單字本。"
+    zh-CN: "这不是本程序的单词本。"
+  other_language:
+    en: "The books have different languages."
+    zh-TW: "兩本單字本的語言不同。"
+    zh-CN: "两本单词本的语言不同。"
+  bad_path:
+    en: "The path has characters that are not supported."
+    zh-TW: "路徑含有不支援的字元。"
+    zh-CN: "路径含有不支持的字符。"
+  bad_word:
+    en: "Word %{id} is damaged."
+    zh-TW: "編號 %{id} 的單字內容已損壞。"
+    zh-CN: "编号 %{id} 的单词内容已损坏。"
+month:
+  m1:
+    en: "January"
+    zh-TW: "一月"
+    zh-CN: "一月"
+  m2:
+    en: "February"
+    zh-TW: "二月"
+    zh-CN: "二月"
+  m3:
+    en: "March"
+    zh-TW: "三月"
+    zh-CN: "三月"
+  m4:
+    en: "April"
+    zh-TW: "四月"
+    zh-CN: "四月"
+  m5:
+    en: "May"
+    zh-TW: "五月"
+    zh-CN: "五月"
+  m6:
+    en: "June"
+    zh-TW: "六月"
+    zh-CN: "六月"
+  m7:
+    en: "July"
+    zh-TW: "七月"
+    zh-CN: "七月"
+  m8:
+    en: "August"
+    zh-TW: "八月"
+    zh-CN: "八月"
+  m9:
+    en: "September"
+    zh-TW: "九月"
+    zh-CN: "九月"
+  m10:
+    en: "October"
+    zh-TW: "十月"
+    zh-CN: "十月"
+  m11:
+    en: "November"
+    zh-TW: "十一月"
+    zh-CN: "十一月"
+  m12:
+    en: "December"
+    zh-TW: "十二月"
+    zh-CN: "十二月"
+tab:
+  practice:
+    en: "Practice"
+    zh-TW: "練習"
+    zh-CN: "练习"
+  words:
+    en: "Words"
+    zh-TW: "單字"
+    zh-CN: "单词"
+language:
+  en:
+    en: "English"
+    zh-TW: "英文"
+    zh-CN: "英文"
+  ja:
+    en: "Japanese"
+    zh-TW: "日文"
+    zh-CN: "日文"
+  other:
+    en: "Other"
+    zh-TW: "其他"
+    zh-CN: "其他"
+class:
+  none:
+    en: "(Unspecified)"
+    zh-TW: "（未分類）"
+    zh-CN: "（未分类）"
+  noun:
+    en: "Noun"
+    zh-TW: "名詞"
+    zh-CN: "名词"
+  verb:
+    en: "Verb"
+    zh-TW: "動詞"
+    zh-CN: "动词"
+  adjective:
+    en: "Adjective"
+    zh-TW: "形容詞"
+    zh-CN: "形容词"
+  adverb:
+    en: "Adverb"
+    zh-TW: "副詞"
+    zh-CN: "副词"
+  pronoun:
+    en: "Pronoun"
+    zh-TW: "代名詞"
+    zh-CN: "代词"
+  preposition:
+    en: "Preposition"
+    zh-TW: "介系詞"
+    zh-CN: "介词"
+  conjunction:
+    en: "Conjunction"
+    zh-TW: "連接詞"
+    zh-CN: "连词"
+  interjection:
+    en: "Interjection"
+    zh-TW: "感嘆詞"
+    zh-CN: "感叹词"
+  i-adj:
+    en: "I-adjective"
+    zh-TW: "い形容詞"
+    zh-CN: "い形容词"
+  na-adj:
+    en: "Na-adjective"
+    zh-TW: "な形容詞"
+    zh-CN: "な形容词"
+  particle:
+    en: "Particle"
+    zh-TW: "助詞"
+    zh-CN: "助词"
+  aux-verb:
+    en: "Auxiliary verb"
+    zh-TW: "助動詞"
+    zh-CN: "助动词"
+  connective:
+    en: "Conjunction"
+    zh-TW: "接續詞"
+    zh-CN: "接续词"
+  other:
+    en: "Other"
+    zh-TW: "其他"
+    zh-CN: "其他"
+short_en:
+  noun:
+    en: "N"
+    zh-TW: "N"
+    zh-CN: "N"
+  verb:
+    en: "V"
+    zh-TW: "V"
+    zh-CN: "V"
+  adjective:
+    en: "Adj"
+    zh-TW: "Adj"
+    zh-CN: "Adj"
+  adverb:
+    en: "Adv"
+    zh-TW: "Adv"
+    zh-CN: "Adv"
+  pronoun:
+    en: "Pron"
+    zh-TW: "Pron"
+    zh-CN: "Pron"
+  preposition:
+    en: "Prep"
+    zh-TW: "Prep"
+    zh-CN: "Prep"
+  conjunction:
+    en: "Conj"
+    zh-TW: "Conj"
+    zh-CN: "Conj"
+  interjection:
+    en: "Interj"
+    zh-TW: "Interj"
+    zh-CN: "Interj"
+  other:
+    en: "Oth"
+    zh-TW: "Oth"
+    zh-CN: "Oth"
+short_ja:
+  noun:
+    en: "N"
+    zh-TW: "名"
+    zh-CN: "名"
+  verb:
+    en: "V"
+    zh-TW: "動"
+    zh-CN: "动"
+  i-adj:
+    en: "い"
+    zh-TW: "い"
+    zh-CN: "い"
+  na-adj:
+    en: "な"
+    zh-TW: "な"
+    zh-CN: "な"
+  adverb:
+    en: "Adv"
+    zh-TW: "副"
+    zh-CN: "副"
+  particle:
+    en: "Part"
+    zh-TW: "助"
+    zh-CN: "助"
+  aux-verb:
+    en: "Aux"
+    zh-TW: "助動"
+    zh-CN: "助动"
+  conjunction:
+    en: "Conj"
+    zh-TW: "接"
+    zh-CN: "接"
+  other:
+    en: "Oth"
+    zh-TW: "其"
+    zh-CN: "其"
+short_other:
+  noun:
+    en: "N"
+    zh-TW: "名"
+    zh-CN: "名"
+  verb:
+    en: "V"
+    zh-TW: "動"
+    zh-CN: "动"
+  adjective:
+    en: "Adj"
+    zh-TW: "形"
+    zh-CN: "形"
+  adverb:
+    en: "Adv"
+    zh-TW: "副"
+    zh-CN: "副"
+  other:
+    en: "Oth"
+    zh-TW: "其"
+    zh-CN: "其"
+transitivity:
+  intransitive:
+    en: "Intransitive"
+    zh-TW: "自動詞"
+    zh-CN: "自动词"
+  transitive:
+    en: "Transitive"
+    zh-TW: "他動詞"
+    zh-CN: "他动词"
+  ambitransitive:
+    en: "Both"
+    zh-TW: "自他兩用"
+    zh-CN: "自他两用"
+transitivity_short:
+  intransitive:
+    en: "vi"
+    zh-TW: "自"
+    zh-CN: "自"
+  transitive:
+    en: "vt"
+    zh-TW: "他"
+    zh-CN: "他"
+  ambitransitive:
+    en: "vi/vt"
+    zh-TW: "自他"
+    zh-CN: "自他"
+verb_group:
+  godan:
+    en: "Godan (I)"
+    zh-TW: "五段（I 類）"
+    zh-CN: "五段（I 类）"
+  ichidan:
+    en: "Ichidan (II)"
+    zh-TW: "一段（II 類）"
+    zh-CN: "一段（II 类）"
+  irregular:
+    en: "Irregular"
+    zh-TW: "不規則"
+    zh-CN: "不规则"
+form:
+  past_tense:
+    en: "Past tense"
+    zh-TW: "過去式"
+    zh-CN: "过去式"
+  past_participle:
+    en: "Past participle"
+    zh-TW: "過去分詞"
+    zh-CN: "过去分词"
+  gerund:
+    en: "Gerund"
+    zh-TW: "動名詞"
+    zh-CN: "动名词"
+  plural:
+    en: "Plural"
+    zh-TW: "複數"
+    zh-CN: "复数"
+  comparative:
+    en: "Comparative"
+    zh-TW: "比較級"
+    zh-CN: "比较级"
+  superlative:
+    en: "Superlative"
+    zh-TW: "最高級"
+    zh-CN: "最高级"
+  masu_form:
+    en: "ます形"
+    zh-TW: "ます形"
+    zh-CN: "ます形"
+  te_form:
+    en: "て形"
+    zh-TW: "て形"
+    zh-CN: "て形"
+  nai_form:
+    en: "ない形"
+    zh-TW: "ない形"
+    zh-CN: "ない形"
+  transitive_pair:
+    en: "Paired verb"
+    zh-TW: "對應動詞"
+    zh-CN: "对应动词"
+  negative:
+    en: "Negative"
+    zh-TW: "否定形"
+    zh-CN: "否定形"
+  past:
+    en: "Past"
+    zh-TW: "過去形"
+    zh-CN: "过去形"
+field:
+  word:
+    en: "Word"
+    zh-TW: "單字"
+    zh-CN: "单词"
+  reading:
+    en: "Reading"
+    zh-TW: "讀音"
+    zh-CN: "读音"
+  class:
+    en: "Part of speech"
+    zh-TW: "詞性"
+    zh-CN: "词性"
+  transitivity:
+    en: "Transitivity"
+    zh-TW: "自他"
+    zh-CN: "自他"
+  verb_group:
+    en: "Verb group"
+    zh-TW: "動詞分類"
+    zh-CN: "动词分类"
+  meaning:
+    en: "Meaning"
+    zh-TW: "意思"
+    zh-CN: "意思"
+  forms:
+    en: "Forms"
+    zh-TW: "變化形"
+    zh-CN: "变化形"
+  sentences:
+    en: "Sentences"
+    zh-TW: "例句"
+    zh-CN: "例句"
+  note:
+    en: "Note"
+    zh-TW: "補充說明"
+    zh-CN: "补充说明"
+  tags:
+    en: "Tags"
+    zh-TW: "標籤"
+    zh-CN: "标签"
+  created:
+    en: "Added"
+    zh-TW: "加入日期"
+    zh-CN: "加入日期"
+  questions:
+    en: "Questions"
+    zh-TW: "練習題數"
+    zh-CN: "练习题数"
+  skill:
+    en: "Skill"
+    zh-TW: "熟練度"
+    zh-CN: "熟练度"
+  companion:
+    en: "Companion"
+    zh-TW: "對照"
+    zh-CN: "对照"
+  kind:
+    en: "Class"
+    zh-TW: "類別"
+    zh-CN: "类别"
+reading:
+  en:
+    en: "Pronunciation"
+    zh-TW: "音標"
+    zh-CN: "音标"
+  ja:
+    en: "Reading (kana)"
+    zh-TW: "讀音（假名）"
+    zh-CN: "读音（假名）"
+  other:
+    en: "Reading"
+    zh-TW: "讀音"
+    zh-CN: "读音"
+sort:
+  word:
+    en: "Word"
+    zh-TW: "單字"
+    zh-CN: "单词"
+  class:
+    en: "Class"
+    zh-TW: "類別"
+    zh-CN: "类别"
+  skill:
+    en: "Skill"
+    zh-TW: "熟練度"
+    zh-CN: "熟练度"
+  created:
+    en: "Date added"
+    zh-TW: "加入日期"
+    zh-CN: "加入日期"
+band:
+  new:
+    en: "Not practiced yet"
+    zh-TW: "還沒練習"
+    zh-CN: "还没练习"
+  weak:
+    en: "Weak (below 65%)"
+    zh-TW: "不熟（低於 65%）"
+    zh-CN: "不熟（低于 65%）"
+  known:
+    en: "65% - 84%"
+    zh-TW: "65% – 84%"
+    zh-CN: "65% – 84%"
+  firm:
+    en: "85% or more"
+    zh-TW: "85% 以上"
+    zh-CN: "85% 以上"
+card:
+  title:
+    en: "Word"
+    zh-TW: "單字內容"
+    zh-CN: "单词内容"
+  previous:
+    en: "Previous (Left)"
+    zh-TW: "上一個（←）"
+    zh-CN: "上一个（←）"
+  next:
+    en: "Next (Right)"
+    zh-TW: "下一個（→）"
+    zh-CN: "下一个（→）"
+  tag_tip:
+    en: "List all words with this tag"
+    zh-TW: "列出這個標籤的所有單字"
+    zh-CN: "列出这个标签的所有单词"
+  same_word:
+    en: "Same word"
+    zh-TW: "同一個字"
+    zh-CN: "同一个字"
+  homophones:
+    en: "Same sound"
+    zh-TW: "同音"
+    zh-CN: "同音"
+  new:
+    en: "Not practiced yet. %{created}"
+    zh-TW: "還沒練習。%{created}"
+    zh-CN: "还没练习。%{created}"
+  practiced:
+    en: "Questions: %{count}, skill %{skill}, last on %{date}, %{due}. %{created}"
+    zh-TW: "練習 %{count} 題，熟練度 %{skill}，上次 %{date}，%{due}。%{created}"
+    zh-CN: "练习 %{count} 题，熟练度 %{skill}，上次 %{date}，%{due}。%{created}"
+  created:
+    en: "Added on %{date}."
+    zh-TW: "%{date} 加入。"
+    zh-CN: "%{date} 加入。"
+  due_today:
+    en: "due today"
+    zh-TW: "今天該複習"
+    zh-CN: "今天该复习"
+  due_tomorrow:
+    en: "due tomorrow"
+    zh-TW: "明天複習"
+    zh-CN: "明天复习"
+  due_in:
+    en: "due in %{days} days"
+    zh-TW: "%{days} 天後複習"
+    zh-CN: "%{days} 天后复习"
+word:
+  create_title:
+    en: "Add Word"
+    zh-TW: "新增單字"
+    zh-CN: "新增单词"
+  modify_title:
+    en: "Modify Word"
+    zh-TW: "修改單字"
+    zh-CN: "修改单词"
+  delete_title:
+    en: "Delete Word"
+    zh-TW: "刪除單字"
+    zh-CN: "删除单词"
+  delete_warn:
+    en: "This cannot be undone. The answers of this word are deleted too."
+    zh-TW: "刪除後無法復原，練習紀錄也會一起刪除。"
+    zh-CN: "删除后无法恢复，练习记录也会一起删除。"
+  created:
+    en: "Added \"%{word}\""
+    zh-TW: "已新增「%{word}」"
+    zh-CN: "已新增“%{word}”"
+  modified:
+    en: "Saved \"%{word}\""
+    zh-TW: "已儲存「%{word}」的修改"
+    zh-CN: "已保存“%{word}”的修改"
+  deleted:
+    en: "Deleted \"%{word}\""
+    zh-TW: "已刪除「%{word}」"
+    zh-CN: "已删除“%{word}”"
+  required:
+    en: "Required"
+    zh-TW: "必填"
+    zh-CN: "必填"
+  no_class:
+    en: "(Unspecified)"
+    zh-TW: "（未指定）"
+    zh-CN: "（未指定）"
+  meanings_note:
+    en: "one in each line"
+    zh-TW: "一行一個"
+    zh-CN: "一行一个"
+  tag_hint:
+    en: "For example: Lesson 3, then Enter"
+    zh-TW: "例如：第 3 課，按 Enter 加入"
+    zh-CN: "例如：第 3 课，按 Enter 加入"
+  remove_tag:
+    en: "Remove %{tag}"
+    zh-TW: "移除%{tag}"
+    zh-CN: "移除%{tag}"
+  remove:
+    en: "Remove"
+    zh-TW: "移除"
+    zh-CN: "移除"
+  keep_adding:
+    en: "Add another one after saving"
+    zh-TW: "儲存後繼續新增"
+    zh-CN: "保存后继续新增"
+  duplicate:
+    en: "\"%{word}\" is already there (%{about}). You can still save."
+    zh-TW: "已經有「%{word}」（%{about}）。仍然可以儲存。"
+    zh-CN: "已经有“%{word}”（%{about}）。仍然可以保存。"
+  separator:
+    en: "; "
+    zh-TW: "；"
+    zh-CN: "；"
+  modify_duplicate:
+    en: "Modify the Existing Word"
+    zh-TW: "改為修改原有的單字"
+    zh-CN: "改为修改原有的单词"
+  modify_duplicate_tip:
+    en: "Adds these tags, new meanings and sentences to the existing word"
+    zh-TW: "把這次的標籤、新的意思和例句加到原有的單字"
+    zh-CN: "把这次的标签、新的意思和例句加到原有的单词"
+  merged:
+    en: "What you entered has been added. It is written when you save."
+    zh-TW: "已帶入這次的內容，按「儲存」才會寫入"
+    zh-CN: "已带入这次的内容，按“保存”才会写入"
+  suggest:
+    en: "Fill In"
+    zh-TW: "自動填入"
+    zh-CN: "自动填入"
+  suggest_tip:
+    en: "Fills in the empty fields by the rules of the class and the verb group"
+    zh-TW: "依詞性和動詞分類填入空白的欄位"
+    zh-CN: "按词性和动词分类填入空白的字段"
+  suggest_done:
+    en: "Filled in by the rules. Please check it: a few words are exceptions."
+    zh-TW: "已依規則填入，請看一下對不對。少數單字有例外。"
+    zh-CN: "已按规则填入，请看一下对不对。少数单词有例外。"
+  suggest_full:
+    en: "There are no empty fields to fill in."
+    zh-TW: "沒有空白的欄位可以填。"
+    zh-CN: "没有空白的字段可以填。"
+  suggest_none:
+    en: "The word does not fit the verb group, or there is no rule for it. Please fill it in yourself."
+    zh-TW: "這個單字和選的動詞分類不符，或是沒有規則可用，請自己填。"
+    zh-CN: "这个单词和选的动词分类不符，或是没有规则可用，请自己填。"
+  add_form:
+    en: "Other"
+    zh-TW: "其他"
+    zh-CN: "其他"
+  form_name:
+    en: "Name"
+    zh-TW: "名稱"
+    zh-CN: "名称"
+  name_missing:
+    en: "Enter a name for each form."
+    zh-TW: "變化形的名稱必填。"
+    zh-CN: "变化形的名称必填。"
+  no_forms:
+    en: "This class has no fixed forms."
+    zh-TW: "這個詞性沒有固定的變化形。"
+    zh-CN: "这个词性没有固定的变化形。"
+  written:
+    en: "Text"
+    zh-TW: "文字"
+    zh-CN: "文字"
+  sentence:
+    en: "Sentence"
+    zh-TW: "例句"
+    zh-CN: "例句"
+  translation:
+    en: "Translation"
+    zh-TW: "翻譯"
+    zh-CN: "翻译"
+  no_sentences:
+    en: "No sentences yet."
+    zh-TW: "還沒有例句。"
+    zh-CN: "还没有例句。"
+clear:
+  title:
+    en: "Clear Practice Log"
+    zh-TW: "清除練習紀錄"
+    zh-CN: "清除练习记录"
+  warn:
+    en: "All answers of this book will be deleted. This cannot be undone."
+    zh-TW: "即將清除這個單字本的所有練習紀錄，清除後無法復原。"
+    zh-CN: "即将清除这个单词本的所有练习记录，清除后无法恢复。"
+  text:
+    en: "The words stay. The next synchronization also clears the answers on other devices."
+    zh-TW: "單字不受影響。下次同步時，其他裝置的練習紀錄也會一起清除。"
+    zh-CN: "单词不受影响。下次同步时，其他设备的练习记录也会一起清除。"
+  done:
+    en: "The practice log has been cleared."
+    zh-TW: "已清除練習紀錄"
+    zh-CN: "已清除练习记录"
+kinds:
+  title:
+    en: "Questions"
+    zh-TW: "練習方式"
+    zh-CN: "练习方式"
+  label:
+    en: "Kinds of questions (they are mixed)"
+    zh-TW: "題目（可以選多種，混合出題）"
+    zh-CN: "题目（可以选多种，混合出题）"
+  write:
+    en: "Show a meaning, write the word"
+    zh-TW: "看意思，寫出單字"
+    zh-CN: "看意思，写出单词"
+  choose:
+    en: "Show a word, choose the meanings"
+    zh-TW: "看單字，選出意思"
+    zh-CN: "看单词，选出意思"
+  pair:
+    en: "Show an intransitive verb, write the transitive one, or the other way round"
+    zh-TW: "看自動詞，寫出他動詞；或反過來"
+    zh-CN: "看自动词，写出他动词；或反过来"
+search:
+  title:
+    en: "Search"
+    zh-TW: "搜尋"
+    zh-CN: "搜索"
+  button:
+    en: "Search"
+    zh-TW: "搜尋"
+    zh-CN: "搜索"
+  all:
+    en: "All conditions"
+    zh-TW: "滿足所有條件"
+    zh-CN: "满足所有条件"
+  any:
+    en: "Any condition"
+    zh-TW: "滿足任一條件"
+    zh-CN: "满足任一条件"
+  word:
+    en: "Word, reading or form"
+    zh-TW: "單字、讀音或變化形"
+    zh-CN: "单词、读音或变化形"
+  content:
+    en: "Meaning, sentence or note"
+    zh-TW: "意思、例句或補充說明"
+    zh-CN: "意思、例句或补充说明"
+  class:
+    en: "Part of speech (one of them)"
+    zh-TW: "詞性（可以選多個）"
+    zh-CN: "词性（可以选多个）"
+  tag:
+    en: "Tags (one of them)"
+    zh-TW: "標籤（可以選多個，符合其中一個就算）"
+    zh-CN: "标签（可以选多个，符合其中一个就算）"
+  condition:
+    en: "Practice"
+    zh-TW: "練習狀況"
+    zh-CN: "练习状况"
+  created:
+    en: "Date added"
+    zh-TW: "加入日期"
+    zh-CN: "加入日期"
+  new:
+    en: "Not practiced yet"
+    zh-TW: "還沒練習"
+    zh-CN: "还没练习"
+  weak:
+    en: "Weak (skill below 65%)"
+    zh-TW: "不熟（熟練度低於 65%）"
+    zh-CN: "不熟（熟练度低于 65%）"
+  due:
+    en: "Due today"
+    zh-TW: "今天該複習"
+    zh-CN: "今天该复习"
+  reversed:
+    en: "The start must not be later than the end."
+    zh-TW: "開始不能晚於結束。"
+    zh-CN: "开始不能晚于结束。"
+stats:
+  all:
+    en: "All"
+    zh-TW: "全部"
+    zh-CN: "全部"
+  words:
+    en: "Words"
+    zh-TW: "單字"
+    zh-CN: "单词"
+  practiced:
+    en: "Practiced"
+    zh-TW: "練習過"
+    zh-CN: "练习过"
+  due:
+    en: "Due"
+    zh-TW: "該複習"
+    zh-CN: "该复习"
+  weakest:
+    en: "Weakest"
+    zh-TW: "最不熟"
+    zh-CN: "最不熟"
+quiz:
+  write:
+    en: "Write the word with this meaning"
+    zh-TW: "寫出這個意思的單字"
+    zh-CN: "写出这个意思的单词"
+  choose:
+    en: "Choose all correct meanings"
+    zh-TW: "選出所有正確的意思"
+    zh-CN: "选出所有正确的意思"
+  write_intransitive:
+    en: "Write the intransitive verb of the pair"
+    zh-TW: "寫出對應的自動詞"
+    zh-CN: "写出对应的自动词"
+  write_transitive:
+    en: "Write the transitive verb of the pair"
+    zh-TW: "寫出對應的他動詞"
+    zh-CN: "写出对应的他动词"
+  new_word:
+    en: "New"
+    zh-TW: "新單字"
+    zh-CN: "新单词"
+  may_be_empty:
+    en: "Leave it empty if there is none."
+    zh-TW: "沒有就留空白。"
+    zh-CN: "没有就留空白。"
+  nothing:
+    en: "(none, leave it empty)"
+    zh-TW: "（沒有，要留空白）"
+    zh-CN: "（没有，要留空白）"
+  submit:
+    en: "Submit"
+    zh-TW: "送出"
+    zh-CN: "提交"
+  give_up:
+    en: "Show the Answer"
+    zh-TW: "不會，看答案"
+    zh-CN: "不会，看答案"
+  next:
+    en: "Next"
+    zh-TW: "下一題"
+    zh-CN: "下一题"
+  right:
+    en: "Right"
+    zh-TW: "答對了"
+    zh-CN: "答对了"
+  wrong:
+    en: "Wrong"
+    zh-TW: "答錯了"
+    zh-CN: "答错了"
+  partly:
+    en: "Partly right. What is right counts."
+    zh-TW: "部分答對，答對的項目會照樣記錄"
+    zh-CN: "部分答对，答对的项目会照样记录"
+  gave_up:
+    en: "The answer is shown. It counts as wrong."
+    zh-TW: "已顯示答案，記為答錯"
+    zh-CN: "已显示答案，记为答错"
+  wrong_other:
+    en: "Wrong. \"%{word}\" is %{kind}."
+    zh-TW: "答錯了，「%{word}」是%{kind}"
+    zh-CN: "答错了，“%{word}”是%{kind}"
+  partly_other:
+    en: "Partly right. \"%{word}\" is %{kind}."
+    zh-TW: "部分答對，「%{word}」是%{kind}"
+    zh-CN: "部分答对，“%{word}”是%{kind}"
+  another_word:
+    en: "another word"
+    zh-TW: "另一個字"
+    zh-CN: "另一个字"
+  synonyms:
+    en: "Same meaning:"
+    zh-TW: "意思相同的單字："
+    zh-CN: "意思相同的单词："
+  count:
+    en: "Questions: %{count}"
+    zh-TW: "這次 %{count} 題"
+    zh-CN: "这次 %{count} 题"
+  right_count:
+    en: "Right: %{count}"
+    zh-TW: "答對 %{count}"
+    zh-CN: "答对 %{count}"
+  scope:
+    en: "From %{count} words"
+    zh-TW: "從 %{count} 個單字出題"
+    zh-CN: "从 %{count} 个单词出题"
+  due:
+    en: "%{count} due"
+    zh-TW: "該複習 %{count}"
+    zh-CN: "该复习 %{count}"
+  result:
+    en: "Questions practiced: %{count}, right: %{right}"
+    zh-TW: "這次練習 %{count} 題，答對 %{right} 題"
+    zh-CN: "这次练习 %{count} 题，答对 %{right} 题"
+  not_saved:
+    en: "The answer has not been saved and does not count: %{error}"
+    zh-TW: "無法儲存，這一題的結果不算：%{error}"
+    zh-CN: "无法保存，这一题的结果不算：%{error}"
+  empty:
+    en: "No words to practice yet"
+    zh-TW: "還沒有可以練習的單字"
+    zh-CN: "还没有可以练习的单词"
+  to_words:
+    en: "Go to the Words"
+    zh-TW: "前往單字"
+    zh-CN: "前往单词"
+  empty_text:
+    en: "Add some on the page of the words, or fetch them by synchronizing."
+    zh-TW: "先到「單字」新增幾個，或用同步從遠端取回。"
+    zh-CN: "先到“单词”新增几个，或用同步从远端取回。"
+  empty_text_changed:
+    en: "Add some on the page of the words."
+    zh-TW: "先到「單字」新增幾個。"
+    zh-CN: "先到“单词”新增几个。"
+  no_question:
+    en: "There are no such questions"
+    zh-TW: "沒有這種題目可以出"
+    zh-CN: "没有这种题目可以出"
+  no_question_text:
+    en: "None of these words has a paired verb. Fill it in, or choose other questions."
+    zh-TW: "這些單字都沒有填對應動詞。可以在單字的「對應動詞」填寫，或改選其他題目。"
+    zh-CN: "这些单词都没有填对应动词。可以在单词的“对应动词”填写，或改选其他题目。"

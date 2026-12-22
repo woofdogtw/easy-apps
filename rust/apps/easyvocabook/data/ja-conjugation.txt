@@ -1,0 +1,41 @@
+# The rules of `src/vocab/conjugate.rs`: a kind, and fields separated by spaces.
+# The forms of verbs are always in the order masu_form, te_form, nai_form.
+
+# The last kana, and what replaces it.
+godan う います って わない
+godan く きます いて かない
+godan ぐ ぎます いで がない
+godan す します して さない
+godan つ ちます って たない
+godan ぬ にます んで なない
+godan ぶ びます んで ばない
+godan む みます んで まない
+godan る ります って らない
+
+# What replaces the last kana, and which kana may stand before it.
+ichidan る ます て ない
+ichidan-before いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ
+
+irregular する します して しない
+irregular 来る 来ます 来て 来ない
+irregular くる きます きて こない
+
+# Verbs of one kanji and this ending have several negative forms, so there is no suggestion.
+unsure する
+
+# Exceptions of godan verbs: the form, what replaces the last kana, and the words.
+# `is:` matches the whole word, `end:` the end of it.
+except te_form って end:行く end:逝く end:ていく is:いく
+except te_form うて end:問う end:請う end:乞う
+except masu_form います end:くださる end:下さる end:いらっしゃる end:おっしゃる end:仰る
+except masu_form います end:なさる end:ござる end:御座る
+# The whole word is replaced.
+whole nai_form ない is:ある is:有る is:在る
+
+# Adjectives: te_form, negative, past.
+i-adj い くて くない かった
+# Where the first ending turns into the second one before that.
+good いい よい is:いい end:がいい end:にいい end:丁度いい end:ちょうどいい end:かっこいい end:カッコいい end:格好いい end:良い end:好い
+
+# Adjectives: te_form, negative.
+na-adj で じゃない
