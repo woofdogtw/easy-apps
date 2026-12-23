@@ -9,7 +9,7 @@ use super::{
     content::{Content, Order, Row, Section},
     font::Native as _,
     rows::Rows,
-    text,
+    text::{self, Title},
 };
 use crate::vocab::{
     Language, Word,
@@ -51,7 +51,7 @@ pub struct ListPage {
     /// The numbers of the words that have been found. `None` for all.
     pub scope: Option<HashSet<i64>>,
     /// Of the page. Empty for all words.
-    pub title: String,
+    pub title: Title,
     pub order: Order,
     pub filter: Entity<InputState>,
     pub content: Content,
@@ -65,6 +65,12 @@ pub struct ListPage {
 }
 
 impl ListPage {
+    pub fn relabel(&self, window: &mut Window, cx: &mut App) {
+        let hint = t!("book.filter").into_owned();
+        self.filter
+            .update(cx, |input, cx| input.set_placeholder(hint, window, cx));
+    }
+
     pub fn new(
         scope: Option<HashSet<i64>>,
         window: &mut Window,
@@ -80,7 +86,7 @@ impl ListPage {
         };
         Self {
             scope,
-            title: String::new(),
+            title: Title::None,
             order: Order::default(),
             _subscription: cx.subscribe(&filter, changed),
             filter,

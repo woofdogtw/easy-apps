@@ -4,7 +4,11 @@ use super::{
     Form, Work, date_field, date_input, date_of, error_text, frame, input, scrolled, text_input,
 };
 use crate::{
-    ui::{app::AppView, font::Native as _, text},
+    ui::{
+        app::AppView,
+        font::Native as _,
+        text::{self, Title},
+    },
     vocab::{
         Date, Language,
         list::{self, Condition, Needle, Search},
@@ -318,7 +322,7 @@ impl Form for SearchForm {
         let _ = self.work.app.update(cx, |app, cx| {
             let Some(book) = &mut app.book else { return };
             book.searches += 1;
-            let title = t!("title.found", number = book.searches).into_owned();
+            let title = Title::Found(book.searches);
             let today = Date::today();
             let found = book.in_scope().filter(|w| search.matches(w, today));
             let ids = found.map(|w| w.id).collect();

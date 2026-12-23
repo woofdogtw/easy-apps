@@ -22,8 +22,7 @@ pub use bar::Command;
 use crate::settings::Paths;
 use gpui_kit::{
     App, AppContext as _, KeyBinding, TaskExt as _, WindowBounds, WindowOptions, actions,
-    component::{Theme, TitleBar},
-    px, size,
+    component::TitleBar, px, size,
 };
 #[cfg(windows)]
 use gpui_kit::{Context, Window};
@@ -93,13 +92,22 @@ fn keep_icons_sharp(window: &mut Window, cx: &mut Context<AppView>) {
     .detach();
 }
 
+/// The language chosen in the settings, or the closest to the one of the system when it is empty.
+pub fn language(chosen: &str) -> &'static str {
+    let system = sys_locale::get_locale();
+    let chosen = Some(chosen).filter(|l| !l.is_empty());
+    text::language(chosen.or(system.as_deref()))
+}
+
 pub fn run() {
+    crate::sync::register_clients();
     let Some(paths) = Paths::of_user() else {
         eprintln!("cannot find the folders of the user");
         std::process::exit(1);
     };
+    let settings = crate::settings::Settings::load(&paths);
     gpui_kit::application().with_assets(Assets).run(move |cx| {
-        init(sys_locale::get_locale().as_deref(), cx);
+        init(Some(language(&settings.language)), cx);
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit();
@@ -116,8 +124,9 @@ pub fn run() {
             icon: icon(),
             ..TitleBar::window_options()
         };
-        gpui_kit::open_window(options, cx, |window, cx| {
-            Theme::sync_system_appearance(Some(window), cx);
+        let appearance = settings.appearance;
+        gpui_kit::open_window(options, cx, move |window, cx| {
+            dialogs::look::apply(appearance, window, cx);
             cx.new(|cx| {
                 #[cfg(windows)]
                 keep_icons_sharp(window, cx);

@@ -43,7 +43,9 @@
 
 - 寬度 720px 以上為雙欄：左側資料庫清單、右側內容。小於 720px 改為單欄，用返回鍵切換。
 - 標題列自繪（`TitleBar`），包含程式圖示、選單、返回、標題。
-- 「關於」的內容以 WinRT 版為準，依序是名稱、版本、版權、說明、「參觀網頁」、「寄信給我」（滑鼠停留時顯示地址）。左邊的程式圖示參考 Qt 版。
+- 選單從左側浮出，有「同步設定」、「語言和主題」、「關於」。三者都在右側浮出的面板顯示，和 UWP 版右側的 SplitView 相同；需要回答才能繼續的事（新增、刪除、同步的詢問）才用對話框。
+- 「語言和主題」：語言可選跟隨系統、English、简体中文、繁體中文；主題可選跟隨系統、淺色、深色，跟隨系統時也跟著系統的變更。兩者都馬上生效，面板本身、後面的頁面和標題一起換。選了就存進 `settings.json`（`language`、`appearance`），不用按「套用」。
+- 「關於」的內容以 WinRT 版為準，依序是程式圖示、名稱、版本、版權、說明、「參觀網頁」（`woofdogtw.github.io/easy-apps`）、「寄信給我」（滑鼠停留時顯示地址）。
 - 指令列一律在下方，寬窄視窗和左右兩欄的樣式相同：圖示為主，「…」永遠顯示；按下後在圖示下方顯示文字，並列出其他指令。沒有其他指令時（例如多選），只切換文字的顯示。
 - 不能用的指令停用而不是隱藏，滑鼠停留時說明原因。
 - 寬視窗的右側指令列同時顯示筆數、收入、支出、預算和總和。
@@ -345,7 +347,7 @@ Linux 找不到 Secret Service 時，在「套用」後詢問一次，並記住�
 
 ## 12. 程式結構
 
-三個 app 在同一個 repo。`rust/` 是一個 Cargo workspace：`Cargo.toml` 寫所有套件的版本和 profile，`build-windows.sh` 在 Linux 上編譯 Windows 版（`-p` 指定程式），`apps/` 每個程式一個 crate。記帳本只用一個 crate，用模組分層：
+三個 app 在同一個 repo。`rust/` 是一個 Cargo workspace：`Cargo.toml` 寫所有套件的版本和 profile，`build-windows.sh` 在 Linux 上編譯 Windows 版（`-p` 指定程式），`apps/` 每個程式一個 crate，`crates/` 放三個程式共用的 crate。記帳本的程式用模組分層：
 
 ```
 rust/apps/easycashaccount/
@@ -360,7 +362,7 @@ rust/apps/easycashaccount/
 │  ├─ main.rs        只負責啟動
 │  ├─ lib.rs         宣告模組，讓 tests/ 可以使用
 │  ├─ ledger/        帳本：SQLite、搜尋、統計、CSV
-│  ├─ sync/          同步：各種遠端、方向判斷、取消、密碼保存
+│  ├─ sync/          同步：方向判斷、步驟、取消、記住上次的狀態
 │  ├─ settings.rs    設定和檔案位置
 │  └─ ui/            gpui 畫面
 └─ tests/
@@ -374,7 +376,8 @@ rust/apps/easycashaccount/
 ```
 
 - `ledger/` 和 `sync/` 不使用 `ui/`，也不使用 gpui。`sync/` 不包含記帳專用的內容。
-- 等健康紀錄的 Rust 版完成後，再比較兩個 app 的共通點，決定各自維護或整合，並一起評估 Kotlin 版。在那之前不抽出共用的 crate。
+- 三個程式相同的同步程式放在共用的 crate `rust/crates/sync`（`easy-sync`）：同步設定、密碼保存、瀏覽器登入、各種遠端，以及 JSON 檔的讀寫（`store`）。它不知道檔案的內容，所以方向判斷和步驟留在各程式的 `sync/`：記帳本和健康紀錄整檔取代，單字本要合併。
+- OAuth 用戶端資料由各程式的 `build.rs` 隱藏、編進程式，啟動時交給 `easy-sync`（`sync::register_clients`）。`easy-sync` 不上 crates.io，以路徑引用。
 - Kotlin 版不使用 Rust 編譯的函式庫，避免 APK 變大，也不必為 arm、x86 等架構各編一份。Kotlin 要共用時，用 Kotlin 寫自己的共用程式；兩邊以第 8 節的同步規則保持行為一致。
 - 同步流程只寫一份，對話框只顯示進度和詢問。8.2 的方向判斷寫成單純的函式，逐列測試。
 - 程式碼和註解一律使用英文，每行最多 100 字元，並以 rustfmt 排版。中文只出現在 `locales/` 和規格文件。

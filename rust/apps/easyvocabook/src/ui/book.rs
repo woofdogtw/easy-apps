@@ -7,7 +7,7 @@ use super::{
     list::ListPage,
     practice::QuizPage,
     stats::StatsPage,
-    text,
+    text::{self, Title},
 };
 use crate::vocab::{
     Access, Answer, Cancel, Database, Language, Word, db, files::DbFile, list::SortBy, quiz::Kinds,
@@ -121,7 +121,7 @@ impl Book {
             words: Vec::new(),
             tab: Tab::Practice,
             list: ListPage::new(None, window, cx),
-            quiz: QuizPage::new(None, String::new(), window, cx),
+            quiz: QuizPage::new(None, Title::None, window, cx),
             pages: Vec::new(),
             focus: cx.focus_handle(),
             searches: 0,
@@ -229,6 +229,17 @@ impl Book {
         let scope = self.scope();
         let is_in = move |w: &&Word| scope.is_none_or(|s| s.contains(&w.id));
         self.words.iter().filter(is_in)
+    }
+
+    /// Gives the inputs the hints of the current language.
+    pub fn relabel(&self, window: &mut Window, cx: &mut App) {
+        let found = self.pages.iter().filter_map(|page| match page {
+            Page::Found(page) => Some(page),
+            _ => None,
+        });
+        for page in std::iter::once(&self.list).chain(found) {
+            page.relabel(window, cx);
+        }
     }
 
     /// Brings the page on the screen up to date.
@@ -493,7 +504,7 @@ impl AppView {
     pub fn show_found(
         &mut self,
         scope: HashSet<i64>,
-        title: String,
+        title: Title,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {

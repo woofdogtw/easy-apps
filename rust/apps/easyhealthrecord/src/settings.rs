@@ -91,9 +91,23 @@ fn folder(variable: &str) -> Option<PathBuf> {
         .filter(|p| p.is_absolute())
 }
 
+/// The colors of the program.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Appearance {
+    /// Those of the system, also when they change.
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
+    /// The language of the texts, such as `zh-TW`. Empty for the one of the system.
+    pub language: String,
+    pub appearance: Appearance,
     pub sync: Config,
 }
 

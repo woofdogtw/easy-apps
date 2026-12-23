@@ -155,16 +155,15 @@
 
 ## 11. 程式結構
 
-單一 crate，和記帳本的結構相同。先不抽出共用程式；完成後再和記帳本、Kotlin 版一起比較。
+和記帳本的結構相同。同步共用的部分在 `rust/crates/sync`，見記帳本規格第 12 節。
 
 ```
 rust/apps/easyhealthrecord/
 ├── src/
 │   ├── health/      資料：資料庫、日期時間、數值、統計、CSV、檔案。不依賴畫面
-│   ├── sync/        同步。和記帳本相同，不認識資料庫的內容
+│   ├── sync/        同步的方向判斷和步驟。和記帳本相同，不認識資料庫的內容
 │   ├── ui/          畫面
-│   ├── settings.rs  檔案位置和設定
-│   └── store.rs     JSON 檔的讀寫
+│   └── settings.rs  檔案位置和設定
 ├── tests/           整合測試
 ├── locales/         翻譯
 ├── images/ linux/ windows/  圖示和各平台的資源

@@ -9,6 +9,7 @@ pub mod import;
 pub mod item;
 pub mod keyring;
 pub mod login;
+pub mod look;
 pub mod menu;
 pub mod options;
 pub mod range;

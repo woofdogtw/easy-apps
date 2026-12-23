@@ -118,7 +118,7 @@ impl<'a, R: Remote> Engine<'a, R> {
             (Question::Restored { .. }, Answer::KeepLocal) => true,
             (Question::Restored { .. }, Answer::KeepRemote) => false,
             (Question::NewerFormat { .. }, Answer::Yes) => false,
-            _ => return Err(Error::Stopped(question)),
+            _ => return Err(Error::Stopped),
         };
         if !upload {
             return self.replace_local(files, remote).await;

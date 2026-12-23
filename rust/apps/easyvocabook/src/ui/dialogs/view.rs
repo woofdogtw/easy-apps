@@ -7,6 +7,7 @@ use crate::ui::{
     bar::{Command, icon},
     book::Book,
     card,
+    text::Title,
 };
 use gpui_kit::{
     AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _, Render,
@@ -75,7 +76,7 @@ impl ViewForm {
             let words = app.book.iter().flat_map(|b| &b.words);
             let words = words.filter(|w| w.entry.tags.iter().any(|t| t == tag));
             let ids = words.map(|w| w.id).collect();
-            let title = t!("title.tag", tag = tag).into_owned();
+            let title = Title::Tag(tag.to_string());
             app.show_found(ids, title, window, cx);
         });
     }

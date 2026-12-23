@@ -10,10 +10,10 @@ use super::{
     files::Files,
     practice::QuizPage,
     stats::StatsPage,
-    text,
+    text::{self, Title},
 };
 use crate::{
-    settings::{Paths, Settings},
+    settings::{Appearance, Paths, Settings},
     sync::secret::Secrets,
     vocab::Access,
 };
@@ -31,6 +31,7 @@ use gpui_kit::{
     prelude::FluentBuilder as _,
     px,
 };
+use gpui_kit::{Subscription, component::Theme};
 use rust_i18n::t;
 use std::collections::HashSet;
 
@@ -49,6 +50,8 @@ pub struct AppView {
     /// The width of the pane on the right.
     pub room: f32,
     pub focus: FocusHandle,
+    /// Follows the colors of the system when the user has chosen that.
+    _appearance: Subscription,
 }
 
 impl Focusable for AppView {
@@ -69,6 +72,11 @@ impl AppView {
             wide: true,
             room: 0.,
             focus: cx.focus_handle(),
+            _appearance: cx.observe_window_appearance(window, |app, window, cx| {
+                if app.settings.appearance == Appearance::System {
+                    Theme::sync_system_appearance(Some(window), cx);
+                }
+            }),
         };
         window.focus(&app.focus, cx);
         // Whatever had the focus is gone, for example the button of a menu. Without a focus the
@@ -86,6 +94,15 @@ impl AppView {
     pub fn expand(&mut self, bar: Option<Bar>, cx: &mut Context<Self>) {
         self.expanded = bar;
         cx.notify();
+    }
+
+    /// Brings what was made in the old language into the new one. Most texts are looked up
+    /// whenever they are drawn.
+    pub fn relabel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(book) = &self.book {
+            book.relabel(window, cx);
+        }
+        self.refresh(window, cx);
     }
 
     pub fn save_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -134,8 +151,7 @@ impl AppView {
                 let page = self.book.as_ref().and_then(Book::stats);
                 let weakest = page.map(|p| p.weakest.iter().map(|(id, _)| *id).collect());
                 if let Some(scope) = weakest {
-                    let title = t!("stats.weakest").into_owned();
-                    self.practice(scope, title, window, cx);
+                    self.practice(scope, Title::Weakest, window, cx);
                 }
             }
             Command::Stats => {
@@ -151,11 +167,11 @@ impl AppView {
     fn practice(
         &mut self,
         scope: HashSet<i64>,
-        title: String,
+        title: Title,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let title = t!("title.practice", title = title).into_owned();
+        let title = Title::Practice(Box::new(title));
         let page = QuizPage::new(Some(scope), title, window, cx);
         self.push_page(Page::Quiz(page), window, cx);
     }
@@ -253,10 +269,10 @@ impl AppView {
         if book.file.info.access() == Access::TooNew {
             return book.file.name.clone();
         }
-        let page = book.list().map(|p| &p.title);
-        let page = page.or(book.quiz().map(|p| &p.title));
+        let page = book.list().map(|p| p.title.text());
+        let page = page.or(book.quiz().map(|p| p.title.text()));
         match page.filter(|title| !title.is_empty()) {
-            Some(title) => title.clone(),
+            Some(title) => title,
             None if book.stats().is_some() => t!("title.stats").into_owned(),
             None => text::descript(&book.file.info.descript),
         }

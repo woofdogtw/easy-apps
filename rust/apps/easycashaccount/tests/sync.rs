@@ -163,7 +163,7 @@ fn never_replaces_everything_with_nothing_unasked() {
     s.write(s.local(), 0, 2000);
     let (asked, result) = s.run(Answer::No);
     assert!(matches!(asked, Some(Question::Restored { .. })));
-    assert!(matches!(result, Err(Error::Stopped(_))));
+    assert!(matches!(result, Err(Error::Stopped)));
     assert_eq!(content(s.remote()), (2, 1000));
     let (_, result) = s.run(Answer::KeepRemote);
     assert_eq!(result.unwrap(), Outcome::Downloaded);
@@ -185,7 +185,7 @@ fn asks_when_both_sides_have_changed() {
         s.write(s.remote(), 4, remote_time);
         let (asked, result) = s.run(Answer::No);
         assert!(matches!(asked, Some(Question::Conflict { .. })));
-        assert!(matches!(result, Err(Error::Stopped(_))));
+        assert!(matches!(result, Err(Error::Stopped)));
         assert_eq!(content(s.local()), (2, 1000));
         assert_eq!(content(s.remote()), (4, remote_time));
         assert!(!s.backup().exists());
@@ -212,7 +212,7 @@ fn asks_when_an_old_file_was_restored() {
         s.write(s.local(), 1, 500);
         let (asked, result) = s.run(Answer::No);
         assert!(matches!(asked, Some(Question::Restored { .. })));
-        assert!(matches!(result, Err(Error::Stopped(_))));
+        assert!(matches!(result, Err(Error::Stopped)));
         assert_eq!(content(s.remote()), (2, 1000));
 
         let (_, result) = s.run(answer);
@@ -245,7 +245,7 @@ fn asks_before_taking_a_file_it_cannot_open() {
     let (asked, result) = s.run(Answer::No);
     let expected = |q| matches!(q, Question::NewerFormat { local_changed, .. } if !local_changed);
     assert!(asked.is_some_and(expected));
-    assert!(matches!(result, Err(Error::Stopped(_))));
+    assert!(matches!(result, Err(Error::Stopped)));
     assert_eq!(content(s.local()), (2, 1000));
     let (_, result) = s.run(Answer::Yes);
     assert_eq!(result.unwrap(), Outcome::Downloaded);

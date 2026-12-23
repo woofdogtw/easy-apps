@@ -91,9 +91,23 @@ fn folder(variable: &str) -> Option<PathBuf> {
         .filter(|p| p.is_absolute())
 }
 
+/// The colors of the program.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Appearance {
+    /// Those of the system, also when they change.
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
+    /// The language of the texts, such as `zh-TW`. Empty for the one of the system.
+    pub language: String,
+    pub appearance: Appearance,
     /// Whether the dialog stays open for another transaction after saving.
     pub keep_adding: bool,
     /// The same for the dialog that creates transaction types.
@@ -104,6 +118,8 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            language: String::new(),
+            appearance: Appearance::System,
             keep_adding: true,
             keep_adding_types: true,
             sync: Config::default(),

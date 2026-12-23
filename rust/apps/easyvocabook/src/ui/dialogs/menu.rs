@@ -1,19 +1,20 @@
-//! The menu on the left, and the About dialog.
+//! The menu on the left, and the panel on the right that tells about the program.
 
-use super::{Form, Work, frame, options};
+use super::{look, options};
 use crate::ui::{app::AppView, assets::logo, bar::icon};
 use gpui_kit::{
-    Context, FontWeight, IntoElement, ParentElement as _, Render, Styled as _, Window,
+    AppContext as _, Context, FontWeight, IntoElement, ParentElement as _, Render, Styled as _,
+    Window,
     component::{
         Placement, WindowExt as _,
-        button::{Button, ButtonVariant, ButtonVariants as _},
+        button::{Button, ButtonVariants as _},
         h_flex, v_flex,
     },
     div, px,
 };
 use rust_i18n::t;
 
-const WEBSITE: &str = "https://github.com/woofdogtw/easyvocabook";
+const WEBSITE: &str = "https://woofdogtw.github.io/easy-apps/";
 const AUTHOR: &str = "Chien-Hong Chan";
 const MAIL: &str = "woofdogtw@hotmail.com";
 
@@ -35,48 +36,36 @@ pub fn open(window: &mut Window, cx: &mut Context<AppView>) {
                 let _ = app.update(cx, |app, cx| options::open(app, window, cx));
             }
         });
+        let look = item("menu-look", "palette", t!("app.look").into_owned()).on_click({
+            let app = app.clone();
+            move |_, window, cx| {
+                window.close_sheet(cx);
+                let _ = app.update(cx, |_, cx| look::open(window, cx));
+            }
+        });
         let about = item("menu-about", "info", t!("app.about").into_owned()).on_click(
             move |_, window, cx| {
                 window.close_sheet(cx);
-                let _ = app.update(cx, |_, cx| {
-                    let work = Work::new(cx);
-                    super::show(window, cx, |_, _| About { work });
+                let view = cx.new(|_| About);
+                window.open_sheet_at(Placement::Right, cx, move |sheet, _, _| {
+                    sheet
+                        .size(px(350.))
+                        .title(t!("app.about").into_owned())
+                        .child(view.clone())
                 });
             },
         );
         sheet
             .size(px(260.))
             .title(t!("app.name").into_owned())
-            .child(v_flex().gap_1().child(sync).child(about))
+            .child(v_flex().gap_1().child(sync).child(look).child(about))
     });
 }
 
-struct About {
-    work: Work,
-}
-
-impl Form for About {
-    fn work(&self) -> &Work {
-        &self.work
-    }
-
-    fn work_mut(&mut self) -> &mut Work {
-        &mut self.work
-    }
-
-    fn title(&self) -> String {
-        t!("app.about").into_owned()
-    }
-
-    fn button(&self) -> Option<(String, ButtonVariant)> {
-        None
-    }
-
-    fn submit(&mut self, _: &mut Window, _: &mut Context<Self>) {}
-}
+struct About;
 
 impl Render for About {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let name = t!("app.name");
         let version = t!("app.version", version = env!("CARGO_PKG_VERSION"));
         let website = Button::new("website")
@@ -93,20 +82,15 @@ impl Render for About {
         let copyright = v_flex()
             .child(version.into_owned())
             .child(format!("Copyright \u{a9} 2026 {AUTHOR}"));
-        let text = v_flex()
-            .flex_1()
-            .min_w_0()
+        v_flex()
+            .w_full()
             .gap_2()
+            .pb_4()
+            .child(logo(64., window))
             .child(title.child(name.clone().into_owned()))
             .child(copyright)
             .child(t!("app.about_text", name = name).into_owned())
             .child(h_flex().child(website))
-            .child(h_flex().child(mail));
-        let content = h_flex()
-            .items_start()
-            .gap_4()
-            .child(logo(64., window))
-            .child(text);
-        frame(self, vec![content.into_any_element()], cx)
+            .child(h_flex().child(mail))
     }
 }

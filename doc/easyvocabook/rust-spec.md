@@ -448,10 +448,9 @@ rust/apps/easyvocabook/
 │   │   ├── list.rs       清單的排序、分組、比對、搜尋和標籤（第 7 章）
 │   │   ├── stats.rs      統計（第 9 章）
 │   │   └── merge.rs      合併兩份單字本（第 10 章）
-│   ├── sync/        同步。傳輸的部分和另外兩個 app 相同；比較和合併交給 `vocab/merge.rs`
+│   ├── sync/        同步的方向判斷和步驟；比較和合併交給 `vocab/merge.rs`，傳輸在共用的 `rust/crates/sync`
 │   ├── ui/          畫面
-│   ├── settings.rs  檔案位置和設定
-│   └── store.rs     JSON 檔的讀寫
+│   └── settings.rs  檔案位置和設定
 ├── tests/  locales/  images/  linux/  windows/  oauth/
 ```
 

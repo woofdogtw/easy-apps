@@ -1,5 +1,5 @@
 use easycashaccount::{
-    settings::{Paths, Settings},
+    settings::{Appearance, Paths, Settings},
     sync::{Config, Method, config::Sftp, secret::Place},
 };
 use std::fs;
@@ -12,6 +12,8 @@ fn settings_survive_a_restart_and_damage() {
     assert_eq!(
         Settings::load(&paths),
         Settings {
+            language: String::new(),
+            appearance: Appearance::System,
             keep_adding: true,
             keep_adding_types: true,
             sync: Config::default(),
@@ -19,6 +21,8 @@ fn settings_survive_a_restart_and_damage() {
     );
 
     let changed = Settings {
+        language: "zh-TW".into(),
+        appearance: Appearance::Dark,
         keep_adding: false,
         keep_adding_types: true,
         sync: Config {
