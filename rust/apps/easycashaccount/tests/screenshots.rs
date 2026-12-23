@@ -18,6 +18,7 @@ mod shots {
     use super::common::{Fixture, cloud::Cloud, transactions};
     use easycashaccount::{
         ledger::db,
+        settings::Appearance,
         sync::{Config, Method, config::Ftp, secret::Place},
         ui::{self, AppView, Command},
     };
@@ -66,6 +67,10 @@ mod shots {
                 current_headless_renderer,
             );
             let paths = fixture.paths.clone();
+            let appearance = match mode {
+                ThemeMode::Dark => Appearance::Dark,
+                ThemeMode::Light => Appearance::Light,
+            };
             let opening = cx.update(|cx| {
                 ui::init(Some(language), cx);
                 cx.set_reduce_motion(true);
@@ -78,10 +83,12 @@ mod shots {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
                 };
-                gpui_kit::open_window(options, cx, |window, cx| {
+                gpui_kit::open_window(options, cx, move |window, cx| {
                     cx.new(|cx| {
                         let mut app = AppView::new(paths, window, cx);
                         app.secrets = app.secrets.without_system();
+                        // Otherwise the colors would follow the system.
+                        app.settings.appearance = appearance;
                         app
                     })
                 })
@@ -276,7 +283,11 @@ mod shots {
         s.command(Command::Total).shot("total").back();
         s.command(Command::Percent).shot("percent").back();
         s.click("menu").shot("sheet");
-        s.click("menu-about").shot("about");
+        s.click("menu-about").shot("about").key("escape");
+        s.click("menu")
+            .click("menu-look")
+            .shot("look")
+            .key("escape");
         for (name, size, language, mode) in [
             ("sync", wide, "zh-TW", ThemeMode::Light),
             ("sync-dark", (420., 700.), "en", ThemeMode::Dark),

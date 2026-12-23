@@ -28,6 +28,10 @@ app:
     en: "About"
     zh-TW: "關於"
     zh-CN: "关于"
+  look:
+    en: "Language and Theme"
+    zh-TW: "語言和主題"
+    zh-CN: "语言和主题"
   version:
     en: "Version: %{version}"
     zh-TW: "版本：%{version}"
@@ -2079,3 +2083,36 @@ quiz:
     en: "None of these words has a paired verb. Fill it in, or choose other questions."
     zh-TW: "這些單字都沒有填對應動詞。可以在單字的「對應動詞」填寫，或改選其他題目。"
     zh-CN: "这些单词都没有填对应动词。可以在单词的“对应动词”填写，或改选其他题目。"
+look:
+  language:
+    en: "Language"
+    zh-TW: "語言"
+    zh-CN: "语言"
+  appearance:
+    en: "Theme"
+    zh-TW: "主題"
+    zh-CN: "主题"
+  system:
+    en: "Same as the system"
+    zh-TW: "跟隨系統"
+    zh-CN: "跟随系统"
+  light:
+    en: "Light"
+    zh-TW: "淺色"
+    zh-CN: "浅色"
+  dark:
+    en: "Dark"
+    zh-TW: "深色"
+    zh-CN: "深色"
+  english:
+    en: "English"
+    zh-TW: "English"
+    zh-CN: "English"
+  simplified_chinese:
+    en: "简体中文"
+    zh-TW: "简体中文"
+    zh-CN: "简体中文"
+  traditional_chinese:
+    en: "繁體中文"
+    zh-TW: "繁體中文"
+    zh-CN: "繁體中文"

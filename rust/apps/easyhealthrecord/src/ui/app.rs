@@ -13,7 +13,7 @@ use super::{
 };
 use crate::{
     health::{Access, Date, Kind},
-    settings::{Paths, Settings},
+    settings::{Appearance, Paths, Settings},
     sync::secret::Secrets,
 };
 use gpui_kit::{
@@ -30,6 +30,7 @@ use gpui_kit::{
     prelude::FluentBuilder as _,
     px,
 };
+use gpui_kit::{Subscription, component::Theme};
 use rust_i18n::t;
 use std::ops::RangeInclusive;
 
@@ -48,6 +49,8 @@ pub struct AppView {
     /// The width of the pane on the right.
     pub room: f32,
     pub focus: FocusHandle,
+    /// Follows the colors of the system when the user has chosen that.
+    _appearance: Subscription,
 }
 
 impl Focusable for AppView {
@@ -68,6 +71,11 @@ impl AppView {
             wide: true,
             room: 0.,
             focus: cx.focus_handle(),
+            _appearance: cx.observe_window_appearance(window, |app, window, cx| {
+                if app.settings.appearance == Appearance::System {
+                    Theme::sync_system_appearance(Some(window), cx);
+                }
+            }),
         };
         window.focus(&app.focus, cx);
         // Whatever had the focus is gone, for example the button of a menu. Without a focus the
@@ -87,6 +95,11 @@ impl AppView {
 
     pub fn expand(&mut self, bar: Option<Bar>, cx: &mut Context<Self>) {
         self.expanded = bar;
+        cx.notify();
+    }
+
+    /// Nothing keeps a text of its own: they are looked up whenever they are drawn.
+    pub fn relabel(&mut self, _: &mut Window, cx: &mut Context<Self>) {
         cx.notify();
     }
 

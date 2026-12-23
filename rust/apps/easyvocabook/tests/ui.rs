@@ -8,7 +8,7 @@ use common::{
     id, run_sql, words,
 };
 use easyvocabook::{
-    settings::Settings,
+    settings::{Appearance, Settings},
     sync::{
         Config, Method,
         config::{Ftp, Tls},
@@ -25,7 +25,7 @@ use easyvocabook::{
 use gpui_kit::{
     AnyWindowHandle, App, AppContext as _, ElementId, Entity, MouseButton, TestAppContext, Window,
     base::Root,
-    component::WindowExt as _,
+    component::{ActiveTheme as _, WindowExt as _},
     point, px, size,
     test::{ElementSnapshot, TestEventExt as _, TestQueryExt as _, TestWindowExt as _},
 };
@@ -161,6 +161,10 @@ impl<'a> Ui<'a> {
 
     fn has_dialog(&mut self) -> bool {
         self.window(|window, cx| window.has_active_dialog(cx))
+    }
+
+    fn has_sheet(&mut self) -> bool {
+        self.window(|window, cx| window.has_active_sheet(cx))
     }
 
     fn title(&mut self) -> String {
@@ -875,8 +879,28 @@ fn tells_about_the_program(cx: &mut TestAppContext) {
     assert!(ui.has_text("About"));
     assert!(ui.find("mail").is_some());
     assert!(ui.find("website").is_some());
-    ui.click("dialog-cancel");
-    assert!(!ui.has_dialog());
+    ui.press("escape");
+    assert!(!ui.has_sheet());
+}
+
+#[gpui_kit::test]
+fn changes_the_theme(cx: &mut TestAppContext) {
+    // The language is tried in tests/language.rs, since it belongs to the whole process.
+    let mut ui = Ui::new(WIDE, Fixture::sample(), cx);
+    let is_dark = |ui: &mut Ui| ui.window(|_, cx| cx.theme().mode.is_dark());
+    ui.click("menu").click("menu-look");
+    assert!(ui.has_text("Language and Theme"));
+    ui.click("look-appearance-2");
+    assert_eq!(
+        Settings::load(&ui.fixture.paths).appearance,
+        Appearance::Dark
+    );
+    assert!(is_dark(&mut ui));
+    ui.click("look-appearance-1");
+    assert!(!is_dark(&mut ui));
+
+    ui.press("escape");
+    assert!(!ui.has_sheet());
 }
 
 #[gpui_kit::test]

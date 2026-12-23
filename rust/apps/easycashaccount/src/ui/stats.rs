@@ -54,7 +54,21 @@ enum View {
     },
 }
 
+/// Puts the types in the order of the current language, for example by strokes in Chinese.
+fn sort_types(rows: &mut [(Option<String>, Sums)]) {
+    let mut names: Vec<_> = rows.iter().filter_map(|(name, _)| name.clone()).collect();
+    text::sort(&mut names);
+    rows.sort_by_key(|(name, _)| name.as_ref().map(|n| names.iter().position(|x| x == n)));
+}
+
 impl StatsPage {
+    /// Call when the language has changed.
+    pub fn sort(&mut self) {
+        if let View::Budget { rows, .. } = &mut self.view {
+            sort_types(&mut rows[1..]);
+        }
+    }
+
     fn new(view: View) -> Self {
         Self {
             view,
@@ -63,12 +77,10 @@ impl StatsPage {
     }
 
     pub fn budget(content: &Content) -> Self {
-        let mut types = stats::by_type(content.shown());
-        let mut names: Vec<_> = types.iter().map(|(name, _)| name.clone()).collect();
-        text::sort(&mut names);
-        types.sort_by_key(|(name, _)| names.iter().position(|n| n == name));
+        let types = stats::by_type(content.shown());
         let mut rows = vec![(None, *content.sums())];
         rows.extend(types.into_iter().map(|(name, sums)| (Some(name), sums)));
+        sort_types(&mut rows[1..]);
         let end = content.range().map(|r| *r.end());
         Self::new(View::Budget {
             rows,

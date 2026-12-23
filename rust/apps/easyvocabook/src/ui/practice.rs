@@ -8,7 +8,7 @@ use super::{
     dialogs::notify_error,
     font::Native as _,
     list::lead,
-    text,
+    text::{self, Title},
 };
 use crate::vocab::{
     Answer, Cancel, Database, Date, Entry, Language, Outcome, PAIR, Result, Transitivity, Word,
@@ -51,7 +51,7 @@ enum Stage {
 pub struct QuizPage {
     /// The numbers of the words to ask. `None` for all.
     pub scope: Option<HashSet<i64>>,
-    pub title: String,
+    pub title: Title,
     round: Round,
     pub question: Option<Question>,
     stage: Stage,
@@ -78,7 +78,7 @@ fn random() -> f64 {
 impl QuizPage {
     pub fn new(
         scope: Option<HashSet<i64>>,
-        title: String,
+        title: Title,
         window: &mut Window,
         cx: &mut Context<AppView>,
     ) -> Self {

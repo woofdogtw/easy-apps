@@ -1,5 +1,5 @@
 use easyvocabook::{
-    settings::{Paths, Settings},
+    settings::{Appearance, Paths, Settings},
     sync::{Config, Method, config::Sftp, secret::Place},
     vocab::quiz::Kinds,
 };
@@ -13,6 +13,8 @@ fn settings_survive_a_restart_and_damage() {
     assert_eq!(Settings::load(&paths), Settings::default());
 
     let changed = Settings {
+        language: "zh-TW".into(),
+        appearance: Appearance::Dark,
         sync: Config {
             method: Method::Sftp,
             sftp: Sftp {

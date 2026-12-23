@@ -14,7 +14,7 @@ use super::{
 };
 use crate::{
     ledger::{Access, Date},
-    settings::{Paths, Settings},
+    settings::{Appearance, Paths, Settings},
     sync::secret::Secrets,
 };
 use gpui_kit::{
@@ -31,6 +31,7 @@ use gpui_kit::{
     prelude::FluentBuilder as _,
     px,
 };
+use gpui_kit::{Subscription, component::Theme};
 use rust_i18n::t;
 use std::ops::RangeInclusive;
 
@@ -47,6 +48,8 @@ pub struct AppView {
     expanded: Option<Bar>,
     pub wide: bool,
     pub focus: FocusHandle,
+    /// Follows the colors of the system when the user has chosen that.
+    _appearance: Subscription,
 }
 
 impl Focusable for AppView {
@@ -66,6 +69,11 @@ impl AppView {
             expanded: None,
             wide: true,
             focus: cx.focus_handle(),
+            _appearance: cx.observe_window_appearance(window, |app, window, cx| {
+                if app.settings.appearance == Appearance::System {
+                    Theme::sync_system_appearance(Some(window), cx);
+                }
+            }),
         };
         window.focus(&app.focus, cx);
         // Whatever had the focus is gone, for example the button of a menu. Without a focus the
@@ -85,6 +93,20 @@ impl AppView {
 
     pub fn expand(&mut self, bar: Option<Bar>, cx: &mut Context<Self>) {
         self.expanded = bar;
+        cx.notify();
+    }
+
+    /// Puts what was made in the old language in the order of the new one. The texts themselves
+    /// are looked up whenever they are drawn.
+    pub fn relabel(&mut self, _: &mut Window, cx: &mut Context<Self>) {
+        if let Some(book) = &mut self.book {
+            text::sort(&mut book.types);
+            for page in &mut book.pages {
+                if let Page::Stats(page) = page {
+                    page.sort();
+                }
+            }
+        }
         cx.notify();
     }
 

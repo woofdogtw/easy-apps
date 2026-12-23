@@ -12,6 +12,34 @@ use jiff::{Timestamp, tz::TimeZone};
 use rusqlite::ErrorCode;
 use rust_i18n::t;
 
+/// The title of a page. It is put into words whenever it is drawn, so it follows the language.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub enum Title {
+    /// The page has none of its own.
+    #[default]
+    None,
+    /// The words of the search with this number.
+    Found(usize),
+    /// The words with this tag.
+    Tag(String),
+    /// The words that the statistics find the hardest.
+    Weakest,
+    /// A practice of these words.
+    Practice(Box<Title>),
+}
+
+impl Title {
+    pub fn text(&self) -> String {
+        match self {
+            Self::None => String::new(),
+            Self::Found(number) => t!("title.found", number = number).into_owned(),
+            Self::Tag(tag) => t!("title.tag", tag = tag).into_owned(),
+            Self::Weakest => t!("stats.weakest").into_owned(),
+            Self::Practice(words) => t!("title.practice", title = words.text()).into_owned(),
+        }
+    }
+}
+
 /// Picks the closest of the languages this program has.
 pub fn language(system: Option<&str>) -> &'static str {
     let system = system.unwrap_or_default().replace('_', "-").to_lowercase();
