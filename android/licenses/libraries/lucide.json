@@ -1,0 +1,19 @@
+{
+  "uniqueId": "lucide-icons:lucide",
+  "developers": [
+    {
+      "name": "Lucide Icons and Contributors",
+      "organisationUrl": "https://lucide.dev"
+    }
+  ],
+  "artifactVersion": "",
+  "description": "The icons of the commands and lists, converted to Android vector drawables.",
+  "name": "Lucide",
+  "website": "https://lucide.dev",
+  "scm": {
+    "url": "https://github.com/lucide-icons/lucide"
+  },
+  "licenses": [
+    "lucide"
+  ]
+}

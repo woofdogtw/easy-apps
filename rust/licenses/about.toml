@@ -1,0 +1,25 @@
+# The settings of cargo-about for tools/licenses.py.
+
+# The licenses that may be shown, in the order of choice: a crate under "MIT OR Apache-2.0" shows
+# the short MIT text. A crate under any other license stops tools/licenses.py, so that someone
+# checks what that license asks for before it is added here.
+accepted = [
+    "MIT",
+    "ISC",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Zlib",
+    "0BSD",
+    "BSL-1.0",
+    "Unicode-3.0",
+    "CC0-1.0",
+    "Apache-2.0",
+    # Only files of the crate itself, unchanged: the list tells where their source is.
+    "MPL-2.0",
+]
+targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
+# Only what goes into the programs.
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+# Our own crates.
+private = { ignore = true }

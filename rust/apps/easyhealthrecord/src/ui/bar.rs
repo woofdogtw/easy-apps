@@ -1,6 +1,6 @@
 //! The commands, and the bar at the bottom of each pane that offers them.
 
-use super::{Statistics, app::AppView, text::text};
+use super::{ChooseRange, Statistics, app::AppView, text::text};
 use gpui_kit::{
     Action, Anchor, AnyElement, Context, IntoElement, ParentElement as _, SharedString,
     Styled as _,
@@ -118,6 +118,7 @@ impl Command {
 /// The menu shows the key of this.
 fn action(command: Command) -> Option<Box<dyn Action>> {
     match command {
+        Command::Range => Some(Box::new(ChooseRange)),
         Command::Stats => Some(Box::new(Statistics)),
         _ => None,
     }

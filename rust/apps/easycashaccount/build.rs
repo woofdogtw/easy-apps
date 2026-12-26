@@ -5,9 +5,10 @@
 #[allow(dead_code, reason = "this only hides, the program reveals")]
 mod veil;
 
-use std::{env, fs, path::Path};
+use std::{env, fs, io::Write as _, path::Path};
 
 use embed_resource::ParamsIncludeDirs;
+use flate2::{Compression, write::GzEncoder};
 
 const FILE: &str = "oauth/clients.env";
 const NAMES: [&str; 3] = [
@@ -19,6 +20,19 @@ const NAMES: [&str; 3] = [
 fn main() {
     hide_clients();
     add_resources();
+    pack_licenses();
+}
+
+/// The licenses that About shows, see `../../licenses/README.md`. Packed, they take a twentieth of
+/// the room.
+fn pack_licenses() {
+    const LICENSES: &str = "../../licenses/licenses.json";
+    println!("cargo:rerun-if-changed={LICENSES}");
+    let json = fs::read(LICENSES).unwrap();
+    let out = Path::new(&env::var("OUT_DIR").unwrap()).join("licenses.json.gz");
+    let mut packed = GzEncoder::new(fs::File::create(out).unwrap(), Compression::best());
+    packed.write_all(&json).unwrap();
+    packed.finish().unwrap();
 }
 
 /// Does nothing when the target is not Windows.

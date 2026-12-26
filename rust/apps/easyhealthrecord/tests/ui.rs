@@ -521,6 +521,9 @@ fn the_range_applies_to_every_kind(cx: &mut TestAppContext) {
     ui.click("clear-range").press("ctrl-1");
     assert!(ui.find(row(119)).is_some());
     assert!(ui.find("clear-range").is_none());
+    ui.press("ctrl-r");
+    assert!(ui.has_dialog(), "the key opens it too");
+    ui.press("escape");
 }
 
 #[gpui_kit::test]

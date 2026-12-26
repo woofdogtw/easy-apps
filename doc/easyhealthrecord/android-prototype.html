@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>簡易健康紀錄簿 · Android（Jetpack Compose）互動原型</title>
+<style>
+/* ===== 外殼（討論用，不是 app 的一部分） ===== */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{--sh:#e3e7ec;--shp:#f3f5f8;--shl:#c8cfd8;--sht:#1d2733;--shm:#5b6878;--pin:#b45309;
+ background:var(--sh);color:var(--sht);display:flex;flex-direction:column;
+ font:14px/1.5 "Segoe UI","Microsoft JhengHei UI","Noto Sans TC",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 14px;background:var(--shp);border-bottom:1px solid var(--shl)}
+.bar h1{font-size:15px;margin:0 auto 0 0;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--shl);border-radius:6px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:4px 11px}
+.seg button+button{border-left:1px solid var(--shl)}
+.seg button[aria-pressed=true]{background:var(--sht);color:#fff}
+.work{flex:1;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr) 320px}
+.side{background:var(--shp);overflow:auto;padding:10px;border-right:1px solid var(--shl)}
+.side.r{border:0;border-left:1px solid var(--shl);display:flex;flex-direction:column;overflow:hidden;padding:0}
+.side h2{font-size:12px;color:var(--shm);margin:12px 6px 4px;font-weight:600}
+.side h2:first-child{margin-top:2px}
+.case{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 8px;border-radius:5px}
+.case:hover{background:#e4e9ef}
+.case[aria-current=true]{background:var(--sht);color:#fff}
+.stage{overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px;min-width:0;align-items:flex-start}
+.hint{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;max-width:1000px}
+.hint b{font-weight:600;color:var(--shm)}
+.hint .ask{color:var(--pin)}.hint .dec{color:#166534}
+.tabs2{display:flex;border-bottom:1px solid var(--shl);flex:none}
+.tabs2 button{flex:1;border:0;background:none;padding:9px;border-bottom:2px solid transparent}
+.tabs2 button[aria-selected=true]{border-color:var(--sht);font-weight:600}
+.notes{overflow:auto;flex:1;padding:10px 12px}
+.note{padding:8px 6px;border-bottom:1px solid var(--shl)}
+.note h3{margin:0 0 3px;font-size:14px;display:flex;gap:7px;align-items:center}
+.num{background:var(--pin);color:#fff;border-radius:9px;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;display:inline-block}
+.note dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:13px}
+.note dt{color:var(--shm)}.note dd{margin:0;overflow-wrap:anywhere}
+.lg{font-size:13px;padding:6px 4px;border-bottom:1px solid var(--shl)}
+.lg b{font-weight:600}.lg div{color:var(--shm)}
+@media(max-width:1200px){.work{grid-template-columns:190px minmax(0,1fr)}.side.r{grid-column:1/-1;border-left:0;border-top:1px solid var(--shl);height:300px}}
+
+/* ===== 裝置外框 ===== */
+.dev{position:relative;flex:none;background:#111;border:10px solid #111;border-radius:30px;box-shadow:0 14px 44px #0a14203d}
+.dev.phone{width:380px;height:800px}
+.dev.tablet{width:960px;height:640px;border-radius:24px}
+
+/* ===== app 畫面：色票和桌面版相同（gpui-component 的 Default Light / Dark） ===== */
+.scr{--bg:#fff;--fg:#0a0a0a;--bd:#e5e5e5;--mut:#f5f5f5;--mfg:#737373;--acc:#f5f5f5;--pri:#171717;--prifg:#fafafa;
+ --act:#bfdbfe66;--tb:#f8f8f8;--dan:#dc2626;--ok:#16a34a;--blue:#2563eb;--warn:#a16207;--ov:#00000040;--bar:#171717;--inb:#d4d4d4;--sha:0 10px 34px #0003;
+ position:absolute;inset:0;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);
+ font:15px/1.45 Roboto,"Noto Sans TC","Microsoft JhengHei UI",system-ui,sans-serif}
+.dev.tablet .scr{border-radius:14px}
+.scr.dark{--bg:#0a0a0a;--fg:#fafafa;--bd:#262626;--mut:#1c1c1c;--mfg:#a3a3a3;--acc:#262626;--pri:#fafafa;--prifg:#171717;
+ --act:#1e40af66;--tb:#141414;--dan:#f87171;--ok:#4ade80;--blue:#60a5fa;--warn:#facc15;--ov:#000a;--bar:#f5f5f5;--inb:#404040;--sha:0 10px 34px #000c;color-scheme:dark}
+.scr .ic{width:20px;height:20px}
+.sb{height:26px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:12px;background:var(--tb)}
+.nb{height:30px;flex:none;display:flex;justify-content:space-around;align-items:center;background:var(--tb);color:var(--mfg)}
+.nb button{border:0;background:none;width:60px;height:28px;font-size:15px;color:inherit}
+.app{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.top{height:54px;flex:none;display:flex;align-items:center;gap:2px;padding:0 4px;background:var(--tb);border-bottom:1px solid var(--bd)}
+.top h2{font-size:19px;font-weight:500;margin:0 0 0 6px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:46px;height:46px;flex:none;border:0;background:none;border-radius:50%;display:grid;place-items:center}
+.ib:active{background:var(--acc)}
+.body{flex:1;min-height:0;display:flex;position:relative;z-index:0}
+.top{position:relative;z-index:0}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.col.l{flex:none;width:300px;border-right:1px solid var(--bd)}
+.scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.cmd{display:flex;align-items:flex-start;justify-content:flex-end;flex:none;border-top:1px solid var(--bd);background:var(--tb);min-height:56px;padding:0 2px}
+.cmd button{border:0;background:none;width:58px;display:flex;flex-direction:column;align-items:center;padding:16px 0 0;min-height:56px;border-radius:6px}
+.cmd button:active{background:var(--acc)}
+.cmd button span{font-size:11px;display:none;margin-top:4px;line-height:1.2;text-align:center}
+.cmd.open button span{display:block}.cmd.open button{padding-bottom:8px}
+.cmd button.off,.pop button.off{opacity:.36}
+.cmd .sum{margin-right:auto;align-self:center;font-size:12px;color:var(--mfg);padding-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row{display:flex;gap:12px;padding:10px 16px;border-bottom:1px solid var(--bd);user-select:none;-webkit-user-select:none;cursor:pointer;align-items:center}
+.row:active{background:var(--acc)}.row.sel{background:var(--act)}
+.row .main{flex:1;min-width:0}
+.t1{display:flex;gap:8px;align-items:center}
+.t1 b{font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+.t3{font-size:13px;color:var(--mfg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mut{color:var(--mfg)}.warn{color:var(--warn)}
+.m{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.inc{color:var(--ok)}.neg{color:var(--dan)}.bud{color:var(--mfg)}
+.chip{font-size:11px;border:1px solid var(--bd);border-radius:10px;padding:0 7px;color:var(--mfg);flex:none}
+.mon{position:sticky;top:0;z-index:1;background:var(--mut);padding:7px 16px;font-size:13px;display:flex;gap:10px;align-items:center;cursor:pointer;color:var(--mfg);border-bottom:1px solid var(--bd)}
+.mon b{color:var(--fg);font-weight:600;margin-right:auto}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px}
+.months button{border:1px solid var(--bd);background:var(--mut);border-radius:8px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.months button small{color:var(--mfg);font-size:12px}
+.months h4{grid-column:1/-1;margin:6px 0 0;font-weight:500;color:var(--mfg)}
+.piv{display:flex;gap:22px;padding:4px 16px 0;flex:none;border-bottom:1px solid var(--bd)}
+.piv button{border:0;background:none;font-size:20px;padding:2px 0 6px;color:var(--mfg);border-bottom:2px solid transparent}
+.piv button[aria-selected=true]{color:var(--fg);border-color:var(--fg)}
+.piv.sm button{font-size:16px}
+.ban{display:flex;gap:10px;align-items:center;padding:8px 8px 8px 16px;background:var(--mut);font-size:13px;flex:none;border-bottom:1px solid var(--bd)}
+.empty{flex:1;padding:40px 28px;text-align:center;color:var(--mfg);display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty .big .ic{width:40px;height:40px}
+.cover{position:absolute;inset:0;background:var(--ov);z-index:20;display:flex}
+.cover.c{align-items:center;justify-content:center}
+.drawer{width:290px;max-width:84%;height:100%;background:var(--bg);box-shadow:var(--sha);display:flex;flex-direction:column}
+.drawer .hd{display:flex;gap:14px;align-items:center;padding:22px 18px;border-bottom:1px solid var(--bd)}
+.drawer .hd .ic{width:34px;height:34px}
+.nav{display:flex;gap:18px;align-items:center;width:100%;border:0;background:none;padding:15px 20px;text-align:left;font-size:16px}
+.nav:active{background:var(--acc)}
+.panel{margin-left:auto;width:100%;max-width:390px;height:100%;background:var(--bg);box-shadow:var(--sha);display:flex;flex-direction:column}
+.panel .hd{height:54px;flex:none;display:flex;align-items:center;padding:0 4px 0 18px;border-bottom:1px solid var(--bd)}
+.panel .hd h3{flex:1;margin:0;font-size:19px;font-weight:500}
+.panel .bd{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.panel .bd>*{flex:none}
+.panel h4{margin:6px 0 0;font-size:14px;font-weight:600}
+.alert{background:var(--bg);border-radius:14px;width:min(340px,88%);max-height:86%;display:flex;flex-direction:column;padding:22px 22px 10px;box-shadow:var(--sha)}
+.alert h3{margin:0 0 12px;font-size:19px;font-weight:500}
+.alert .abody{overflow:auto;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.acts{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px;margin-top:14px}
+.acts.v{flex-direction:column;align-items:flex-end}
+.full{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:1}
+.dev.tablet .full{position:relative;inset:auto;width:520px;max-height:92%;border-radius:14px;overflow:hidden;box-shadow:var(--sha)}
+.fbody{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:16px}
+.fbody>*{flex:none}
+.foot{display:flex;gap:10px;padding:10px 16px 14px;border-top:1px solid var(--bd);flex:none;background:var(--bg)}.foot .btn{flex:1}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:15px}.dl dt{color:var(--mfg)}.dl dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tb{border:0;background:none;padding:9px 12px;border-radius:20px;font-weight:600;color:var(--blue)}
+.tb:disabled{opacity:.36;cursor:default}.tb.x{color:var(--dan)}
+.btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;border:1px solid var(--inb);background:var(--bg);border-radius:8px;height:44px;padding:0 16px}
+.btn.p{background:var(--pri);color:var(--prifg);border-color:var(--pri)}
+.btn:disabled{opacity:.4;cursor:default}
+.fl{display:flex;flex-direction:column;gap:5px}
+.fl>span:first-child{font-size:13px;color:var(--mfg)}
+.in{height:46px;border:1px solid var(--inb);border-radius:8px;padding:0 12px;background:var(--bg);width:100%}
+.in.ta{height:auto;padding:10px 12px;resize:none}
+.in.bad{border-color:var(--dan)}.in:disabled{opacity:.7}
+.err{color:var(--dan);font-size:13px}
+.kseg{display:flex;border:1px solid var(--inb);border-radius:8px;overflow:hidden}
+.kseg button{flex:1;border:0;background:none;height:44px}
+.kseg button+button{border-left:1px solid var(--inb)}
+.kseg button[aria-pressed=true]{background:var(--pri);color:var(--prifg)}
+.ck{display:flex;gap:10px;align-items:center;min-height:40px}
+.ck input{width:20px;height:20px;margin:0;accent-color:var(--pri)}
+.cb{width:22px;height:22px;flex:none;border:2px solid var(--mfg);border-radius:4px;display:grid;place-items:center}
+.cb.on{background:var(--pri);border-color:var(--pri);color:var(--prifg)}.cb .ic{width:16px;height:16px}
+.grp{display:flex;flex-direction:column;gap:12px;padding-top:6px;border-top:1px solid var(--bd)}
+.pop{position:absolute;z-index:22;background:var(--bg);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--sha);min-width:200px;padding:6px 0}
+.pop button{display:flex;gap:14px;align-items:center;width:100%;border:0;background:none;padding:12px 18px;text-align:left}
+.pop button:active{background:var(--acc)}
+.kb{flex:none;background:var(--mut);border-top:1px solid var(--bd);padding:6px 4px 8px;display:flex;flex-direction:column;gap:6px;user-select:none}
+.kb .cand{display:flex;gap:4px;overflow:hidden;border-bottom:1px solid var(--bd);padding:0 4px 6px}
+.kb .cand button{border:0;background:none;padding:4px 10px;font-size:15px}
+.kb .kr{display:flex;gap:5px;justify-content:center}
+.kb .k{flex:1;max-width:44px;height:40px;border:0;border-radius:6px;background:var(--bg);box-shadow:0 1px 0 var(--inb);font-size:16px;display:grid;place-items:center;padding:0}
+.kb.pad .k{max-width:none;height:46px;font-size:20px}
+.kb .k.w{max-width:none;flex:2}.kb .k.sp{max-width:none;flex:5}.kb .k.go{background:var(--pri);color:var(--prifg);font-size:14px;max-width:none;flex:2}
+.dev.tablet .kb .k{max-width:72px}.dev.tablet .kb.pad{padding-left:25%;padding-right:25%}
+.snack{position:absolute;left:12px;right:12px;bottom:66px;z-index:30;background:var(--bar);color:var(--bg);border-radius:8px;padding:13px 16px;box-shadow:var(--sha);font-size:14px}
+.dev.tablet .snack{left:auto;right:16px;width:420px}
+.spin{width:36px;height:36px;border:4px solid var(--bd);border-top-color:var(--fg);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.dt{border-collapse:collapse;width:100%;font-size:14px}
+.dt th{position:sticky;top:0;z-index:2;background:var(--tb);text-align:left;font-weight:500;color:var(--mfg);padding:8px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.dt td{padding:8px 12px;border-bottom:1px solid var(--bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.dt tr.tr{cursor:pointer;user-select:none}.dt tr.tr:active td{background:var(--acc)}.dt tr.sel td{background:var(--act)}
+.row.gr{display:grid;grid-template-columns:96px 64px 48px 92px minmax(0,1fr) 120px;gap:12px;font-size:14px;padding:9px 16px}
+.gr>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:96px 64px 48px 92px minmax(0,1fr) 120px;gap:12px;background:var(--tb);height:37px;align-items:center;padding:0 16px;color:var(--mfg);font-size:13px;border-bottom:1px solid var(--bd)}
+.gh~.mon{top:37px}
+.dt tr.sum td{font-weight:600}
+.dt th.m,.dt td.m{text-align:right}
+.sthead{display:flex;gap:16px;flex-wrap:wrap;padding:12px 16px;font-size:13px;color:var(--mfg)}
+.sthead b{color:var(--fg);font-weight:500}
+.pg{height:8px;background:var(--mut);border-radius:4px;overflow:hidden;min-width:70px}.pg i{display:block;height:100%;background:var(--fg)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;padding:16px;font-size:16px}
+.kv .m{font-size:18px}
+.about{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-top:10px}
+.about .logo .ic{width:64px;height:64px}
+.about a{color:var(--blue)}
+/* 健康紀錄 */
+.piv button{display:flex;gap:6px;align-items:center}
+.row.nr{display:block;padding:8px 16px}
+.nr .hd{display:flex;gap:12px;font-size:13px;color:var(--mfg)}.nr .hd>span:first-child{flex:none}
+.nr .cm{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.ogh,.og{display:grid;grid-template-columns:repeat(var(--c),minmax(0,110px));gap:2px 8px}
+.ogh{flex:none;background:var(--tb);padding:6px 16px;font-size:12px;color:var(--mfg);border-bottom:1px solid var(--bd)}
+.ogh span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.og{font-size:16px;font-variant-numeric:tabular-nums;margin-top:2px}.og span{min-height:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}.one{display:flex;flex-direction:column;gap:16px}
+.u{font-size:12px;color:var(--mfg)}
+.finfo{padding:9px 16px 0;font-size:13px;color:var(--mfg);flex:none;background:var(--bg);border-top:1px solid var(--bd)}.finfo+.foot{border-top:0}
+.finfo.wn{color:var(--dan)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip2{border:1px solid var(--inb);background:var(--bg);border-radius:8px;height:34px;padding:0 12px;font-size:14px}
+.chartbox{padding:12px 16px 20px}.chartbox h4{margin:0 0 6px;font-weight:500;font-size:15px}
+.chart{width:100%;height:auto;display:block}.chart text{font-size:11px;fill:var(--mfg)}.chart text.lb{fill:var(--fg);font-size:12px}
+.lgd{display:flex;gap:16px;font-size:13px;color:var(--mfg);margin-top:4px}.lgd i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.dt.st td,.dt.st th{padding:8px 10px}
+/* 標註 */
+.pins [data-n]{position:relative}
+.pins .full[data-n],.pins .snack[data-n],.pins .pop[data-n]{position:absolute}.pins .dev.tablet .full[data-n]{position:relative}
+.pins .mon[data-n],.pins .gh[data-n],.pins .dt tr.mon td[data-n]{position:sticky}
+.pins [data-n]::after{content:attr(data-n);position:absolute;right:3px;top:3px;z-index:60;background:var(--pin);color:#fff;border-radius:9px;font:600 11px/18px system-ui;min-width:18px;height:18px;text-align:center;pointer-events:none;padding:0 4px}
+</style>
+</head>
+<body>
+<div class="bar">
+ <h1>簡易健康紀錄簿 · Android（Jetpack Compose）互動原型</h1>
+ <span class="seg" data-set="dev"><button data-v="phone">手機直向</button><button data-v="tablet">平板／橫向</button></span>
+ <span class="seg" data-set="theme"><button data-v="light">淺色</button><button data-v="dark">深色</button></span>
+ <span class="seg" data-set="pins"><button data-v="on">標註開</button><button data-v="off">關</button></span>
+</div>
+<div class="work">
+ <nav class="side" id="cases"></nav>
+ <main class="stage"><div class="hint" id="hint"></div><div class="dev phone" id="dev"><div class="scr" id="scr"></div></div></main>
+ <aside class="side r"><div class="tabs2" role="tablist"><button role="tab" data-t="map" aria-selected="true">元件對照</button><button role="tab" data-t="log" aria-selected="false">事件紀錄</button></div><div class="notes" id="notes"></div></aside>
+</div>
+<script>
+const ICONS={"menu": "<path d=\"M4 5h16\" /> <path d=\"M4 12h16\" /> <path d=\"M4 19h16\" />", "palette": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\" /> <circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "calendar": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" />", "ellipsis": "<circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" />", "trash": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />", "copy-plus": "<line x1=\"15\" x2=\"15\" y1=\"12\" y2=\"18\" /> <line x1=\"12\" x2=\"18\" y1=\"15\" y2=\"15\" /> <rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "funnel": "<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\" />", "import": "<path d=\"M12 3v12\" /> <path d=\"m8 11 4 4 4-4\" /> <path d=\"M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4\" />", "save": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" />", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />", "chart-column": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /> <path d=\"M18 17V9\" /> <path d=\"M13 17V5\" /> <path d=\"M8 17v-3\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "arrow-left": "<path d=\"m12 19-7-7 7-7\" /> <path d=\"M19 12H5\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "list-checks": "<path d=\"M13 5h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 19h8\" /> <path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" />", "archive-restore": "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /> <path d=\"M4 8v11a2 2 0 0 0 2 2h2\" /> <path d=\"M20 8v11a2 2 0 0 1-2 2h-2\" /> <path d=\"m9 15 3-3 3 3\" /> <path d=\"M12 12v9\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "external-link": "<path d=\"M15 3h6v6\" /> <path d=\"M10 14 21 3\" /> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />", "heart-pulse": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /> <path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "weight": "<circle cx=\"12\" cy=\"5\" r=\"3\" /> <path d=\"M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z\" />", "droplet": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\" />"};
+const ic=(n,c="")=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NOW="2026-12-25 08:30",TODAY=NOW.slice(0,10);
+const two=n=>String(n).padStart(2,"0");
+const iso=d=>`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`;
+const addDays=(s,n)=>{const d=new Date(s+"T00:00");d.setDate(d.getDate()+n);return iso(d)};
+const dText=d=>`${+d.slice(0,4)}/${+d.slice(5,7)}/${+d.slice(8,10)}`;
+const when=r=>`${dText(r.dt)} ${r.dt.slice(11,16)}`;
+const ymText=k=>`${+k.slice(0,4)} 年 ${+k.slice(5)} 月`;
+const oneLine=s=>String(s).replace(/\s*\n\s*/g," ");
+
+// ---------- 三種紀錄 ----------
+const MEAL=["一般","飯前","飯後"],KG="公斤、磅 (kg, lb)";
+const KIND={ // f: [field, name, unit, integer]
+ bw:{n:"體重",ic:"weight",f:[["weight","體重",KG],["fat","體脂肪","%"],["ifat","內臟脂肪",""],["bmi","BMI",""],["wc","腰圍","公分、吋 (cm, inch)"],["bone","骨量",KG],["muscle","肌肉量",KG],["water","體水分","%"],["meta","基礎代謝","千卡路里 (kcal)",1],["age","身體年齡","",1]]},
+ bp:{n:"血壓",ic:"heart-pulse",f:[["sys","收縮壓","毫米汞柱 (mmHg)",1],["dia","舒張壓","毫米汞柱 (mmHg)",1],["pulse","脈搏","次/分鐘",1]]},
+ bg:{n:"血糖",ic:"droplet",f:[["glu","血糖濃度","mg/dL、mmol/L"]]}};
+const KS=["bw","bp","bg"],MUST={bw:["weight"],bp:["sys","dia"],bg:["glu"]};
+// Smallest width of a table, from the desktop spec; the right pane of a tablet is about 660dp.
+const TABW={bw:738,bp:474,bg:440},PANE=660;
+const num=x=>String(+(+x).toFixed(2)),avg=l=>l.reduce((a,b)=>a+b,0)/l.length;
+const numErr=(s,int)=>{s=String(s??"").trim();return !s||(int?/^\d{1,6}$/:/^\d{1,6}(\.\d{1,2})?$/).test(s)?"":/^\d+\.\d{3,}$/.test(s)&&!int?"小數最多兩位":int&&/^\d+\.\d+$/.test(s)?"只能輸入整數":/^\d+(\.\d+)?$/.test(s)?"數字太大":"只能輸入數字"};
+const decs=(l,fs)=>Object.fromEntries(fs.map(([n])=>[n,Math.max(0,...l.map(r=>(num(r[n]||0).split(".")[1]||"").length))]));
+const val=(r,n,dec)=>r[n]?(+r[n]).toFixed(dec[n]):"";
+const sortRecs=l=>l.sort((a,b)=>a.dt<b.dt?-1:a.dt>b.dt?1:a.id-b.id);
+
+// ---------- 範例資料 ----------
+function seed(){let id=1,sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,j=(a,b)=>a+rnd()*(b-a);
+ const at=(ago,h,m)=>`${addDays(TODAY,-ago)} ${two(h)}:${two(m)}`,R=(dt,o,comment="")=>({id:id++,dt,comment,meal:0,...o}),r1=x=>+x.toFixed(1);
+ const me={bw:[],bp:[],bg:[]},dad={bw:[],bp:[],bg:[]};
+ for(let d=87;d>=0;d-=3){const w=72.4-(87-d)*.045+j(-.35,.35);
+  me.bw.push(R(at(d,7,Math.floor(j(5,50))),{weight:r1(w),fat:r1(24.6-(87-d)*.02+j(-.4,.4)),bmi:r1(w/3.0276),ifat:d%6?0:r1(9+j(-.5,.5)),water:r1(53+j(-.8,.8)),wc:d%30===27?r1(86-(87-d)*.03):0},
+   {69:"出差後",42:"感冒，吃得比較少，晚上也睡不好。量的時候還有點發燒，數字可能不太準，下次記得早上起床先量。",12:"聚餐隔天"}[d]||""))}
+ for(const [d,s,x,p,c] of [[20,124,79,71,""],[13,121,78,69,""],[6,128,83,76,"睡不好"],[1,119,77,68,""]])me.bp.push(R(at(d,21,15),{sys:s,dia:x,pulse:p},c));
+ me.bg.push(R(at(40,7,30),{glu:94,meal:1},"健康檢查"));
+ for(let d=45;d>=0;d--){if(d%9===4)continue;
+  dad.bp.push(R(at(d,7,10+d%20),{sys:Math.round(j(128,144)),dia:Math.round(j(80,92)),pulse:d%7===3?0:Math.round(j(62,76))},d===10?"換新藥":""));
+  if(d%2)dad.bp.push(R(at(d,21,d%40),{sys:Math.round(j(122,138)),dia:Math.round(j(76,88)),pulse:Math.round(j(60,74))}));
+  if(d%3===0)dad.bg.push(R(at(d,7,0),{glu:Math.round(j(98,118)),meal:1}),R(at(d,20,30),{glu:Math.round(j(130,172)),meal:2},d===21?"吃了蛋糕":""));
+  if(d%5===0){const w=j(77.2,78.6);dad.bw.push(R(at(d,7,5),{weight:r1(w),fat:r1(j(27,28.4)),ifat:r1(j(12,13.5)),bmi:r1(w/2.89),wc:r1(j(93,95)),bone:r1(j(2.9,3)),muscle:r1(j(53,54)),water:r1(j(49,51)),meta:Math.round(j(1590,1640)),age:Math.round(j(66,69))},d===20?"新的體重計":""))}}
+ dad.bg.push(R(at(2,15,0),{glu:121,meal:0}),R(at(16,10,30),{glu:108,meal:0}));
+ const old={bw:[R("2015-03-02 07:30",{weight:75.2,fat:25.1,bmi:24.8}),R("2015-03-09 07:35",{weight:74.9,fat:25,bmi:24.7},"開始慢跑"),R("2015-04-02 07:10",{weight:74.1,fat:24.6,bmi:24.5})],bp:[],bg:[]};
+ for(const x of [me,dad,old])KS.forEach(k=>sortRecs(x[k]));
+ return {me,dad,old}}
+const fresh=()=>{const s=seed();return {dbs:[
+ {file:"me.db",desc:"我的健康紀錄",ver:2,rec:s.me},
+ {file:"dad.db",desc:"爸爸",ver:2,rec:s.dad},
+ {file:"test.db",desc:"",ver:2,rec:{bw:[],bp:[],bg:[]}},
+ {file:"old2015.db",desc:"2015 舊紀錄",ver:1,rec:s.old},
+ {file:"future.db",desc:"新版程式建立的紀錄",ver:3,rec:{bw:[],bp:[],bg:[]}}],
+ pages:[{k:"files"}],tab:"bw",range:null,drawer:false,panel:null,dlg:null,pop:null,open:null,sel:null,fsel:null,snack:null,monthIdx:false,
+ loading:null,dload:null,end:new Set(),reveal:null,jump:null,sc:{},stSel:null,cpt:null,look:{lang:"",theme:"system"},
+ opt:{type:"ftp",host:"nas.local",port:"21",user:"demo",pass:"",dir:"/easy",googleAcct:"",msAcct:""},of:null,ofDirty:false}};
+
+// ---------- 狀態 ----------
+let S,logs=[],timers=[],snackId=0;
+const view={dev:"phone",theme:"light",pins:"on",id:"files"};
+const phone=()=>view.dev==="phone";
+const later=(f,ms)=>timers.push(setTimeout(()=>{f();render()},ms));
+const log=(a,b,c)=>logs.unshift([a,b,c]);
+const snack=t=>{S.snack=t;const id=++snackId;later(()=>{if(snackId===id)S.snack=null},3200)};
+const topPage=()=>S.pages[S.pages.length-1];
+const cur=()=>S.pages[1]?S.dbs[S.pages[1].db]:null;
+const isRO=()=>cur()?.ver===1;
+const RO="舊版的資料庫只能檢視，另存成新版後才能修改";
+const name=d=>d.desc||"[未命名]";
+const total=d=>KS.reduce((n,k)=>n+d.rec[k].length,0);
+const recs=(k=S.tab)=>{const l=cur().rec[k];return S.range?l.filter(r=>r.dt.slice(0,10)>=S.range[0]&&r.dt.slice(0,10)<=S.range[1]):l};
+const lastOf=k=>{const o={};for(const r of cur().rec[k])KIND[k].f.forEach(([n])=>{if(r[n])o[n]=r[n]});return o};
+const brief=(k,r)=>k==="bw"?num(r.weight):k==="bp"?`${r.sys}/${r.dia}`:`${num(r.glu)}（${MEAL[r.meal]}）`;
+const newId=()=>Math.max(0,...S.dbs.flatMap(d=>KS.flatMap(k=>d.rec[k].map(r=>r.id))))+1;
+const asTable=k=>!phone()&&PANE>=TABW[k];
+
+function title(){const p=topPage();
+ if(p.k==="files")return "資料庫列表";if(p.k==="book")return name(S.dbs[p.db]);return `${KIND[p.kind].n}分析`}
+
+// ---------- 畫面 ----------
+function topBar(){
+ if(S.sel)return `<div class="top" data-n="8"><button class="ib" data-act="selEnd" aria-label="結束選取">${ic("x")}</button><h2>已選取 1 筆紀錄</h2></div>`;
+ if(S.fsel)return `<div class="top" data-n="8"><button class="ib" data-act="fselEnd" aria-label="結束選取">${ic("x")}</button><h2>已選取 ${S.fsel.size} 個檔案</h2></div>`;
+ const deep=S.pages.length>(phone()?1:2);
+ return `<div class="top" data-n="1"><button class="ib" data-act="drawer" aria-label="選單">${ic("menu")}</button>${deep?`<button class="ib" data-act="back" aria-label="返回">${ic("arrow-left")}</button>`:""}<h2>${esc(title())}</h2></div>`}
+// items: [act, icon, label, why, value]
+const btn=([a,i,l,why,v])=>`<button data-act="${a}" class="${why?"off":""}" ${why?`data-why="${esc(why)}"`:""} ${v!=null?`data-v="${esc(v)}"`:""} aria-label="${l}">${ic(i)}<span>${l}</span></button>`;
+function cmd(key,items,more=[],sum=""){
+ MORE[key]=more;
+ return `<div class="cmd ${S.open===key?"open":""}" data-n="4">${sum?`<div class="sum">${sum}</div>`:""}${items.map(btn).join("")}<button data-act="more" data-v="${key}" aria-label="更多">${ic("ellipsis")}<span>&nbsp;</span></button></div>`}
+const MORE={};
+const empty=(text,extra="",icon="")=>`<div class="empty">${icon?`<div class="big">${ic(icon)}</div>`:""}<div>${text}</div>${extra}</div>`;
+
+function filesView(){
+ if(S.loading)return `<div class="empty" data-n="3"><div class="spin"></div><div>讀取資料庫 ${S.loading.n} / ${S.loading.total}</div></div>`+cmd("files",[["dbNew","plus","新增","讀取中"],["restore","archive-restore","還原","讀取中"],["fselStart","list-checks","選擇","讀取中"]]);
+ const bar=S.fsel?cmd("files",[["fDel","trash","刪除",S.fsel.size?"":"請先選擇檔案"],["fBackup","save","備份",S.fsel.size?"":"請先選擇檔案"],["fRename","pencil","改名",S.fsel.size===1?"":"一次只能改一個檔案的名稱"],["fDesc","file-text","說明",S.fsel.size===1?"":"一次只能編輯一個檔案的說明"]])
+  :cmd("files",[["dbNew","plus","新增"],["restore","archive-restore","還原"],["fselStart","list-checks","選擇",S.dbs.length?"":"還沒有資料庫"]]);
+ if(!S.dbs.length)return empty("還沒有資料庫。<br>按下方的 ＋ 新增一個，或從備份還原。","","heart-pulse")+bar;
+ const open=S.pages[1]?.db;
+ return `<div class="scroll" data-k="files">${S.dbs.map((d,i)=>{const on=S.fsel?.has(i);
+  return `<div class="row ${on||(!phone()&&open===i&&!S.fsel)?"sel":""}" data-act="fileTap" data-long="fileHold" data-v="${i}" ${i?"":'data-n="3"'}>${S.fsel?`<span class="cb ${on?"on":""}">${on?ic("check"):""}</span>`:""}<div class="main"><div class="t1"><b>${esc(name(d))}</b>${d.ver>2?ic("triangle-alert","warn"):d.ver<2?ic("lock","mut"):""}</div><div class="t3">${esc(d.file)}</div></div></div>`}).join("")}</div>`+bar}
+
+function groups(list){const g=[];for(const r of list){const k=r.dt.slice(0,7);if(!g.length||g[g.length-1].k!==k)g.push({k,l:[]});g[g.length-1].l.push(r)}return g}
+function recList(list){const k=S.tab,fs=KIND[k].f,dec=decs(list,fs),bg=k==="bg",lk=`list-${k}`;
+ if(S.monthIdx){const g=groups(list),years=[...new Set(g.map(x=>x.k.slice(0,4)))];
+  return `<div class="scroll" data-k="months-${k}"><div class="months" data-n="6">${years.map(y=>`<h4>${y} 年</h4>`+g.filter(x=>x.k.startsWith(y)).map(x=>`<button data-act="jump" data-v="${x.k}">${+x.k.slice(5)} 月<small>${x.l.length} 筆</small></button>`).join("")).join("")}</div></div>`}
+ let n=0;const mon=x=>`<div class="mon" id="m-${x.k}" data-act="months" ${n?"":'data-n="6"'}><b>${ymText(x.k)}</b></div>`;
+ const at=r=>`data-act="tap" data-long="hold" data-v="${r.id}"`,sel=r=>S.sel===r.id?"sel":"";
+ if(asTable(k)){const g=`grid-template-columns:136px repeat(${fs.length},68px)${bg?" 76px":""} minmax(0,1fr)`;
+  return `<div class="scroll" data-k="${lk}"><div class="gh" style="${g}" data-n="21"><span>日期時間</span>${fs.map(f=>`<span class="m">${f[1]}</span>`).join("")}${bg?"<span>飯前/飯後</span>":""}<span>補充說明</span></div>${groups(list).map(x=>mon(x)+x.l.map(r=>(n++,`<div class="row gr ${sel(r)}" style="${g}" ${at(r)}><span>${when(r)}</span>${fs.map(([f])=>`<span class="m">${val(r,f,dec)}</span>`).join("")}${bg?`<span>${MEAL[r.meal]}</span>`:""}<span>${esc(oneLine(r.comment))}</span></div>`)).join("")).join("")}</div>`}
+ const cols={bw:5,bp:3,bg:2}[k],names=fs.map(f=>f[1]);if(bg)names.push("飯前/飯後");
+ return `<div class="ogh" data-n="7" style="--c:${cols}">${names.map(x=>`<span>${x}</span>`).join("")}</div><div class="scroll" data-k="${lk}">${groups(list).map(x=>mon(x)+x.l.map(r=>(n++,`<div class="row nr ${sel(r)}" ${at(r)}><div class="hd"><span>${when(r)}</span>${r.comment?`<span class="cm">${esc(r.comment)}</span>`:""}</div><div class="og" style="--c:${cols}">${fs.map(([f])=>`<span>${val(r,f,dec)}</span>`).join("")}${bg?`<span>${MEAL[r.meal]}</span>`:""}</div></div>`)).join("")).join("")}</div>`}
+function bookView(){const d=cur(),ro=isRO()?RO:"",K=KIND[S.tab];
+ if(d.ver>2)return `<div class="empty" data-n="12"><div class="big warn">${ic("triangle-alert")}</div><b style="color:var(--fg)">請更新程式才能開啟這個檔案</b><div>「${esc(d.file)}」是由較新版本的程式建立的。為了避免顯示錯誤的數值，這個版本不會讀取它的內容，檔案也不會被更改。</div><div>檔案格式：版本 3　這個程式支援到：版本 2</div><button class="btn p" data-act="getUpdate">${ic("external-link")}前往下載頁</button></div>`;
+ const tabs=`<div class="piv" role="tablist" data-n="5">${KS.map(v=>`<button role="tab" data-act="tab" data-v="${v}" aria-selected="${S.tab===v}">${ic(KIND[v].ic)}${KIND[v].n}</button>`).join("")}</div>`;
+ if(S.dload){const w="讀取中，請稍候";return tabs+`<div class="empty"><div class="spin"></div><div>讀取紀錄中…</div><div>已讀取 ${S.dload.n} 筆</div></div>`+cmd("book",[["months","calendar","月份",w],["recNew","plus","新增",w],["range","funnel","範圍",w],["sync","refresh-cw","同步",w],["stats","chart-column","統計",w]])}
+ const ban=ro?`<div class="ban">${ic("lock")}<div style="flex:1">${RO}。</div><button class="tb" data-act="saveAs">另存</button></div>`:"";
+ const rng=S.range?`<div class="ban">${ic("funnel")}<div style="flex:1">顯示範圍：${dText(S.range[0])} – ${dText(S.range[1])}</div><button class="ib" data-act="rangeClear" aria-label="清除範圍">${ic("x")}</button></div>`:"";
+ const list=recs(),none=list.length?"":"沒有紀錄",fr=!total(d)&&!ro;
+ const body=list.length?recList(list):d.rec[S.tab].length?empty("這個範圍沒有紀錄。"):empty(`還沒有${K.n}紀錄。<br>按下方的 ＋ 新增第一筆${fr?"，或從遠端取回":""}。`,fr?`<button class="btn" data-act="sync">${ic("refresh-cw")}從遠端同步</button>`:"",K.ic);
+ const bar=S.sel?cmd("book",[["copyAs","copy-plus","以此建立",ro],["edit","pencil","修改",ro],["del","trash","刪除",ro]])
+  :cmd("book",[["months","calendar","月份",none],["recNew","plus","新增",ro],["range","funnel","範圍",total(d)?"":"沒有紀錄"],["sync","refresh-cw","同步",ro],["stats","chart-column","統計",none]],
+   [["import","import","匯入",ro],["saveAs","save","另存資料庫"],["csv","file-text",`匯出 CSV（${K.n}）`,d.rec[S.tab].length?"":`沒有${K.n}紀錄`]],
+   phone()||!list.length?"":`${list.length} 筆 · 最新 ${brief(S.tab,list[list.length-1])}`);
+ return tabs+ban+rng+body+bar}
+
+// ---------- 統計 ----------
+function statRows(k,l){const src=k==="bg"?MEAL.map((n,i)=>["m"+i,n,l.filter(r=>r.meal===i&&r.glu>0).map(r=>[r,r.glu])]):KIND[k].f.map(([f,n])=>[f,n,l.filter(r=>r[f]>0).map(r=>[r,r[f]])]);
+ return src.filter(x=>x[2].length).map(([id,n,p])=>{const v=p.map(x=>x[1]);return {id,n,p,min:Math.min(...v),max:Math.max(...v),now:v[v.length-1],avg:avg(v)}})}
+const tms=r=>new Date(r.dt.replace(" ","T")).getTime();
+let CH=null;
+function chart(rows){const W=phone()?340:600,H=phone()?220:240,L=40,B=24,T=30,R=12,all=rows.flatMap(r=>r.p),C=["var(--blue)","var(--ok)"];
+ let lo=Math.min(...all.map(p=>p[1])),hi=Math.max(...all.map(p=>p[1]));const pad=(hi-lo)*.12||1;lo-=pad;hi+=pad;
+ const step=[.1,.2,.5,1,2,5,10,20,50,100,200,500].find(s=>(hi-lo)/s<=5)||1000,a=Math.min(...all.map(p=>tms(p[0]))),b=Math.max(...all.map(p=>tms(p[0])));
+ const x=r=>b===a?(L+W)/2:L+8+(tms(r)-a)/(b-a)*(W-L-8-R),y=v=>T+(hi-v)/(hi-lo)*(H-T-B),ys=[];
+ for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)ys.push(+v.toFixed(2));
+ const xs=b===a?[[(L+W)/2,a]]:[0,1,2,3].map(i=>[L+8+i/3*(W-L-8-R),a+(b-a)*i/3]);
+ CH={W,x,pts:[...new Set(all.map(p=>p[0]))]};
+ const pick=CH.pts.find(r=>r.id===S.cpt);let mark="";
+ if(pick){const px=x(pick),vals=rows.map((row,i)=>[row,row.p.find(p=>p[0]===pick),i]).filter(v=>v[1]),anc=px<W/3?"start":px>W*2/3?"end":"middle";
+  mark=`<line x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${T-6}" y2="${H-B}" stroke="var(--mfg)" stroke-dasharray="3 3"/>${vals.map(([,p,i])=>`<circle cx="${px.toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="5" fill="${C[i]}" stroke="var(--bg)" stroke-width="2"/>`).join("")}<text class="lb" x="${px.toFixed(1)}" y="${T-12}" text-anchor="${anc}">${when(pick)}　${vals.map(([row,p])=>`${row.n} ${num(p[1])}`).join("／")}</text>`}
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" data-act="chartTap" role="img" aria-label="${rows.map(r=>r.n).join("、")}的變化">${ys.map(v=>`<line x1="${L}" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--bd)"/><text x="${L-6}" y="${(y(v)+4).toFixed(1)}" text-anchor="end">${num(v)}</text>`).join("")}${xs.map(([px,v],i)=>{const d=new Date(v);return `<text x="${px.toFixed(1)}" y="${H-6}" text-anchor="${b===a?"middle":i===0?"start":i===3?"end":"middle"}">${d.getMonth()+1}/${d.getDate()}</text>`}).join("")}${rows.map((r,i)=>`<polyline fill="none" stroke="${C[i]}" stroke-width="2" stroke-linejoin="round" points="${r.p.map(p=>`${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ")}"/>${r.p.length<=60?r.p.map(p=>`<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="3" fill="${C[i]}"/>`).join(""):""}`).join("")}${mark}</svg>`+
+  (rows.length>1?`<div class="lgd">${rows.map((r,i)=>`<span><i style="background:${C[i]}"></i>${r.n}</span>`).join("")}</div>`:"")+
+  `<div class="mut" style="font-size:13px;margin-top:6px">${pick?"點其他位置換一點。":"點圖上的位置，標出最近的一點和數值。"}</div>`}
+function statsView(p){const k=p.kind,l=p.list,rows=statRows(k,l),from=p.range?p.range[0]:l[0].dt.slice(0,10),to=p.range?p.range[1]:l[l.length-1].dt.slice(0,10);
+ const one=rows.find(x=>x.id===S.stSel)||rows[0],both=k==="bp"&&["sys","dia"].includes(one.id),shown=both?rows.filter(x=>["sys","dia"].includes(x.id)):[one],dec=x=>Math.max(...x.p.map(q=>(num(q[1]).split(".")[1]||"").length));
+ return `<div class="scroll" data-k="st"><div class="sthead"><span>從 <b>${dText(from)}</b></span><span>到 <b>${dText(to)}</b></span><span><b>${l.length}</b> 筆</span></div>`+
+  `<table class="dt st" data-n="12"><thead><tr><th>${k==="bg"?"血糖濃度":""}</th><th class="m">最低</th><th class="m">最新</th><th class="m">最高</th><th class="m">平均</th></tr></thead><tbody>${rows.map(x=>`<tr class="tr ${shown.includes(x)?"sel":""}" data-act="stRow" data-v="${x.id}"><td>${x.n}</td>${[x.min,x.now,x.max].map(v=>`<td class="m">${v.toFixed(dec(x))}</td>`).join("")}<td class="m">${x.avg.toFixed(2)}</td></tr>`).join("")}</tbody></table>`+
+  `<div class="chartbox" data-n="20"><h4>${both?"收縮壓和舒張壓":k==="bg"?`血糖濃度（${one.n}）`:one.n}</h4>${chart(shown)}</div></div>`}
+
+function drawer(){if(!S.drawer)return "";
+ return `<div class="cover" data-act="shade"><div class="drawer" data-n="2" data-act="noop"><div class="hd">${ic("heart-pulse")}<div><b>簡易健康紀錄簿</b><div class="mut" style="font-size:13px">版本 2.0.0</div></div></div>${[["sync","settings","同步設定"],["look","palette","語言和主題"],["about","info","關於"]].map(([k,i,t])=>`<button class="nav" data-act="openPanel" data-v="${k}">${ic(i)}${t}</button>`).join("")}</div></div>`}
+const fld=(label,ctl,err="")=>`<div class="fl"><span>${label}</span>${ctl}${err?`<span class="err">${err}</span>`:""}</div>`;
+function optPanel(){const o=S.of,i=(k,l,t="text")=>fld(l,`<input class="in" id="o-${k}" data-o="${k}" type="${t}" value="${esc(o[k])}" autocomplete="off">`),acct=o.type+"Acct";
+ return `<button class="btn p" data-act="apply" ${S.ofDirty?"":"disabled"}>套用</button>${[["none","停用"],["ftp","使用 FTP / FTPS"],["sftp","使用 SFTP"],["google","使用 Google Drive"],["ms","使用 Microsoft OneDrive"]].map(([v,t])=>`<label class="ck"><input type="radio" name="otype" data-o="type" value="${v}" ${o.type===v?"checked":""}>${t}</label>`).join("")}`+
+  (o.type==="ftp"||o.type==="sftp"?`<div class="grp">${i("host","主機名稱或 IP 位址")}${i("port","連接埠")}${i("user","使用者名稱")}${i("pass","密碼（留白表示不變更）","password")}${i("dir","資料庫檔案目錄")}</div>`:"")+
+  (o.type==="google"||o.type==="ms"?`<div class="grp">${o[acct]?`<div class="ban" style="border-radius:8px">${ic("circle-check")}<div style="flex:1">${esc(o[acct])}</div><button class="tb" data-act="logout">登出</button></div>`:`<button class="btn" data-act="login">${ic("external-link")}使用瀏覽器登入 ${o.type==="google"?"Google":"Microsoft"}</button>`}${i("dir","資料庫檔案目錄")}</div>`:"")}
+function lookPanel(){const r=(k,l)=>l.map(([v,t])=>`<label class="ck"><input type="radio" name="lk-${k}" data-l="${k}" value="${v}" ${S.look[k]===v?"checked":""}>${t}</label>`).join("");
+ return `<h4>語言</h4>${r("lang",[["","跟隨系統"],["en","English"],["zh-CN","简体中文"],["zh-TW","繁體中文"]])}<h4>主題</h4>${r("theme",[["system","跟隨系統"],["light","淺色"],["dark","深色"]])}`}
+const aboutPanel=()=>`<div class="about"><div class="logo">${ic("heart-pulse")}</div><div style="font-size:24px">簡易健康紀錄簿</div><div>版本 2.0.0</div><div>Copyright © 2014-2026 Chien-Hong Chan</div><p>簡易健康紀錄簿是一個簡易的健康數據紀錄程式。</p><a href="#" data-act="web">參觀網頁</a><a href="#" data-act="mail">寄信給我</a></div>`;
+function panel(){if(!S.panel)return "";
+ return `<div class="cover" data-act="shade"><div class="panel" data-n="10" data-act="noop"><div class="hd"><h3>${{sync:"同步設定",look:"語言和主題",about:"關於"}[S.panel]}</h3><button class="ib" data-act="panelClose" aria-label="關閉">${ic("x")}</button></div><div class="bd">${{sync:optPanel,look:lookPanel,about:aboutPanel}[S.panel]()}</div></div></div>`}
+function pop(){const p=S.pop;if(!p)return "";
+ return `<div class="pop" role="menu" data-n="4" style="right:${p.right}px;bottom:${p.bottom}px">${p.items.map(([a,i,l,why,v])=>`<button role="menuitem" data-act="${a}" class="${why?"off":""}" ${why?`data-why="${esc(why)}"`:""} ${v!=null?`data-v="${v}"`:""}>${ic(i)}${l}</button>`).join("")}</div>`}
+
+// ---------- 對話框 ----------
+const BAD=/[\\/:*?"<>|]/;
+function fileErr(d){const n=d.f.name.trim();if(d.mode==="desc")return "";if(!n)return " ";if(BAD.test(n))return '檔名不可包含 \\ / : * ? " < > |';if(n.startsWith("."))return "檔名不可用 . 開頭";
+ if(S.dbs.some((x,i)=>i!==d.i&&x.file.toLowerCase()===(n+".db").toLowerCase()))return "已經有同名的檔案";return ""}
+function check(d){const f=d.f,e={};let info="",warn=false;
+ for(const [n,,,int] of KIND[d.kind].f){const m=numErr(f[n],int);if(m)e[n]=m}
+ if(!f.date||!f.time)info="請選擇日期和時間。";
+ else if(MUST[d.kind].some(n=>!(+f[n]>0)))info={bw:"體重必填，其他沒有量的留空白。",bp:"收縮壓和舒張壓必填，脈搏沒量就留空白。",bg:"血糖濃度必填。"}[d.kind];
+ else if(d.kind==="bp"&&!e.sys&&!e.dia&&+f.dia>=+f.sys){info="舒張壓通常比收縮壓低，請確認沒有填反。仍然可以儲存。";warn=true}
+ return {e,info,warn,ok:!Object.keys(e).length&&(!info||warn)}}
+const rf=(r,k)=>{const f={date:r.dt.slice(0,10),time:r.dt.slice(11,16),comment:r.comment,meal:r.meal};KIND[k].f.forEach(([n])=>f[n]=r[n]?num(r[n]):"");return f};
+const blank=k=>{const f={date:TODAY,time:NOW.slice(11),comment:"",meal:0};KIND[k].f.forEach(([n])=>f[n]="");return f};
+const QUICK=[["d30","最近 30 天"],["d90","最近 90 天"],["month","本月"],["year","今年"]];
+const items=(r,k)=>[...KIND[k].f.filter(([n])=>r[n]).map(([n,t,u])=>[t,num(r[n]),u]),...(k==="bg"?[["飯前/飯後",MEAL[r.meal]]]:[])];
+const DLG={
+ rec:{full:1,n:9,title:d=>({new:`新增${KIND[d.kind].n}紀錄`,edit:`修改${KIND[d.kind].n}紀錄`,copy:"以此建立"})[d.mode],info:check,
+  body:d=>{const f=d.f,{e}=check(d),last=d.mode==="new"?lastOf(d.kind):{};
+   const one=([n,t,u,int])=>`<div class="fl"><span>${t}</span><input class="in ${e[n]?"bad":""}" id="f-${n}" data-f="${n}" inputmode="${int?"numeric":"decimal"}" placeholder="${last[n]?`上次 ${num(last[n])}`:""}" value="${esc(f[n])}" autocomplete="off">${e[n]?`<span class="err">${e[n]}</span>`:u?`<span class="u">${u}</span>`:""}</div>`;
+   return `<div class="two" data-n="22">${fld("日期",`<input class="in" type="date" id="f-date" data-f="date" value="${f.date}">`)}${fld("時間",`<input class="in" type="time" id="f-time" data-f="time" value="${f.time}">`)}</div>`+
+    `<div class="${d.kind==="bw"?"two":"one"}">${KIND[d.kind].f.map(one).join("")}</div>`+
+    (d.kind==="bg"?fld("飯前/飯後",`<div class="kseg">${MEAL.map((m,i)=>`<button data-act="meal" data-v="${i}" aria-pressed="${+f.meal===i}">${m}</button>`).join("")}</div>`):"")+
+    fld("補充說明",`<textarea class="in ta" id="f-comment" data-f="comment" rows="2">${esc(f.comment)}</textarea>`)}},
+ detail:{view:1,n:18,title:d=>`${KIND[d.kind].n}紀錄`,body:d=>{const r=d.r,no=KIND[d.kind].f.filter(([n])=>!r[n]);
+  return `<dl class="dl">${[["日期時間",when(r)],...items(r,d.kind).map(([t,v,u])=>[t,`${v}${u?` <span class="mut" style="font-size:13px">${u}</span>`:""}`]),["補充說明",esc(r.comment)||'<span class="mut">（無）</span>']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${no.length?`<div class="mut" style="font-size:13px">沒有量：${no.map(f=>f[1]).join("、")}</div>`:""}<div class="mut" style="font-size:13px">長按清單上的紀錄才能修改、以此建立或刪除。</div>`}},
+ del:{n:9,title:()=>"刪除這筆紀錄？",body:d=>{const r=d.r;return `<div class="kv" style="padding:0;font-size:14px">${[["日期時間",when(r)],...items(r,d.kind),...(r.comment?[["補充說明",esc(r.comment)]]:[])].map(([a,b])=>`<span class="mut">${a}</span><span>${b}</span>`).join("")}</div><div class="mut">刪除後無法復原。</div>`},
+  btns:()=>`<button class="tb" data-act="dlgNo">取消</button><button class="tb x" data-act="dlgOk">刪除</button>`},
+ file:{n:9,title:d=>({new:"新增資料庫",rename:"修改檔名",desc:"編輯說明"})[d.mode],
+  body:d=>{const e=fileErr(d).trim();return (d.mode==="desc"?"":fld("檔名",`<input class="in ${e?"bad":""}" id="d-name" data-f="name" value="${esc(d.f.name)}" placeholder="例如 me">`,e)+`<div class="mut" style="font-size:13px">會存成「${esc(d.f.name.trim()||"…")}.db」</div>`)+(d.mode==="rename"?"":fld("說明",`<input class="in" id="d-desc" data-f="desc" value="${esc(d.f.desc)}" placeholder="例如 我的健康紀錄">`))},
+  btns:d=>`<button class="tb" data-act="dlgNo">取消</button><button class="tb" data-act="dlgOk" ${fileErr(d)?"disabled":""}>${d.mode==="new"?"建立":"確定"}</button>`},
+ fdel:{n:9,title:d=>`刪除 ${d.list.length} 個檔案？`,body:d=>`<div>${d.list.map(i=>esc(S.dbs[i].file)).join("、")}</div><div class="mut">刪除後無法復原。要保留請先備份。</div>`,
+  btns:()=>`<button class="tb" data-act="dlgNo">取消</button><button class="tb x" data-act="dlgOk">刪除</button>`},
+ range:{n:9,title:()=>"顯示範圍",body:d=>`<div class="chips" data-n="23">${QUICK.map(([v,t])=>`<button class="chip2" data-act="quick" data-v="${v}">${t}</button>`).join("")}</div>`+
+   fld("開始",`<input class="in" type="date" id="r-from" data-f="from" value="${d.f.from}">`)+fld("結束",`<input class="in" type="date" id="r-to" data-f="to" value="${d.f.to}">`,d.f.from>d.f.to?"結束日期不能早於開始日期":"")+`<div class="mut" style="font-size:13px">體重、血壓、血糖都套用，統計也是。</div>`,
+  btns:d=>`<button class="tb" data-act="rangeClear" style="margin-right:auto">清除</button><button class="tb" data-act="dlgNo">取消</button><button class="tb" data-act="dlgOk" ${d.f.from>d.f.to?"disabled":""}>套用</button>`},
+ sync:{n:11,title:()=>"同步中",body:d=>`<div style="display:flex;gap:16px;align-items:center"><div class="spin"></div><div>${["連線到 nas.local…","比較兩邊的修改時間…","上傳資料庫…"][d.step]}</div></div>`,btns:()=>`<button class="tb" data-act="dlgNo">取消</button>`},
+ msg:{n:9,title:d=>d.title,body:d=>`<div>${d.text}</div>`,btns:d=>(d.btns||[["確定"]]).map(([l,a,cl])=>`<button class="tb ${cl||""}" data-act="${a||"dlgNo"}">${l}</button>`).join(""),v:d=>d.v}};
+function dlg(){const d=S.dlg;if(!d)return "";const D=DLG[d.k],head=`<div class="top"><h2 style="margin-left:14px">${D.title(d)}</h2></div>`;
+ if(D.view)return `<div class="cover c" data-act="noop"><div class="full" role="dialog" data-n="${D.n}" data-act="noop">${head}<div class="fbody">${D.body(d)}</div><div class="foot"><button class="btn" data-act="dlgNo">關閉</button></div></div></div>`;
+ if(D.full){const c=D.info(d);return `<div class="cover c" data-act="noop"><div class="full" role="dialog" data-n="${D.n}" data-act="noop">${head}<div class="fbody">${D.body(d)}</div>${c.info?`<div class="finfo ${c.warn?"wn":""}" role="status">${c.info}</div>`:""}<div class="foot"><button class="btn" data-act="dlgNo">取消</button><button class="btn p" id="dok" data-act="dlgOk" ${c.ok?"":"disabled"}>儲存</button></div></div></div>`}
+ return `<div class="cover c" data-act="${d.k==="msg"||d.k==="range"?"dlgNo":"noop"}"><div class="alert" role="dialog" data-n="${D.n}" data-act="noop"><h3>${D.title(d)}</h3><div class="abody">${D.body(d)}</div><div class="acts ${D.v&&D.v(d)?"v":""}">${D.btns(d)}</div></div></div>`}
+const msg=(title,text,btns,v)=>{S.dlg={k:"msg",title,text,btns,v}};
+
+// ---------- 動作 ----------
+const findR=id=>cur().rec[S.tab].find(r=>r.id===+id);
+function openDb(i){S.pages=[{k:"files"},{k:"book",db:i}];S.tab="bw";S.range=null;S.sel=null;S.monthIdx=false;S.end=new Set(KS);S.sc={};S.fsel=null}
+function startSync(conflict){S.dlg={k:"sync",step:0};const d=S.dlg;log("同步",S.opt.type,"顯示進度");
+ const step=()=>{if(S.dlg!==d)return;if(d.step<2&&!(conflict&&d.step===1)){d.step++;later(step,700);return}
+  if(conflict){const n=total(cur());msg("兩邊都有修改",`本機和遠端的「${esc(name(cur()))}」在上次同步後都改過了。要保留哪一份？<br><br><span class="mut">本機：2026/12/25 08:12 修改，共 ${n} 筆<br>遠端：2026/12/24 21:40 修改，共 ${n-3} 筆</span>`,[["用遠端的覆蓋本機","pickRemote"],["用本機的覆蓋遠端","pickLocal"],["取消"]],1);log("同步","兩邊都有修改","詢問要保留哪一份");return}
+  S.dlg=null;snack("同步完成：已上傳到遠端");log("同步","完成","Snackbar")};
+ later(step,700)}
+function back(){
+ if(S.kb){S.kb=null;document.activeElement?.blur();return "鍵盤"}
+ if(S.pop){S.pop=null;S.open=null;return "選單"}
+ if(S.dlg){if(S.dlg.k==="sync")snack("已取消同步，資料沒有變更");S.dlg=null;return "對話框"}
+ if(S.panel){S.panel=null;return "面板"}
+ if(S.drawer){S.drawer=false;return "導覽"}
+ if(S.sel){S.sel=null;return "選取"}
+ if(S.fsel){S.fsel=null;return "多選"}
+ if(S.monthIdx){S.monthIdx=false;return "月份格"}
+ if(S.open){S.open=null;return "指令文字"}
+ if(S.pages.length>1){const p=S.pages.pop();if(p.k==="book"){S.range=null;S.tab="bw"}return "上一頁"}
+ return "離開程式（回到主畫面）"}
+const A={
+ sysBack(){log("系統返回",back(),"BackHandler")},back(){log("返回",back(),"頂端列")},
+ drawer(){S.drawer=true;log("選單鍵","開啟導覽","從左側滑出")},shade(){back()},noop(){},
+ openPanel(el){S.drawer=false;S.panel=el.dataset.v;if(S.panel==="sync"){S.of={...S.opt};S.ofDirty=false}log("導覽",el.textContent,"右側面板")},
+ panelClose(){S.panel=null},
+ more(el){const k=el.dataset.v;if(S.open===k){S.open=null;S.pop=null;return}S.open=k;const m=MORE[k];if(m.length)placePop(el,m);log("更多","展開文字",m.length?"並開啟其他指令":"沒有其他指令")},
+ fileTap(el){const i=+el.dataset.v;if(S.fsel){S.fsel.has(i)?S.fsel.delete(i):S.fsel.add(i);return}openDb(i);log("開啟資料庫",S.dbs[i].file,phone()?"進入紀錄頁，從體重開始":"右欄顯示，從體重開始")},
+ fileHold(el){S.fsel=new Set([+el.dataset.v]);log("長按",S.dbs[+el.dataset.v].file,"進入多選")},
+ fselStart(){S.fsel=new Set();log("選擇","進入多選","頂端列顯示已選取")},fselEnd(){S.fsel=null},
+ fDel(){S.dlg={k:"fdel",list:[...S.fsel].sort()}},
+ fBackup(){log("備份",[...S.fsel].map(i=>S.dbs[i].file).join("、"),"系統的「建立文件」畫面（SAF）");snack(S.fsel.size>1?"選一個資料夾，存放所有備份":"選擇備份的位置和檔名");S.fsel=null},
+ fRename(){const i=[...S.fsel][0];S.dlg={k:"file",mode:"rename",i,f:{name:S.dbs[i].file.replace(/\.db$/,""),desc:""}}},
+ fDesc(){const i=[...S.fsel][0];S.dlg={k:"file",mode:"desc",i,f:{name:S.dbs[i].file.replace(/\.db$/,""),desc:S.dbs[i].desc}}},
+ dbNew(){S.dlg={k:"file",mode:"new",i:-1,f:{name:"",desc:""}}},
+ restore(){log("還原","開啟系統的檔案選擇器（SAF）","複製到程式的資料夾");snack("選擇要還原的 .db 檔")},
+ getUpdate(){snack("會用瀏覽器開啟下載頁")},
+ tab(el){S.tab=el.dataset.v;S.sel=null;S.monthIdx=false},
+ months(){if(S.sel)return;S.monthIdx=!S.monthIdx;log("月份",S.monthIdx?"切成月份格":"回到清單","")},
+ jump(el){S.monthIdx=false;S.jump=el.dataset.v;log("跳到月份",ymText(el.dataset.v),"")},
+ tap(el){const r=findR(el.dataset.v);if(S.sel){S.sel=r.id;return}S.dlg={k:"detail",kind:S.tab,r};log("點紀錄",when(r),"全螢幕顯示完整內容")},
+ hold(el){S.sel=+el.dataset.v;log("長按紀錄",when(findR(el.dataset.v)),"選取這一筆，指令列換成修改等指令")},selEnd(){S.sel=null},
+ recNew(){S.dlg={k:"rec",mode:"new",kind:S.tab,f:blank(S.tab)};log("新增",KIND[S.tab].n,"全螢幕表單；空白的欄位顯示上次的數值")},
+ copyAs(){const r=findR(S.sel);S.dlg={k:"rec",mode:"copy",kind:S.tab,f:{...rf(r,S.tab),date:TODAY,time:NOW.slice(11)}};S.sel=null},
+ edit(){const r=findR(S.sel),f=rf(r,S.tab);S.dlg={k:"rec",mode:"edit",kind:S.tab,r,f,f0:{...f}};S.sel=null},
+ del(){S.dlg={k:"del",kind:S.tab,r:findR(S.sel)}},
+ meal(el){S.dlg.f.meal=+el.dataset.v},
+ range(){const all=KS.flatMap(k=>cur().rec[k]),l=cur().rec[S.tab].length?cur().rec[S.tab]:sortRecs([...all]);
+  S.dlg={k:"range",f:{from:S.range?.[0]||l[0].dt.slice(0,10),to:S.range?.[1]||l[l.length-1].dt.slice(0,10)}}},
+ quick(el){const y=TODAY.slice(0,4),m=TODAY.slice(0,7),end=iso(new Date(+y,+TODAY.slice(5,7),0));
+  const [from,to]={d30:[addDays(TODAY,-29),TODAY],d90:[addDays(TODAY,-89),TODAY],month:[m+"-01",end],year:[y+"-01-01",y+"-12-31"]}[el.dataset.v];
+  S.dlg.f={from,to};log("快速選項",el.textContent,"填入開始和結束，按「套用」才生效")},
+ rangeClear(){S.range=null;S.dlg=null;S.end=new Set(KS);log("顯示範圍","清除","")},
+ stats(){const l=recs();if(!l.length){snack("沒有紀錄可以統計");return}S.pages.push({k:"stats",kind:S.tab,list:l,range:S.range});S.stSel=null;S.cpt=null;log("統計",`${KIND[S.tab].n}分析`,"開新頁面")},
+ stRow(el){S.stSel=el.dataset.v;S.cpt=null;log("點統計的一列",el.cells[0].textContent,"變化圖換成這個項目")},
+ chartTap(el,e){const svg=el.closest("svg"),rc=svg.getBoundingClientRect(),vx=(e.clientX-rc.left)/rc.width*CH.W;let best=null,bd=1e9;
+  for(const r of CH.pts){const d=Math.abs(CH.x(r)-vx);if(d<bd){bd=d;best=r}}if(best){S.cpt=best.id;log("點變化圖",when(best),"標出最近的一點")}},
+ sync(){if(S.opt.type==="none"){msg("還沒有設定同步","請先選擇同步的方式和主機。",[["取消"],["開啟同步設定","goOpt"]]);return}startSync(false)},
+ goOpt(){S.dlg=null;S.panel="sync";S.of={...S.opt};S.ofDirty=false},
+ pickRemote(){S.dlg=null;snack("已用遠端的資料覆蓋本機");log("同步","用遠端的","先備份本機的檔案")},
+ pickLocal(){S.dlg=null;snack("已用本機的資料覆蓋遠端");log("同步","用本機的","上傳")},
+ import(){const src=S.dbs.find(x=>x!==cur()&&x.ver===2&&total(x));log("匯入","系統的檔案選擇器（SAF）",`選了 ${src.file}`);
+  msg("匯入紀錄",`從「${esc(src.file)}」匯入：<br><br>${KS.map(k=>`${KIND[k].n}：加入 ${src.rec[k].length} 筆，略過 0 筆`).join("<br>")}<br><br><span class="mut">紀錄代碼已經存在的會略過。</span>`,[["取消"],["匯入","importOk"]])},
+ importOk(){const src=S.dbs.find(x=>x!==cur()&&x.ver===2&&total(x));KS.forEach(k=>{cur().rec[k].push(...src.rec[k].map(r=>({...r,id:r.id+10000})));sortRecs(cur().rec[k])});S.dlg=null;S.end=new Set(KS);snack(`已匯入 ${total(src)} 筆紀錄`)},
+ saveAs(){snack("選擇另存的位置和檔名（SAF），一律存成版本 2")},
+ csv(){const f=cur().file.replace(/\.db$/,"")+"-"+{bw:"weight",bp:"pressure",bg:"glucose"}[S.tab]+".csv";log("匯出 CSV",f,"只有目前的分頁，不受顯示範圍影響");snack(`選擇 CSV 的位置（SAF），檔名預設 ${f}`)},
+ apply(){S.opt={...S.of};S.ofDirty=false;snack("已儲存同步設定");log("套用同步設定",S.opt.type,"")},
+ login(){const k=S.of.type+"Acct";S.of[k]=S.opt[k]=S.of.type==="google"?"demo@gmail.com":"demo@outlook.com";log("登入","Custom Tabs 開啟登入頁","登入後回到程式");snack("已登入")},
+ logout(){const k=S.of.type+"Acct";S.of[k]=S.opt[k]="";snack("已登出")},
+ web(){snack("用瀏覽器開啟 woofdogtw.github.io/easy-apps")},mail(){snack("開啟郵件程式，收件人已填好")},
+ dlgNo(){back()},
+ dlgOk(){const d=S.dlg,db=cur();
+  if(d.k==="rec"){if(!check(d).ok)return;const f=d.f,l=db.rec[d.kind],row={dt:`${f.date} ${f.time}`,comment:f.comment.trim(),meal:d.kind==="bg"?+f.meal:0};
+   // Fields that were not touched keep the value in the database, such as a third decimal.
+   KIND[d.kind].f.forEach(([n])=>row[n]=d.r&&f[n]===d.f0[n]?d.r[n]:+f[n]||0);
+   if(d.mode==="edit"){if(f.date+" "+f.time===d.r.dt.slice(0,16))row.dt=d.r.dt;Object.assign(d.r,row);sortRecs(l);S.dlg=null;S.reveal=d.r.id;snack("已修改紀錄");log("儲存紀錄","修改","關閉，捲到這一筆");return}
+   row.id=newId();l.push(row);sortRecs(l);S.dlg=null;if(d.mode==="copy")S.reveal=row.id;else S.end.add(d.kind);
+   snack("已新增紀錄");log("儲存紀錄",d.mode==="copy"?"以此建立":"新增",d.mode==="copy"?"關閉，捲到這一筆":"關閉，捲到最下面");return}
+  if(d.k==="del"){const l=db.rec[d.kind];l.splice(l.indexOf(d.r),1);S.dlg=null;S.sel=null;snack("已刪除紀錄");return}
+  if(d.k==="range"){S.range=[d.f.from,d.f.to];S.dlg=null;S.end=new Set(KS);log("顯示範圍",S.range.join(" – "),"三個分頁和統計都套用");return}
+  if(d.k==="file"){const n=d.f.name.trim()+".db";
+   if(d.mode==="new"){S.dbs.push({file:n,desc:d.f.desc,ver:2,rec:{bw:[],bp:[],bg:[]}});snack(`已建立 ${n}`)}
+   else if(d.mode==="rename"){S.dbs[d.i].file=n;snack("已修改檔名")}else{S.dbs[d.i].desc=d.f.desc;snack("已修改說明")}
+   S.dlg=null;S.fsel=null;return}
+  if(d.k==="fdel"){S.dbs=S.dbs.filter((x,i)=>!d.list.includes(i));S.pages=[{k:"files"}];S.dlg=null;S.fsel=null;snack(`已刪除 ${d.list.length} 個檔案`)}}};
+function placePop(el,items){const r=el.getBoundingClientRect(),a=$(".app").getBoundingClientRect(),z=r.width?a.width/$(".app").offsetWidth:1;
+ S.pop={items,right:Math.max(4,(a.right-r.right)/z),bottom:(a.bottom-r.top)/z+4}}
+
+// ---------- 模擬鍵盤 ----------
+const scr=$("#scr");
+const TEXT=e=>!!(e&&e.matches&&e.matches("input.in:not([type=date]):not([type=time]),textarea.in")&&!e.disabled);
+const KIND_OF=e=>/^(decimal|numeric)$/.test(e.inputMode)?"num":"text";
+const CAND={comment:["空腹","飯後兩小時","運動後","睡不好","吃了蛋糕"],name:["me","dad","mom"],desc:["我的健康紀錄","爸爸","媽媽"]};
+function fields(e){return $$("input.in,textarea.in",e.closest(".fbody,.abody,.bd")||scr).filter(TEXT)}
+function keyboard(){if(!S.kb)return "";const e=document.getElementById(S.kbFor),last=e&&fields(e).at(-1)===e;
+ const go=`<button class="k go" data-act="key" data-v="next">${last?"完成":"下一項"}</button>`,k=v=>`<button class="k" data-act="key" data-v="${v}">${v==="bs"?"⌫":v}</button>`;
+ if(S.kb==="num")return `<div class="kb pad" data-n="19">${["123","456","789"].map(r=>`<div class="kr">${[...r].map(k).join("")}</div>`).join("")}<div class="kr">${e?.inputMode==="decimal"?k("."):'<span class="k" style="visibility:hidden"></span>'}${k("0")}${k("bs")}</div><div class="kr">${go}</div></div>`;
+ const cand=CAND[e?.dataset.f||e?.dataset.o||""]||[];
+ return `<div class="kb" data-n="19"><div class="cand">${(cand.length?cand:["（輸入法的候選字）"]).map(w=>`<button data-act="key" data-v="${cand.length?w:""}">${w}</button>`).join("")}</div>${["qwertyuiop","asdfghjkl","zxcvbnm"].map((r,i)=>`<div class="kr">${i===2?`<button class="k w" data-act="key" data-v="">中</button>`:""}${[...r].map(k).join("")}${i===2?`<button class="k w" data-act="key" data-v="bs">⌫</button>`:""}</div>`).join("")}<div class="kr"><button class="k w" data-act="key" data-v="">?123</button><button class="k sp" data-act="key" data-v=" ">空白</button>${go}</div></div>`}
+A.key=el=>{const e=document.getElementById(S.kbFor);if(!e)return;const k=el.dataset.v;if(!k)return;
+ if(k==="next"){const all=fields(e),n=all[all.indexOf(e)+1];if(n){n.focus();S.kbFor=n.id;S.kb=KIND_OF(n);log("鍵盤","下一項",n.id)}else{S.kb=null;e.blur();log("鍵盤","完成","收起鍵盤")}return}
+ let a=e.selectionStart??e.value.length,b=e.selectionEnd??a,v=e.value;
+ if(k==="bs"){if(a===b&&a>0)a--;v=v.slice(0,a)+v.slice(b)}else{v=v.slice(0,a)+k+v.slice(b);a+=k.length}
+ e.value=v;try{e.setSelectionRange(a,a)}catch{}e.dispatchEvent(new Event("input",{bubbles:true}))};
+scr.addEventListener("mousedown",e=>{if(e.target.closest(".kb"))e.preventDefault()});
+scr.addEventListener("focusin",e=>{if(TEXT(e.target)&&e.target.id){const kind=KIND_OF(e.target);if(S.kbFor!==e.target.id||S.kb!==kind){S.kbFor=e.target.id;S.kb=kind;render()}}});
+
+// ---------- 繪製 ----------
+function render(){
+ $$("[data-k]",scr).forEach(e=>S.sc[e.dataset.k]=e.scrollTop);
+ const fo=document.activeElement&&scr.contains(document.activeElement)?{id:document.activeElement.id,s:document.activeElement.selectionStart}:null;
+ const p=topPage(),page=()=>p.k==="book"?bookView():statsView(p);
+ const body=phone()?`<div class="col">${p.k==="files"?filesView():page()}</div>`
+  :`<div class="col l" data-n="16">${filesView()}</div><div class="col">${S.pages.length>1?page():empty("從左側選擇一個資料庫")}</div>`;
+ scr.className=`scr ${view.theme}`;$("#dev").className=`dev ${view.dev}`;document.body.classList.toggle("pins",view.pins==="on");
+ scr.innerHTML=`<div class="sb"><span>9:41</span><span>5G ▮▮▮ 100%</span></div><div class="app">${topBar()}<div class="body">${body}</div>${drawer()}${panel()}${dlg()}${pop()}${S.snack?`<div class="snack" role="status" data-n="13">${esc(S.snack)}</div>`:""}</div>${keyboard()}<div class="nb" data-n="15"><button data-act="sysBack" aria-label="系統返回">◁</button><span>○</span><span>▢</span></div>`;
+ $$("[data-k]",scr).forEach(e=>{const v=S.sc[e.dataset.k];if(v)e.scrollTop=v});
+ const l=$(`[data-k="list-${S.tab}"]`,scr);
+ if(l&&S.end.has(S.tab)){l.scrollTop=l.scrollHeight;S.end.delete(S.tab)}
+ if(l&&S.reveal!=null){const r=$(`.row[data-v="${S.reveal}"]`,l);if(r){const a=r.getBoundingClientRect(),b=l.getBoundingClientRect(),h=($(".gh",l)?.offsetHeight||0)+($(".mon",l)?.offsetHeight||0);if(a.bottom>b.bottom)l.scrollTop+=a.bottom-b.bottom;else if(a.top<b.top+h)l.scrollTop-=b.top+h-a.top}S.reveal=null}
+ if(l&&S.jump){const m=$("#m-"+S.jump,l);if(m)l.scrollTop+=m.getBoundingClientRect().top-l.getBoundingClientRect().top-($(".gh",l)?.offsetHeight||0);S.jump=null}
+ if(l)S.sc[l.dataset.k]=l.scrollTop;
+ if(fo&&fo.id){const e=$("#"+fo.id,scr);if(e){e.focus();try{e.setSelectionRange(fo.s,fo.s)}catch{}}}
+ if(S.kb){const e=document.getElementById(S.kbFor);if(e&&scr.contains(e)){const box=e.closest(".fbody,.abody,.bd");if(box){const r=e.getBoundingClientRect(),b=box.getBoundingClientRect();if(r.bottom>b.bottom)box.scrollTop+=r.bottom-b.bottom+8;else if(r.top<b.top)box.scrollTop-=b.top-r.top+8}}else S.kb=null}
+ notes()}
+let lp=null,lpFired=false,sw=null;
+function swipe(dx){
+ if(S.drawer){if(dx<0){S.drawer=false;log("向左滑","關閉選單","選單不能用滑動開啟")}return}
+ if(S.dlg||S.panel||S.pop||S.kb||S.sel||topPage().k!=="book"||S.dload)return;
+ const i=KS.indexOf(S.tab)+(dx<0?1:-1);if(i<0||i>=KS.length)return;A.tab({dataset:{v:KS[i]}});log("左右滑動","切換分頁",KIND[KS[i]].n)}
+scr.addEventListener("pointerdown",e=>{sw=e.target.closest(".body,.drawer")&&!e.target.closest(".kb,.chart")?{x:e.clientX,y:e.clientY}:null});
+scr.addEventListener("pointermove",e=>{if(sw&&Math.hypot(e.clientX-sw.x,e.clientY-sw.y)>10)clearTimeout(lp)});
+scr.addEventListener("pointerup",e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(dy)){lpFired=true;swipe(dx);render()}});
+scr.addEventListener("pointerdown",e=>{lpFired=false;const el=e.target.closest("[data-long]");if(!el)return;clearTimeout(lp);lp=setTimeout(()=>{lpFired=true;A[el.dataset.long](el);render()},500)});
+["pointerup","pointerleave","pointercancel"].forEach(t=>scr.addEventListener(t,()=>clearTimeout(lp)));
+scr.addEventListener("contextmenu",e=>{e.preventDefault();const el=e.target.closest("[data-long]");if(el&&!S.dlg&&!lpFired){A[el.dataset.long](el);render()}});
+scr.addEventListener("click",e=>{if(lpFired){lpFired=false;return}if(S.kb&&!TEXT(e.target)&&!e.target.closest(".kb,.nb")){S.kb=null;document.activeElement?.blur()}const el=e.target.closest("[data-act]");
+ if(!el){if(S.pop){S.pop=null;S.open=null;render()}return}
+ const a=el.dataset.act;if(a==="noop"||!A[a])return;e.preventDefault();
+ if(el.classList.contains("off")){S.pop=null;snack(el.dataset.why);log("停用的指令",el.getAttribute("aria-label")||el.textContent,"Snackbar 說明原因");render();return}
+ if(a!=="more"){S.pop=null;if(el.closest(".cmd,.pop"))S.open=null}
+ A[a](el,e);render()});
+function upd(e){const el=e.target;
+ if(el.dataset.f!=null&&S.dlg){S.dlg.f[el.dataset.f]=el.value;render();return}
+ if(el.dataset.o){S.of[el.dataset.o]=el.value;S.ofDirty=JSON.stringify(S.of)!==JSON.stringify(S.opt);render();return}
+ if(el.dataset.l){S.look[el.dataset.l]=el.value;
+  if(el.dataset.l==="theme"){view.theme=el.value==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):el.value;syncBar()}
+  log(el.dataset.l==="lang"?"語言":"主題",el.parentNode.textContent,"存進設定，馬上生效");render()}}
+scr.addEventListener("input",e=>{if(!["radio","checkbox","select-one"].includes(e.target.type))upd(e)});
+scr.addEventListener("change",e=>{if(["radio","checkbox","select-one"].includes(e.target.type))upd(e)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing){log("Esc",back(),"同系統返回");render()}});
+
+// ---------- 元件對照 ----------
+const N={
+1:["頂端列","標題列＋返回鍵","MaterialToolbar","TopAppBar","選單鍵一直都在；進入資料庫或統計後多一個返回鍵，和桌面版相同。系統返回手勢的效果和返回鍵相同。"],
+2:["導覽","SplitView（Overlay）","DrawerLayout＋NavigationView","ModalNavigationDrawer","同步設定、語言和主題、關於。三項都在右側面板打開，和桌面版相同。只用選單鍵開啟，向左滑可以關閉（gesturesEnabled = drawerState.isOpen）：手勢導覽的左邊緣是系統返回，也避免和分頁滑動衝突。"],
+3:["資料庫清單","ListView","ListView","LazyColumn","說明和檔名兩行；較新版本加警告圖示，舊版加鎖頭。讀完才一次出現。長按進入多選。"],
+4:["指令列","CommandBar（下方）","下方 MaterialToolbar＋溢位選單","自訂 CommandBar：Row＋IconButton，「…」展開文字並開 DropdownMenu","月份、新增、範圍、同步、統計；匯入、另存、匯出 CSV 在「…」裡。沒有搜尋。平板另外顯示筆數和最新的數值。"],
+5:["分頁","Pivot","TabLayout＋ViewPager","自訂 Pivot 標題＋HorizontalPager","體重、血壓、血糖，每次開啟資料庫都從體重開始。左右滑動也能切換，各分頁記住自己的捲動位置；選取紀錄時不切換。"],
+6:["月份分組與索引","ListView 分組＋SemanticZoom","沒有","LazyColumn 的 stickyHeader＋LazyVerticalGrid","標題只有年月。點標題或「月份」切成月份格，顯示每月的筆數，點一格跳過去。"],
+7:["窄版清單","欄位名稱在上方，數值對齊","TableLayout（每筆兩列）","名稱列放在 LazyColumn 上方不捲動；數值用相同的 Row＋weight 對齊","每筆第一行是日期時間和補充說明（最多兩行），下面是數值，位置和上方的名稱對齊：體重每列 5 個、血壓 3 個、血糖 2 個。同一欄的小數位數一致，沒有量的留空白。"],
+8:["選取模式","長按的 MenuFlyout","長按換成 context toolbar","頂端列換成「已選取」，指令列換成選取的指令","取代桌面版的右鍵選單。資料庫可以多選，紀錄一次一筆。✕ 或返回鍵離開。"],
+9:["對話框","ContentDialog","AlertDialog（內嵌 DatePicker、TimePicker）","表單：全螢幕 Dialog，按鈕在下方；確認：AlertDialog","「取消」「儲存」在下方，鍵盤出現時用 imePadding 留在鍵盤上方。必填的說明和「請確認沒有填反」放在按鈕上方，一直看得到。體重的欄位多，分兩欄；空白的欄位顯示上次的數值。沒有「儲存後繼續新增」。"],
+10:["右側面板","SplitView（右側）","Dialog","自訂 SidePanel：AnimatedVisibility＋slideInHorizontally","手機佔滿寬度，平板 390dp。選了就存，返回鍵或 ✕ 關閉。"],
+11:["同步","ContentDialog＋ProgressRing","Dialog","AlertDialog＋CircularProgressIndicator","顯示目前的步驟，可以取消；需要決定時換成詢問，筆數是三種紀錄的合計。"],
+12:["統計頁","獨立頁面","Activity＋TableLayout","Navigation Compose 的頁面","標題是體重分析、血壓分析、血糖分析。表格列出最低、最新、最高、平均（兩位小數），沒有資料的項目不列出；血糖依一般、飯前、飯後分列。"],
+13:["通知","MessageDialog","Toast","SnackbarHost","完成或失敗的通知，不擋操作；手機在指令列上方，平板在右下角。"],
+14:["停用的指令","停用；滑鼠停留說明","隱藏","半透明，點了用 Snackbar 說明原因","觸控沒有滑鼠停留，所以點了才說明。"],
+15:["系統返回","硬體返回鍵","onBackPressed","BackHandler","依序關閉：鍵盤 → 選單 → 對話框 → 面板 → 導覽 → 選取 → 月份格 → 上一頁。"],
+16:["平板／橫向","雙欄","沒有","寬度 ≥ 600dp 時兩欄（Row，左欄 300dp）","和桌面版的寬視窗相同。"],
+17:["檔案","FileOpenPicker","Storage Access Framework","ActivityResultContracts（OpenDocument／CreateDocument）","還原、備份、匯入、另存、匯出都用系統的檔案畫面。"],
+18:["詳細資料","沒有（直接修改）","沒有","全螢幕 Dialog，下方一個「關閉」","點一下紀錄就完整顯示補充說明，只列出有量的項目，不會誤改。"],
+19:["鍵盤","觸控鍵盤","軟體鍵盤","KeyboardOptions（KeyboardType.Decimal／Number、imeAction）＋imePadding","數值用數字鍵盤；只收整數的欄位（基礎代謝、身體年齡、血壓）沒有小數點。「下一項」跳下一欄，最後一欄是「完成」。返回鍵先收起鍵盤。"],
+20:["變化圖","沒有（桌面版新增）","沒有","Canvas＋pointerInput（detectTapGestures）","橫軸依實際時間的比例。點圖上的位置標出最近的一點和數值，取代桌面版的滑鼠停留。60 筆以內才畫出每一點。"],
+21:["表格","表格（寬視窗）","沒有","BoxWithConstraints 依寬度選版面","每個分頁各自判斷：平板右欄約 660dp，放得下血壓（474）和血糖（440），體重（738）仍用窄版。"],
+22:["日期時間","DatePicker＋TimePicker","對話框內嵌 DatePicker、TimePicker","DatePickerDialog＋TimePickerDialog（Material 3）","點了才開選擇器，表單不會太長。預設現在，精確到分鐘。"],
+23:["快速選項","按鈕","RadioButton（全部／範圍）＋DatePicker","FlowRow＋AssistChip","最近 30 天（含今天）、最近 90 天、本月、今年。按了只填入日期，按「套用」才生效。"]};
+function notes(){const box=$("#notes");if(box.dataset.t==="log"){box.innerHTML=logs.length?logs.map(([a,b,c])=>`<div class="lg"><b>${esc(a)}</b>　${esc(b)}<div>${esc(c)}</div></div>`).join(""):'<div class="lg">還沒有操作。</div>';return}
+ const on=new Set($$("[data-n]",scr).map(e=>+e.dataset.n));if(/還原|備份|匯入|另存|CSV/.test(S.snack||""))on.add(17);if($(".off",scr))on.add(14);
+ box.innerHTML=[...on].sort((a,b)=>a-b).filter(n=>N[n]).map(n=>{const [t,w,k,c,s]=N[n];return `<div class="note"><h3><span class="num">${n}</span>${t}</h3><dl><dt>WinRT</dt><dd>${w}</dd><dt>舊 Android</dt><dd>${k}</dd><dt>Compose</dt><dd>${c}</dd><dt>說明</dt><dd>${s}</dd></dl></div>`}).join("")}
+
+// ---------- 情境 ----------
+const go=(i,f)=>()=>{openDb(i);f&&f()};
+const CASES=[
+["資料庫清單",[
+ ["files","一般","點一個資料庫開啟；長按進入多選。切到「平板／橫向」看雙欄。",()=>{}],
+ ["files-load","讀取中","讀完所有資料庫才一次顯示清單。",()=>{S.loading={n:0,total:5};const t=()=>{S.loading.n++;if(S.loading.n>=5){S.loading=null;log("讀取完成","5 個資料庫","清單一次出現");return}later(t,400)};later(t,400)}],
+ ["files-empty","第一次使用","不自動建立資料庫。",()=>{S.dbs=[]}],
+ ["files-multi","多選","點其他檔案加入或移除；可以一次刪除或備份。改名和說明一次只能一個，點了會說明原因。",()=>{S.fsel=new Set([0,2])}],
+ ["files-new","新增：檔名重複","錯誤直接顯示在欄位下方，「建立」停用。",()=>{S.dlg={k:"file",mode:"new",i:-1,f:{name:"Me",desc:""}}}],
+ ["files-newer","需要更新程式","較新版本建立的檔案不讀內容，只顯示更新的頁面。",go(4)],
+ ["files-ro","舊版：只能檢視","修改的指令半透明，點了說明原因。",go(3)]]],
+["紀錄",[
+ ["rec-list","體重","手機用窄版：欄位名稱固定在上方，數值對齊。點一筆看完整內容，長按選取；左右滑動切換分頁。",go(0)],
+ ["rec-bp","血壓","切到「平板／橫向」：血壓和血糖放得下就用表格，體重仍用窄版。",go(1,()=>{S.tab="bp"})],
+ ["rec-bg","血糖","每筆多一個飯前/飯後。",go(1,()=>{S.tab="bg"})],
+ ["rec-load","讀取中","三種紀錄都讀完才顯示，期間顯示已讀的筆數。",go(1,()=>{const n=total(cur());S.dload={n:0};const t=()=>{S.dload.n=Math.min(n,S.dload.n+29);if(S.dload.n>=n){S.dload=null;log("讀取完成",`${n} 筆`,"顯示清單，捲到最新一筆");return}later(t,300)};later(t,300)})],
+ ["rec-detail","詳細資料","補充說明太長時，清單只顯示兩行，這裡全部顯示；只列出有量的項目。",go(0,()=>{S.dlg={k:"detail",kind:"bw",r:cur().rec.bw.find(r=>r.comment.length>20)}})],
+ ["rec-months","月份格","點一個月份跳過去。",go(1,()=>{S.tab="bp";S.monthIdx=true})],
+ ["rec-new","新增","體重的欄位多，分兩欄；空白的欄位顯示上次的數值。點數值欄出現數字鍵盤。",go(1,()=>{S.dlg={k:"rec",mode:"new",kind:"bw",f:blank("bw")}})],
+ ["rec-kb","鍵盤","只收整數的欄位（收縮壓、舒張壓、脈搏）的數字鍵盤沒有小數點。「下一項」跳到下一欄。",go(1,()=>{S.tab="bp";S.dlg={k:"rec",mode:"new",kind:"bp",f:blank("bp")};S.kb="num";S.kbFor="f-sys"})],
+ ["rec-bad","數字錯誤","錯誤顯示在欄位下方，有錯就不能儲存。",go(1,()=>{S.dlg={k:"rec",mode:"new",kind:"bw",f:{...blank("bw"),weight:"78.456",fat:"-3",meta:"1600.5"}}})],
+ ["rec-reversed","填反了？","舒張壓大於或等於收縮壓時提醒，但仍然可以儲存。",go(1,()=>{S.tab="bp";S.dlg={k:"rec",mode:"new",kind:"bp",f:{...blank("bp"),sys:"80",dia:"130",pulse:"70"}}})],
+ ["rec-hold","長按選取","長按才能編輯：下方換成以此建立、修改、刪除。",go(0,()=>{S.sel=cur().rec.bw[cur().rec.bw.length-2].id})],
+ ["rec-del","刪除","先顯示內容再確認，只列出有量的項目。",go(0,()=>{const r=cur().rec.bw[cur().rec.bw.length-1];S.sel=r.id;S.dlg={k:"del",kind:"bw",r}})],
+ ["rec-range","顯示範圍","快速選項：最近 30 天、最近 90 天、本月、今年。",go(0,()=>A.range())],
+ ["rec-ranged","套用範圍後","三個分頁都只顯示範圍內的紀錄，統計也是。",go(0,()=>{S.range=[addDays(TODAY,-29),TODAY]})],
+ ["rec-empty","新的資料庫","依分頁顯示「還沒有體重紀錄」等；全新的資料庫才顯示「從遠端同步」。",go(2)]]],
+["統計",[
+ ["st-bw","體重","點表格的一列，變化圖換成那個項目；點圖上的位置標出最近的一點。",go(0,()=>A.stats())],
+ ["st-bp","血壓","收縮壓和舒張壓一起畫，有圖例。",go(1,()=>{S.tab="bp";A.stats()})],
+ ["st-bg","血糖","依一般、飯前、飯後分列，因為不同時間量的數值不能互相比較。",go(1,()=>{S.tab="bg";A.stats()})]]],
+["同步",[
+ ["sync-run","同步中","按「取消」或返回鍵中止，資料不變。",go(0,()=>startSync(false))],
+ ["sync-conflict","兩邊都有修改","選一份覆蓋另一份；不做逐筆合併。",go(0,()=>startSync(true))],
+ ["sync-none","還沒有設定","直接開啟同步設定。",go(0,()=>{S.opt.type="none";A.sync()})]]],
+["選單",[
+ ["nav","導覽","",()=>{S.drawer=true}],
+ ["opt","同步設定","只顯示選到的方式；有修改才能套用。",()=>{S.panel="sync";S.of={...S.opt}}],
+ ["look","語言和主題","選了馬上換，也存進設定。",()=>{S.panel="look"}],
+ ["about","關於","",()=>{S.panel="about"}]]]];
+const ASK={
+};
+const DEC={
+ "files":"和記帳本相同：不自動建立、不記住上次開啟的資料庫。資料庫放在程式自己的資料夾，進出都透過系統的檔案畫面。",
+ "files-ro":"停用的指令半透明但可以點，點了用 Snackbar 說明原因，取代桌面版的滑鼠停留。",
+ "rec-list":"沿用舊版的窄版排列：欄位名稱固定在上方。點一下顯示完整內容；長按選取才能修改、以此建立或刪除。開啟後捲到最新一筆。",
+ "rec-bp":"和桌面版相同，每個分頁各自依寬度決定用表格或窄版。",
+ "rec-new":"表單全螢幕，「取消」「儲存」在下方，和記帳本相同。和桌面版相同：沒有「儲存後繼續新增」；新增後清單捲到最下面，「以此建立」只捲到剛建立的那一筆。日期和時間點了才開選擇器。",
+ "rec-reversed":"和桌面版相同，只提醒，不擋儲存。",
+ "rec-hold":"取代桌面版的右鍵選單：頂端列顯示已選取，指令列換成以此建立、修改、刪除。",
+ "rec-range":"快速選項只填入日期，按「套用」才生效。沒有設定範圍時，預設目前分頁第一筆到最後一筆的日期。",
+ "st-bw":"變化圖放在表格下方。觸控沒有滑鼠停留，改成點圖上的位置標出最近的一點。",
+ "nav":"選單鍵一直都在，進入資料庫後多一個返回鍵，和記帳本相同。",
+ "look":"語言用 AppCompatDelegate.setApplicationLocales，馬上換，也會出現在系統設定的「應用程式語言」。主題跟隨系統時，用 isSystemInDarkTheme。",
+ "opt":"和記帳本相同。Google、Microsoft 用 Custom Tabs 登入；SFTP 的金鑰檔用系統的檔案畫面選擇。",
+ "sync-conflict":"和記帳本相同，覆蓋本機前先備份。"};
+const ALL=CASES.flatMap(g=>g[1]);
+function setCase(id){const c=ALL.find(x=>x[0]===id)||ALL[0];view.id=c[0];document.activeElement?.blur();timers.forEach(clearTimeout);clearTimeout(lp);timers=[];S=fresh();logs=[];c[3]();
+ $("#hint").innerHTML=`<b>情境</b><span>${c[1]}${c[2]?"：":""}${c[2]}</span>${DEC[c[0]]?`<b class="dec">建議</b><span class="dec">${DEC[c[0]]}</span>`:""}${ASK[c[0]]?`<b class="ask">待定</b><span class="ask">${ASK[c[0]]}</span>`:""}`;
+ $$(".case").forEach(b=>b.setAttribute("aria-current",b.dataset.id===view.id));syncBar();render();if(S.kb)document.getElementById(S.kbFor)?.focus()}
+function syncBar(){$$(".seg").forEach(s=>$$("button",s).forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view[s.dataset.set])));const h=`#${view.id}/${view.dev}/${view.theme}`;if(location.hash!==h)history.replaceState(null,"",h)}
+$("#cases").innerHTML=CASES.map(([g,l])=>`<h2>${g}</h2>`+l.map(c=>`<button class="case" data-id="${c[0]}">${c[1]}</button>`).join("")).join("");
+$("#cases").addEventListener("click",e=>{const b=e.target.closest(".case");if(b)setCase(b.dataset.id)});
+$$(".seg").forEach(s=>s.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view[s.dataset.set]=b.dataset.v;
+ if(s.dataset.set==="dev")S.pop=null;syncBar();render()}));
+$$(".tabs2 button").forEach(b=>b.addEventListener("click",()=>{$$(".tabs2 button").forEach(x=>x.setAttribute("aria-selected",x===b));$("#notes").dataset.t=b.dataset.t;notes()}));
+function fromHash(){const [id,...rest]=location.hash.slice(1).split("/");for(const v of rest){if(["phone","tablet"].includes(v))view.dev=v;if(["light","dark"].includes(v))view.theme=v}setCase(id||"files")}
+fromHash();
+</script>
+</body>
+</html>

@@ -134,6 +134,42 @@ impl Config {
         }
     }
 
+    /// The ways of synchronizing that can start at once, in the order of the options: complete,
+    /// and logged in to the clouds.
+    pub fn ready(&self) -> Vec<Method> {
+        let ready = |method: &Method| match method {
+            Method::Google => self.can_log_in(*method) && !self.google.account.id.is_empty(),
+            Method::OneDrive => self.can_log_in(*method) && !self.onedrive.account.id.is_empty(),
+            Method::Off => false,
+            Method::Ftp => !self.ftp.host.is_empty() && !self.ftp.user.is_empty(),
+            Method::Sftp => !self.sftp.host.is_empty() && !self.sftp.user.is_empty(),
+        };
+        let all = [Method::Ftp, Method::Sftp, Method::Google, Method::OneDrive];
+        all.into_iter().filter(ready).collect()
+    }
+
+    fn can_log_in(&self, method: Method) -> bool {
+        oauth::is_available(self, method)
+    }
+
+    /// Changes to the next way of synchronizing that is ready, or the previous one, around the
+    /// ends. Stays when there is no other. Returns whether it has changed.
+    pub fn turn(&mut self, next: bool) -> bool {
+        let ready = self.ready();
+        let Some(&last) = ready.last() else {
+            return false;
+        };
+        let to = match ready.iter().position(|m| *m == self.method) {
+            Some(i) if next => ready[(i + 1) % ready.len()],
+            Some(i) => ready[(i + ready.len() - 1) % ready.len()],
+            None if next => ready[0],
+            None => last,
+        };
+        let changed = to != self.method;
+        self.method = to;
+        changed
+    }
+
     /// The server without the folder. Fingerprints and passwords belong to it.
     pub fn server(&self) -> String {
         match self.method {
@@ -202,5 +238,46 @@ impl Config {
             Method::Ftp | Method::Google | Method::OneDrive => true,
             Method::Sftp => self.sftp.key.is_none(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ftp_and_sftp() -> Config {
+        let mut config = Config::default();
+        config.ftp.host = "ftp.example.com".into();
+        config.ftp.user = "me".into();
+        config.sftp.host = "sftp.example.com".into();
+        config.sftp.user = "me".into();
+        config
+    }
+
+    #[test]
+    fn turns_around_the_ready_ones() {
+        let mut config = ftp_and_sftp();
+        assert!(config.turn(true), "from off to the first");
+        assert_eq!(config.method, Method::Ftp);
+        assert!(config.turn(true));
+        assert_eq!(config.method, Method::Sftp);
+        assert!(config.turn(true), "around the end");
+        assert_eq!(config.method, Method::Ftp);
+        assert!(config.turn(false), "around the start");
+        assert_eq!(config.method, Method::Sftp);
+    }
+
+    #[test]
+    fn skips_what_is_not_ready() {
+        let mut config = ftp_and_sftp();
+        config.sftp.user.clear();
+        // Not logged in, even if the program could log in.
+        config.google.folder = "Books".into();
+        config.method = Method::Ftp;
+        assert!(!config.turn(true), "it stays on the only one");
+        assert_eq!(config.method, Method::Ftp);
+        config.ftp.host.clear();
+        assert!(!config.turn(false), "there is nothing to change to");
+        assert_eq!(config.ready(), []);
     }
 }

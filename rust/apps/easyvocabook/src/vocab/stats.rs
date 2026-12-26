@@ -26,7 +26,7 @@ impl Summary {
 
     /// The mean of the words that have been practiced.
     pub fn skill(&self) -> Option<f64> {
-        (self.practiced > 0).then(|| self.total / self.practiced as f64)
+        (self.practiced > 0).then_some(self.total / self.practiced as f64)
     }
 }
 

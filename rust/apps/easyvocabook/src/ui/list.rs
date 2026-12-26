@@ -8,7 +8,7 @@ use super::{
     columns::{self, Columns},
     content::{Content, Order, Row, Section},
     font::Native as _,
-    rows::Rows,
+    rows::{Held, Rows},
     text::{self, Title},
 };
 use crate::vocab::{
@@ -17,7 +17,7 @@ use crate::vocab::{
     practice,
 };
 use gpui_kit::{
-    AnyElement, App, AppContext as _, ClickEvent, Context, Div, Entity, FontWeight,
+    AnyElement, App, AppContext as _, ClickEvent, Context, Div, ElementId, Entity, FontWeight,
     InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, ScrollStrategy,
     SharedString, StatefulInteractiveElement as _, Styled as _, Subscription,
     UniformListScrollHandle, Window,
@@ -58,7 +58,7 @@ pub struct ListPage {
     pub selected: Option<i64>,
     /// Shows the groups instead of the words.
     pub by_group: bool,
-    table: UniformListScrollHandle,
+    table: Held<UniformListScrollHandle>,
     rows: Rows,
     tiles: UniformListScrollHandle,
     _subscription: Subscription,
@@ -93,7 +93,7 @@ impl ListPage {
             content: Content::default(),
             selected: None,
             by_group: false,
-            table: UniformListScrollHandle::new(),
+            table: Held::new(UniformListScrollHandle::new()),
             rows: Rows::new(px(56.)),
             tiles: UniformListScrollHandle::new(),
         }
@@ -182,7 +182,7 @@ impl ListPage {
         } else if self.by_group {
             self.render_index(book.language(), room, cx)
         } else {
-            self.render_words(room, cx)
+            self.render_words(book.language(), room, cx)
         };
         v_flex()
             .size_full()
@@ -240,13 +240,15 @@ impl ListPage {
         message(None, text, cx).child(clear).into_any_element()
     }
 
-    fn render_words(&self, room: f32, cx: &mut Context<AppView>) -> AnyElement {
-        let Some(columns) = columns::table(room) else {
+    fn render_words(&self, language: Language, room: f32, cx: &mut Context<AppView>) -> AnyElement {
+        let columns = columns::table(room);
+        let over = self.overlays(columns.is_some(), language, cx);
+        let Some(columns) = columns else {
             let render = cx.processor(move |app: &mut AppView, i: usize, window, cx| {
                 app.render_row(i, None, window, cx)
                     .unwrap_or_else(|| div().into_any_element())
             });
-            return self.rows.render(render);
+            return self.rows.render(render, over);
         };
         let render = cx.processor(move |app: &mut AppView, range: Range<usize>, window, cx| {
             let row = |i| app.render_row(i, Some(columns), window, cx);
@@ -254,9 +256,11 @@ impl ListPage {
         });
         let rows = uniform_list("words", self.content.row_count(), render);
         let body = div()
+            .relative()
             .flex_1()
             .min_h_0()
             .child(rows.track_scroll(&self.table).size_full())
+            .children(over)
             .vertical_scrollbar(&self.table);
         v_flex()
             .size_full()
@@ -303,6 +307,42 @@ impl ListPage {
         .text_color(cx.theme().muted_foreground)
         .border_b_1()
         .border_color(cx.theme().border)
+    }
+
+    /// Drawn over the rows: the header of the group at the top, which stays there while the rows
+    /// scroll under it, and beside a held scrollbar thumb, the group it has reached.
+    fn overlays(
+        &self,
+        wide: bool,
+        language: Language,
+        cx: &mut Context<AppView>,
+    ) -> Vec<AnyElement> {
+        let Some(last) = self.content.row_count().checked_sub(1) else {
+            return Vec::new();
+        };
+        let top = if wide {
+            top_of(&self.table, last + 1).floor() as usize
+        } else {
+            self.rows.logical_scroll_top().item_ix
+        };
+        let group = self.content.group_of(top.min(last));
+        let Some(section) = self.content.groups().get(group) else {
+            return Vec::new();
+        };
+        let label = div()
+            .native(language, cx)
+            .child(text::group(&section.group, language));
+        let bubble = if wide {
+            self.table.bubble(label, cx)
+        } else {
+            self.rows.bubble(label, cx)
+        };
+        let header = group_header("group-pinned", section, language, cx);
+        let pinned = div().absolute().top_0().left_0().w_full().child(header);
+        [Some(pinned.into_any_element()), bubble]
+            .into_iter()
+            .flatten()
+            .collect()
     }
 
     fn render_index(&self, language: Language, room: f32, cx: &mut Context<AppView>) -> AnyElement {
@@ -373,12 +413,17 @@ pub fn lead(texts: [String; 2], cx: &App) -> AnyElement {
 
 /// The first row of a table that is at least half visible.
 fn first_row(table: &UniformListScrollHandle, count: usize) -> usize {
+    top_of(table, count).round() as usize
+}
+
+/// Which row is at the top of a table, with the part of it that has scrolled away.
+fn top_of(table: &UniformListScrollHandle, count: usize) -> f32 {
     let state = table.0.borrow();
     let Some(size) = state.last_item_size.filter(|_| count > 0) else {
-        return 0;
+        return 0.;
     };
     let row_height = size.contents.height / count as f32;
-    (-state.base_handle.offset().y / row_height).round() as usize
+    (-state.base_handle.offset().y / row_height).max(0.)
 }
 
 impl AppView {
@@ -395,7 +440,7 @@ impl AppView {
         let id = match page.content.row(row)? {
             Row::Header(group) => {
                 let section = &page.content.groups()[group];
-                return Some(group_header(group, section, language, cx));
+                return Some(group_header(("group-header", group), section, language, cx));
             }
             Row::Word(id) => id,
         };
@@ -587,14 +632,14 @@ fn long_text(
 }
 
 fn group_header(
-    group: usize,
+    id: impl Into<ElementId>,
     section: &Section,
     language: Language,
     cx: &mut Context<AppView>,
 ) -> AnyElement {
     let hover = cx.theme().secondary_hover;
     h_flex()
-        .id(("group-header", group))
+        .id(id)
         .test_support()
         .w_full()
         .h(px(ROW_HEIGHT))

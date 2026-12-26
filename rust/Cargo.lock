@@ -1774,11 +1774,12 @@ dependencies = [
 
 [[package]]
 name = "easycashaccount"
-version = "2.0.0"
+version = "2.1.0"
 dependencies = [
  "base64 0.23.1",
  "easy-sync",
  "embed-resource",
+ "flate2",
  "gpui-kit",
  "icu_collator",
  "icu_locale_core",
@@ -1801,11 +1802,12 @@ dependencies = [
 
 [[package]]
 name = "easyhealthrecord"
-version = "2.0.0"
+version = "2.1.0"
 dependencies = [
  "base64 0.23.1",
  "easy-sync",
  "embed-resource",
+ "flate2",
  "gpui-kit",
  "image",
  "jiff 1.1.1",
@@ -1831,6 +1833,7 @@ dependencies = [
  "base64 0.23.1",
  "easy-sync",
  "embed-resource",
+ "flate2",
  "getrandom 0.4.4",
  "gpui-kit",
  "image",

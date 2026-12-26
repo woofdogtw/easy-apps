@@ -531,6 +531,10 @@ fn shows_months_statistics_and_ranges(cx: &mut TestAppContext) {
     assert_eq!(rows, visible);
     ui.click("clear-range");
     assert!(ui.find(row(119)).is_some());
+    ui.press("ctrl-r");
+    assert!(ui.has_dialog(), "the key opens it too");
+    ui.press("escape").press("ctrl-b").press("ctrl-r");
+    assert!(!ui.has_dialog(), "not over the statistics");
 }
 
 #[gpui_kit::test]
@@ -751,6 +755,37 @@ fn asks_before_it_cancels(cx: &mut TestAppContext) {
     connection.set_read_timeout(timeout).unwrap();
     let end = std::io::Read::read(&mut connection, &mut [0; 16]);
     assert_eq!(end.unwrap(), 0, "the connection is closed at once");
+}
+
+#[gpui_kit::test]
+fn changes_the_way_of_synchronizing_with_keys(cx: &mut TestAppContext) {
+    let mut ui = Ui::open(cx);
+    // The texts of the notifications cannot be read here, only how many there are.
+    let toasts = |ui: &mut Ui| ui.window(|window, cx| window.notifications(cx).len());
+    let saved = |ui: &Ui| Settings::load(&ui.fixture.paths).sync.method;
+    ui.press("ctrl-shift-down");
+    assert_eq!(toasts(&mut ui), 1, "it says that nothing is set up");
+    assert_eq!(saved(&ui), Method::Off);
+    let app = ui.app.clone();
+    ui.window(|_, cx| {
+        app.update(cx, |app, _| {
+            let config = &mut app.settings.sync;
+            (config.ftp.host, config.ftp.user) = ("nas".into(), "me".into());
+            (config.sftp.host, config.sftp.user) = ("server".into(), "me".into());
+            config.method = Method::Ftp;
+        });
+    });
+    ui.press("ctrl-shift-down");
+    assert_eq!(toasts(&mut ui), 2);
+    assert_eq!(saved(&ui), Method::Sftp);
+    ui.press("ctrl-shift-down");
+    assert_eq!(saved(&ui), Method::Ftp, "around the end");
+    ui.click("menu").click("menu-sync");
+    // They also go away after a while.
+    let before = toasts(&mut ui);
+    ui.press("ctrl-shift-up");
+    assert!(toasts(&mut ui) <= before, "not under the options");
+    assert_eq!(saved(&ui), Method::Ftp);
 }
 
 #[gpui_kit::test]

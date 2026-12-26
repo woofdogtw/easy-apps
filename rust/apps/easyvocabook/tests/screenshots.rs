@@ -28,7 +28,8 @@ mod shots {
         },
     };
     use gpui_kit::{
-        AnyWindowHandle, App, AppContext as _, Bounds, Entity, HeadlessAppContext, ScrollDelta,
+        AnyWindowHandle, App, AppContext as _, Bounds, Entity, HeadlessAppContext, MouseButton,
+        MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, PlatformInput, Point, ScrollDelta,
         Task, Window, WindowBounds, WindowOptions,
         component::{Theme, ThemeMode},
         platform::{current_headless_renderer, current_platform},
@@ -174,6 +175,56 @@ mod shots {
         fn scroll(&mut self, id: &'static str, distance: f32) -> &mut Self {
             let delta = ScrollDelta::Pixels(point(px(0.), px(distance)));
             self.act(|window, cx| window.scroll(id, delta, cx))
+        }
+
+        /// Takes the thumb of the scrollbar at the right of `over` and moves it down, without
+        /// letting go.
+        fn hold_scrollbar(&mut self, over: &'static str, down: f32) -> &mut Self {
+            self.act(|window, cx| {
+                let (from, _) = scrollbar_drag(window, over, down);
+                let hover = PlatformInput::MouseMove(MouseMoveEvent {
+                    position: from,
+                    ..Default::default()
+                });
+                window.dispatch_event(hover, cx);
+            });
+            // The scrollbar shows up while the pointer is over it, and takes no clicks before.
+            self.act(|window, cx| {
+                let (from, to) = scrollbar_drag(window, over, down);
+                let left = MouseButton::Left;
+                let pointer = |position: Point<Pixels>, pressed_button| {
+                    PlatformInput::MouseMove(MouseMoveEvent {
+                        position,
+                        pressed_button,
+                        ..Default::default()
+                    })
+                };
+                let down = MouseDownEvent {
+                    button: left,
+                    position: from,
+                    click_count: 1,
+                    ..Default::default()
+                };
+                window.dispatch_event(PlatformInput::MouseDown(down), cx);
+                for step in 1..=4 {
+                    let y = from.y + (to.y - from.y) * (step as f32 / 4.);
+                    window.dispatch_event(pointer(point(from.x, y), Some(left)), cx);
+                }
+            })
+        }
+
+        /// Lets go of what [`Screen::hold_scrollbar`] took.
+        fn release_scrollbar(&mut self, over: &'static str, down: f32) -> &mut Self {
+            self.act(|window, cx| {
+                let (_, to) = scrollbar_drag(window, over, down);
+                let up = MouseUpEvent {
+                    button: MouseButton::Left,
+                    position: to,
+                    click_count: 1,
+                    ..Default::default()
+                };
+                window.dispatch_event(PlatformInput::MouseUp(up), cx);
+            })
         }
 
         fn click_word(&mut self, place: usize) -> &mut Self {
@@ -373,6 +424,19 @@ mod shots {
         s.click("file:empty.db").key("ctrl-1").shot("empty");
     }
 
+    /// Where the thumb of the scrollbar at the right of `over` is taken, and where it is moved to.
+    /// The thumb is near the top of the list.
+    fn scrollbar_drag(
+        window: &Window,
+        over: &'static str,
+        down: f32,
+    ) -> (Point<Pixels>, Point<Pixels>) {
+        let bounds = window.find(over).bounds();
+        // The middle of the thumb, which is narrower than the bar: a click beside it jumps.
+        let from = point(bounds.right() - px(8.), bounds.top() + px(80.));
+        (from, point(from.x, from.y + px(down)))
+    }
+
     fn words(mut s: Screen) {
         s.click("file:japanese.db").key("ctrl-2").shot("list");
         s.click_word(14).shot("selected");
@@ -408,6 +472,16 @@ mod shots {
         s.command(Command::Index)
             .shot("index")
             .command(Command::Index);
+        // The header of the group at the top stays there.
+        s.act(|window, cx| {
+            let down = ScrollDelta::Pixels(point(px(0.), px(-100.)));
+            window.scroll(("word", id(14) as u64), down, cx)
+        })
+        .shot("pinned");
+        s.hold_scrollbar("group-pinned", 200.)
+            .shot("dragging")
+            .release_scrollbar("group-pinned", 200.)
+            .shot("dropped");
         let app = s.app.clone();
         s.act(|_, cx| app.update(cx, |app, cx| app.sort(SortBy::Skill, cx)))
             .shot("by-skill");
@@ -458,6 +532,11 @@ mod shots {
             .shot("sheet")
             .click("menu-about")
             .shot("about")
+            .click("licenses")
+            .shot("licenses");
+        s.act(|window, cx| window.click(("crate", 0usize), cx))
+            .shot("license")
+            .key("escape")
             .key("escape");
         s.click("menu")
             .click("menu-look")

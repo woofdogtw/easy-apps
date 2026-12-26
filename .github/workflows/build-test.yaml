@@ -60,10 +60,35 @@ jobs:
       - name: Test
         run: cargo test --release --workspace --no-fail-fast
 
+  android:
+    name: Test Android
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Install Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      # Caches Gradle and its downloads. The Android SDK of the runner gets what it lacks.
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Check format
+        run: ./gradlew ktfmtCheck
+      - name: Test
+        run: ./gradlew test --continue
+      # R8 fails on classes it cannot find, which only the release build shows.
+      - name: Build
+        run: ./gradlew assembleRelease
+
   pages:
     name: Publish GitHub Pages
     if: github.event_name == 'push'
-    needs: test
+    needs: [test, android]
     runs-on: ubuntu-26.04
     permissions:
       contents: write

@@ -1,17 +1,17 @@
 # Privacy Policy 隱私權政策
 
-Effective December 22, 2026 · 生效日期：2026 年 12 月 22 日
+Effective December 26, 2026 · 生效日期：2026 年 12 月 26 日
 
-This policy covers the desktop apps (Windows, Linux) EasyCashAccount, EasyHealthRecord and
-EasyVocaBook.
+This policy covers the apps EasyCashAccount, EasyHealthRecord and EasyVocaBook, for Windows, Linux
+and Android.
 
 [中文版在下方](#chinese)
 
 ## Summary
 
 These apps do not collect any data about you. The developer runs no servers and no accounts, and
-the apps use no analytics, advertising or crash reporting. Your data stays on your computer and in
-the sync location you choose.
+the apps use no analytics, advertising or crash reporting. Your data stays on your computer or phone
+and in the sync location you choose.
 
 ## Where your data is kept
 
@@ -25,9 +25,21 @@ the sync location you choose.
   keyring, you can choose to keep them in a file only you can read; the app tells you first that
   this file is not encrypted. Passwords and tokens are never written to settings or log files.
 
+### Android
+
+- The files are kept in the private storage of the app, which other apps cannot read. Android's
+  backup of app data is turned off for these apps. Files are only imported, exported or backed up
+  to places you pick with the file picker of the system.
+- Passwords and sign-in tokens are encrypted with a key kept in the Android Keystore, which never
+  leaves the device.
+- The only permission the apps ask for is network access, for syncing.
+- When you update from an older version, its sync settings are moved over, and the old copy, which
+  kept the password unencrypted, is deleted.
+
 ## Google user data
 
-To sync with Google Drive, the app asks for this permission on Google's sign-in page:
+To sync with Google Drive, the app asks for this permission on Google's sign-in page, or on Android,
+when you pick an account on the device through Google Play services:
 
 | Scope | Use |
 |---|---|
@@ -42,7 +54,8 @@ you are signed in with.
 
 This data:
 
-- is processed only on your computer and is not transferred to the developer or any third party;
+- is processed only on your computer or phone and is not transferred to the developer or any third
+  party;
 - is not used for advertising, not sold, and not used to train AI or machine learning models;
 - is not read by any person.
 
@@ -59,11 +72,12 @@ party.
 
 ## Revoking access and deleting data
 
-- Signing out in the app deletes the sign-in token kept on this computer.
+- Signing out in the app deletes the sign-in token kept on this computer or phone.
 - You can revoke access at any time in your
   [Google Account](https://myaccount.google.com/connections) or your
   [Microsoft account](https://account.live.com/consent/Manage).
-- Deleting the app and its data files deletes all of your data. The developer keeps none of it, so
+- Deleting the app and its data files deletes all of your data. On Android, uninstalling the app
+  deletes its files, except the copies you exported. The developer keeps none of it, so
   there is nothing else to request.
 
 ## Changes
@@ -82,9 +96,9 @@ Please open an issue on [GitHub Issues](https://github.com/woofdogtw/easy-apps/i
 
 # 隱私權政策
 
-生效日期：2026 年 12 月 22 日
+生效日期：2026 年 12 月 26 日
 
-適用於以下桌面程式（Windows、Linux）：
+適用於以下程式的 Windows、Linux 和 Android 版：
 
 - 簡易記帳本 EasyCashAccount
 - 簡易健康紀錄簿 EasyHealthRecord
@@ -92,7 +106,7 @@ Please open an issue on [GitHub Issues](https://github.com/woofdogtw/easy-apps/i
 
 ## 摘要
 
-這些程式不收集你的任何資料。開發者沒有伺服器，沒有帳號系統，也不使用任何分析、廣告或當機回報服務。你的資料只存在你的電腦，以及你自己選擇的同步位置。
+這些程式不收集你的任何資料。開發者沒有伺服器，沒有帳號系統，也不使用任何分析、廣告或當機回報服務。你的資料只存在你的電腦或手機，以及你自己選擇的同步位置。
 
 ## 資料存放在哪裡
 
@@ -100,9 +114,16 @@ Please open an issue on [GitHub Issues](https://github.com/woofdogtw/easy-apps/i
 - 程式只連線到你設定的同步位置：你自己的 FTP、FTPS、SFTP 伺服器、Google 雲端硬碟或 OneDrive。資料直接在你的電腦和這些服務之間傳送，不經過開發者。不設定同步時，程式不會連上網路。
 - 伺服器密碼、金鑰密碼和雲端的登入權杖存在作業系統的認證保存處：Windows 的「認證管理員」、Linux 的系統鑰匙圈（Secret Service）。Linux 上沒有鑰匙圈時，你可以選擇存在只有你能讀取的檔案，程式會先說明這個檔案沒有加密。密碼和權杖不會寫進設定檔或紀錄檔。
 
+### Android
+
+- 檔案存在程式的私有空間，其他程式無法讀取。這些程式關閉了 Android 的應用程式資料備份。匯入、匯出和備份只會使用你用系統檔案選擇器挑選的位置。
+- 密碼和登入權杖用 Android Keystore 裡的金鑰加密後保存，這把金鑰不會離開裝置。
+- 程式只要求網路權限，用於同步。
+- 從舊版更新時，會轉移舊版的同步設定，並刪除舊版未加密保存密碼的設定。
+
 ## Google 使用者資料
 
-使用 Google 雲端硬碟同步時，程式透過 Google 的登入頁面，請你同意以下權限：
+使用 Google 雲端硬碟同步時，程式透過 Google 的登入頁面（Android 版則是在裝置上透過 Google Play 服務選擇帳號），請你同意以下權限：
 
 | 權限 | 用途 |
 |---|---|
@@ -114,7 +135,7 @@ Please open an issue on [GitHub Issues](https://github.com/woofdogtw/easy-apps/i
 
 這些資料：
 
-- 只在你的電腦上處理，不傳給開發者或任何第三方；
+- 只在你的電腦或手機上處理，不傳給開發者或任何第三方；
 - 不用於廣告，不出售，也不用來訓練人工智慧或機器學習模型；
 - 沒有任何人會閱讀。
 
@@ -126,9 +147,9 @@ Please open an issue on [GitHub Issues](https://github.com/woofdogtw/easy-apps/i
 
 ## 撤銷授權和刪除資料
 
-- 在程式中登出，會刪除這台電腦上保存的登入權杖。
+- 在程式中登出，會刪除這台電腦或手機上保存的登入權杖。
 - 你也可以隨時在 [Google 帳戶的第三方存取權](https://myaccount.google.com/connections) 或 [Microsoft 帳戶的應用程式權限](https://account.live.com/consent/Manage) 撤銷授權。
-- 刪除程式和它的資料檔案，就刪除了全部資料。開發者沒有保存任何你的資料，所以沒有需要另外申請刪除的內容。
+- 刪除程式和它的資料檔案，就刪除了全部資料。在 Android 上，解除安裝程式會刪除它的檔案，但你匯出的副本不會被刪除。開發者沒有保存任何你的資料，所以沒有需要另外申請刪除的內容。
 
 ## 變更
 
