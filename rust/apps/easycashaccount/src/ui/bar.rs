@@ -1,6 +1,6 @@
 //! The commands, and the bar at the bottom of each pane that offers them.
 
-use super::{Budget, Percent, Total, app::AppView, text::text};
+use super::{Budget, ChooseRange, Percent, Total, app::AppView, text::text};
 use gpui_kit::{
     Action, Anchor, AnyElement, Context, IntoElement, ParentElement as _, SharedString,
     Styled as _,
@@ -136,6 +136,7 @@ impl Command {
 /// The menu shows the key of this.
 fn action(command: Command) -> Option<Box<dyn Action>> {
     Some(match command {
+        Command::Range => Box::new(ChooseRange),
         Command::Budget => Box::new(Budget),
         Command::Total => Box::new(Total),
         Command::Percent => Box::new(Percent),

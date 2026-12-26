@@ -631,6 +631,22 @@ sync:
     en: "Synchronize"
     zh-TW: "單字本同步"
     zh-CN: "单词本同步"
+  switched:
+    en: "Synchronizes with %{method} from now on"
+    zh-TW: "同步改用 %{method}"
+    zh-CN: "同步改用 %{method}"
+  only:
+    en: "Still %{method}: no other way of synchronizing is set up"
+    zh-TW: "仍是 %{method}，沒有其他設定好的同步方式"
+    zh-CN: "仍是 %{method}，没有其他设置好的同步方式"
+  none_ready:
+    en: "No way of synchronizing is set up"
+    zh-TW: "還沒有設定好的同步方式"
+    zh-CN: "还没有设置好的同步方式"
+  method_at:
+    en: "%{method} (%{detail})"
+    zh-TW: "%{method}（%{detail}）"
+    zh-CN: "%{method}（%{detail}）"
   title_changed:
     en: "The server has another identity than before"
     zh-TW: "伺服器身分和上次不同"

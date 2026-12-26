@@ -1,8 +1,13 @@
 //! A long list whose rows have different heights.
 
 use gpui_kit::{
-    AnyElement, App, IntoElement, ListAlignment, ListState, ParentElement as _, Pixels,
-    Styled as _, Window, canvas, component::scroll::ScrollableElement as _, div, list, px,
+    AnyElement, App, Bounds, IntoElement, ListAlignment, ListState, ParentElement as _, Pixels,
+    Point, Size, Styled as _, Window, canvas,
+    component::{
+        ActiveTheme as _,
+        scroll::{ScrollableElement as _, ScrollbarHandle},
+    },
+    div, list, px,
 };
 use std::{cell::Cell, ops::Deref, rc::Rc};
 
@@ -10,6 +15,7 @@ use std::{cell::Cell, ops::Deref, rc::Rc};
 /// otherwise it can only reach those that have been drawn before.
 pub struct Rows {
     state: ListState,
+    scrollbar: Held<ListState>,
     measured: Rc<Cell<Measured>>,
 }
 
@@ -33,8 +39,10 @@ impl Rows {
     /// `height` is the estimate until something has been drawn.
     pub fn new(height: Pixels) -> Self {
         let width = px(0.);
+        let state = ListState::new(0, ListAlignment::Top, px(200.));
         Self {
-            state: ListState::new(0, ListAlignment::Top, px(200.)),
+            scrollbar: Held::new(state.clone()),
+            state,
             measured: Rc::new(Cell::new(Measured { width, height })),
         }
     }
@@ -45,9 +53,11 @@ impl Rows {
         self.state.reset_with_uniform_height(count, height);
     }
 
+    /// `over` is drawn over the list, under the scrollbar.
     pub fn render(
         &self,
         row: impl FnMut(usize, &mut Window, &mut App) -> AnyElement + 'static,
+        over: Vec<AnyElement>,
     ) -> AnyElement {
         let (state, measured) = (self.state.clone(), self.measured.clone());
         // GPUI forgets all estimates when the width changes, and also when it draws the list for
@@ -58,8 +68,99 @@ impl Rows {
             .size_full()
             .child(list(self.state.clone(), row).size_full())
             .child(estimates.absolute().size_0())
-            .vertical_scrollbar(&self.state)
+            .children(over)
+            .vertical_scrollbar(&self.scrollbar)
             .into_any_element()
+    }
+
+    /// See [`Held::bubble`].
+    pub fn bubble(&self, label: impl IntoElement, cx: &App) -> Option<AnyElement> {
+        self.scrollbar.bubble(label, cx)
+    }
+}
+
+const BUBBLE_HEIGHT: f32 = 32.;
+
+/// A scroll handle that knows when the thumb of its scrollbar is held.
+#[derive(Clone)]
+pub struct Held<H> {
+    handle: H,
+    held: Rc<Cell<bool>>,
+}
+
+impl<H> Held<H> {
+    pub fn new(handle: H) -> Self {
+        let held = Rc::default();
+        Self { handle, held }
+    }
+}
+
+impl<H: ScrollbarHandle> Held<H> {
+    /// While the thumb is held, a bubble beside it that tells where the list is. Goes over the
+    /// list, under the scrollbar.
+    pub fn bubble(&self, label: impl IntoElement, cx: &App) -> Option<AnyElement> {
+        if !self.held.get() {
+            return None;
+        }
+        let height = self.handle.viewport_bounds().size.height;
+        let room = self.handle.content_size().height - height;
+        let at = match room > px(0.) {
+            true => (self.handle.offset().y.abs() / room).clamp(0., 1.),
+            false => 0.,
+        };
+        let top = (height - px(BUBBLE_HEIGHT)).max(px(0.)) * at;
+        let theme = cx.theme();
+        let bubble = div()
+            .absolute()
+            .top(top)
+            .right(px(24.))
+            .h(px(BUBBLE_HEIGHT))
+            .px_3()
+            .flex()
+            .items_center()
+            .rounded_md()
+            .shadow_md()
+            .bg(theme.primary)
+            .text_color(theme.primary_foreground)
+            .whitespace_nowrap()
+            .child(label);
+        Some(bubble.into_any_element())
+    }
+}
+
+impl<H> Deref for Held<H> {
+    type Target = H;
+
+    fn deref(&self) -> &H {
+        &self.handle
+    }
+}
+
+impl<H: ScrollbarHandle> ScrollbarHandle for Held<H> {
+    fn viewport_bounds(&self) -> Bounds<Pixels> {
+        self.handle.viewport_bounds()
+    }
+
+    fn offset(&self) -> Point<Pixels> {
+        self.handle.offset()
+    }
+
+    fn set_offset(&self, offset: Point<Pixels>) {
+        self.handle.set_offset(offset);
+    }
+
+    fn content_size(&self) -> Size<Pixels> {
+        self.handle.content_size()
+    }
+
+    fn start_drag(&self) {
+        self.held.set(true);
+        self.handle.start_drag();
+    }
+
+    fn end_drag(&self) {
+        self.held.set(false);
+        self.handle.end_drag();
     }
 }
 

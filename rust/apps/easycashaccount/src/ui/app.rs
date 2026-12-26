@@ -1,8 +1,8 @@
 //! The main view: the title bar, the two panes, and what each command does.
 
 use super::{
-    Back, Budget, Down, Escape, Find, New, NextTab, Open, Percent, PreviousTab, Remove,
-    Synchronize, Total, Up,
+    Back, Budget, ChooseRange, Down, Escape, Find, New, NextSync, NextTab, Open, Percent,
+    PreviousSync, PreviousTab, Remove, Synchronize, Total, Up,
     assets::logo,
     bar::{Bar, Command, icon},
     book::{Book, Page},
@@ -115,6 +115,29 @@ impl AppView {
             let message = t!("error.settings", error = e).into_owned();
             window.push_notification(Notification::error(message), cx);
         }
+    }
+
+    /// Changes to the next way of synchronizing that is ready, or the previous one, and tells
+    /// which it is: so that one key after the other synchronizes with each.
+    fn turn_sync(&mut self, next: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if window.has_active_dialog(cx) || window.has_active_sheet(cx) {
+            return;
+        }
+        let changed = self.settings.sync.turn(next);
+        let sync = &self.settings.sync;
+        let message = if !sync.ready().contains(&sync.method) {
+            t!("sync.none_ready")
+        } else if changed {
+            t!("sync.switched", method = sync_name(sync))
+        } else {
+            t!("sync.only", method = sync_name(sync))
+        }
+        .into_owned();
+        if changed {
+            self.save_settings(window, cx);
+        }
+        window.push_notification(Notification::info(message), cx);
+        cx.notify();
     }
 
     pub fn run(&mut self, command: Command, window: &mut Window, cx: &mut Context<Self>) {
@@ -356,6 +379,15 @@ impl Render for AppView {
             .on_action(cx.listener(|app, _: &Synchronize, window, cx| {
                 app.press(Command::Sync, window, cx);
             }))
+            .on_action(cx.listener(|app, _: &NextSync, window, cx| {
+                app.turn_sync(true, window, cx);
+            }))
+            .on_action(cx.listener(|app, _: &PreviousSync, window, cx| {
+                app.turn_sync(false, window, cx);
+            }))
+            .on_action(cx.listener(|app, _: &ChooseRange, window, cx| {
+                app.press(Command::Range, window, cx);
+            }))
             .on_action(cx.listener(|app, _: &Budget, window, cx| {
                 app.press(Command::Budget, window, cx);
             }))
@@ -404,4 +436,21 @@ impl Render for AppView {
                     .children(book.map(|book| div().flex_1().min_w_0().child(book))),
             )
     }
+}
+
+/// The way of synchronizing, with the server or the account.
+fn sync_name(sync: &crate::sync::Config) -> String {
+    use crate::sync::{Method, config::Tls};
+    let (name, detail) = match sync.method {
+        Method::Ftp if sync.ftp.tls == Tls::Off => ("FTP", &sync.ftp.host),
+        Method::Ftp => ("FTPS", &sync.ftp.host),
+        Method::Sftp => ("SFTP", &sync.sftp.host),
+        Method::Google => ("Google Drive", &sync.google.account.name),
+        Method::OneDrive => ("OneDrive", &sync.onedrive.account.name),
+        Method::Off => return String::new(),
+    };
+    if detail.is_empty() {
+        return name.to_owned();
+    }
+    t!("sync.method_at", method = name, detail = detail).into_owned()
 }

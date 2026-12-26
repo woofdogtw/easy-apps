@@ -5,13 +5,13 @@ use super::{
     bar::Items,
     columns::{self, Columns},
     content::{Content, Row},
-    rows::Rows,
+    rows::{Held, Rows},
     text,
 };
 use crate::health::{Kind, Record, stats::Month};
 use gpui_kit::{
-    AnyElement, App, ClickEvent, Context, FontWeight, InteractiveElement as _, IntoElement,
-    MouseButton, ParentElement as _, Pixels, ScrollStrategy, SharedString,
+    AnyElement, App, ClickEvent, Context, ElementId, FontWeight, InteractiveElement as _,
+    IntoElement, MouseButton, ParentElement as _, Pixels, ScrollStrategy, SharedString,
     StatefulInteractiveElement as _, Styled as _, UniformListScrollHandle, Window,
     base::TestSupportExt as _,
     component::{
@@ -35,7 +35,7 @@ pub struct ListPage {
     pub selected: Option<i64>,
     /// Shows the months instead of the records.
     pub by_month: bool,
-    table: UniformListScrollHandle,
+    table: Held<UniformListScrollHandle>,
     rows: Rows,
     months: UniformListScrollHandle,
 }
@@ -47,7 +47,7 @@ impl ListPage {
             content,
             selected: None,
             by_month: false,
-            table: UniformListScrollHandle::new(),
+            table: Held::new(UniformListScrollHandle::new()),
             rows: Rows::new(px(66.)),
             months: UniformListScrollHandle::new(),
         };
@@ -128,7 +128,9 @@ impl ListPage {
             .text_color(cx.theme().muted_foreground)
             .border_b_1()
             .border_color(cx.theme().border);
-        let body = div().flex_1().min_h_0();
+        let wide = columns::table(self.kind, room).is_some();
+        let over = self.overlays(wide, cx);
+        let body = div().relative().flex_1().min_h_0();
         let body = if let Some(columns) = columns::table(self.kind, room) {
             let render = cx.processor(
                 move |app: &mut AppView, range: std::ops::Range<usize>, window, cx| {
@@ -138,19 +140,49 @@ impl ListPage {
             );
             let rows = uniform_list("records", self.content.row_count(), render);
             body.child(rows.track_scroll(&self.table).size_full())
+                .children(over)
                 .vertical_scrollbar(&self.table)
         } else {
             let render = cx.processor(move |app: &mut AppView, i: usize, window, cx| {
                 app.render_row(i, room, None, window, cx)
                     .unwrap_or_else(|| div().into_any_element())
             });
-            body.child(self.rows.render(render))
+            body.child(self.rows.render(render, over))
         };
         v_flex()
             .size_full()
             .child(header)
             .child(body)
             .into_any_element()
+    }
+
+    /// Drawn over the rows: the header of the month at the top, which stays there while the rows
+    /// scroll under it, and beside a held scrollbar thumb, the month it has reached.
+    fn overlays(&self, wide: bool, cx: &mut Context<AppView>) -> Vec<AnyElement> {
+        let Some(last) = self.content.row_count().checked_sub(1) else {
+            return Vec::new();
+        };
+        let top = if wide {
+            top_of(&self.table, last + 1).floor() as usize
+        } else {
+            self.rows.logical_scroll_top().item_ix
+        };
+        let index = self.content.month_of(top.min(last));
+        let Some(month) = self.content.months().get(index) else {
+            return Vec::new();
+        };
+        let label = text::month(month.year_month);
+        let bubble = if wide {
+            self.table.bubble(label, cx)
+        } else {
+            self.rows.bubble(label, cx)
+        };
+        let header = month_header("month-pinned", month, cx);
+        let pinned = div().absolute().top_0().left_0().w_full().child(header);
+        [Some(pinned.into_any_element()), bubble]
+            .into_iter()
+            .flatten()
+            .collect()
     }
 
     fn render_months(&self, cx: &mut Context<AppView>) -> AnyElement {
@@ -178,12 +210,17 @@ impl ListPage {
 
 /// The first row of a table that is at least half visible.
 fn first_row(table: &UniformListScrollHandle, count: usize) -> usize {
+    top_of(table, count).round() as usize
+}
+
+/// Which row is at the top of a table, with the part of it that has scrolled away.
+fn top_of(table: &UniformListScrollHandle, count: usize) -> f32 {
     let state = table.0.borrow();
     let Some(size) = state.last_item_size.filter(|_| count > 0) else {
-        return 0;
+        return 0.;
     };
     let row_height = size.contents.height / count as f32;
-    (-state.base_handle.offset().y / row_height).round() as usize
+    (-state.base_handle.offset().y / row_height).max(0.)
 }
 
 impl AppView {
@@ -198,7 +235,7 @@ impl AppView {
     ) -> Option<AnyElement> {
         let page = self.list_page()?;
         let record = match page.content.row(row)? {
-            Row::Month(month) => return Some(month_header(row, month, cx)),
+            Row::Month(month) => return Some(month_header(("month-header", row), month, cx)),
             Row::Item(record) => record,
         };
         let id = record.id;
@@ -392,10 +429,10 @@ fn long_text(id: i64, text: String, width: Pixels, window: &mut Window) -> AnyEl
         .into_any_element()
 }
 
-fn month_header(row: usize, month: &Month, cx: &mut Context<AppView>) -> AnyElement {
+fn month_header(id: impl Into<ElementId>, month: &Month, cx: &mut Context<AppView>) -> AnyElement {
     let hover = cx.theme().secondary_hover;
     h_flex()
-        .id(("month-header", row))
+        .id(id)
         .test_support()
         .w_full()
         .h(px(ROW_HEIGHT))
