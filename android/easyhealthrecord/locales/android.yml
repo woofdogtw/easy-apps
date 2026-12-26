@@ -1,0 +1,104 @@
+# Texts that differ from the desktop version: no keyboard shortcuts, and "device" instead of
+# "computer". Texts that only Android has come at the end. tools/strings.py merges this over
+# rust/apps/easyhealthrecord/locales/app.yml.
+app:
+  back:
+    en: "Back"
+    zh-TW: "返回"
+    zh-CN: "返回"
+tip:
+  create:
+    en: "Add a record"
+    zh-TW: "新增一筆紀錄"
+    zh-CN: "新增一笔纪录"
+  sync:
+    en: "Synchronize the local database and the network database"
+    zh-TW: "同步本機和網路的資料庫檔案"
+    zh-CN: "同步本机和网络的数据库文件"
+  delete:
+    en: "Delete this record"
+    zh-TW: "刪除此紀錄"
+    zh-CN: "删除此纪录"
+  modify:
+    en: "Modify this record"
+    zh-TW: "修改此紀錄"
+    zh-CN: "修改此纪录"
+  view:
+    en: "Show this record"
+    zh-TW: "檢視此紀錄"
+    zh-CN: "查看此纪录"
+  stats:
+    en: "Show the lowest, highest and average values and a chart"
+    zh-TW: "顯示最低、最高、平均和變化圖"
+    zh-CN: "显示最低、最高、平均和变化图"
+sync:
+  backup_note:
+    en: "The file that gets overwritten is backed up on this device first."
+    zh-TW: "被覆蓋的那一份會先備份在這台裝置。"
+    zh-CN: "被覆盖的那一份会先备份在这台设备。"
+# Only on Android.
+book:
+  picked:
+    en: "1 record selected"
+    zh-TW: "已選取 1 筆紀錄"
+    zh-CN: "已选取 1 笔纪录"
+reason:
+  one_file:
+    en: "Pick only one file"
+    zh-TW: "一次只能選一個檔案"
+    zh-CN: "一次只能选一个文件"
+record:
+  view_hint:
+    en: "Long-press a record in the list to modify, copy or delete it."
+    zh-TW: "長按清單上的紀錄才能修改、以此建立或刪除。"
+    zh-CN: "长按列表上的纪录才能修改、以此建立或删除。"
+  not_measured:
+    en: "Not measured: %{names}"
+    zh-TW: "沒有量：%{names}"
+    zh-CN: "没有量：%{names}"
+  separator:
+    en: ", "
+    zh-TW: "、"
+    zh-CN: "、"
+  none:
+    en: "(none)"
+    zh-TW: "（無）"
+    zh-CN: "（无）"
+range:
+  note:
+    en: "It applies to the body weight, the blood pressure and the blood glucose, and to the statistics."
+    zh-TW: "體重、血壓、血糖都套用，統計也是。"
+    zh-CN: "体重、血压、血糖都套用，统计也是。"
+stats:
+  chart_hint:
+    en: "Tap the chart to mark the nearest point and its values."
+    zh-TW: "點圖上的位置，標出最近的一點和數值。"
+    zh-CN: "点图上的位置，标出最近的一点和数值。"
+  chart_other:
+    en: "Tap elsewhere for another point."
+    zh-TW: "點其他位置換一點。"
+    zh-CN: "点其他位置换一点。"
+input:
+  show_password:
+    en: "Show password"
+    zh-TW: "顯示密碼"
+    zh-CN: "显示密码"
+  hide_password:
+    en: "Hide password"
+    zh-TW: "隱藏密碼"
+    zh-CN: "隐藏密码"
+notify:
+  sync_channel:
+    en: "Synchronization"
+    zh-TW: "資料庫同步"
+    zh-CN: "数据库同步"
+  sync_running:
+    en: "Synchronizing %{name}…"
+    zh-TW: "正在同步「%{name}」…"
+    zh-CN: "正在同步“%{name}”…"
+options:
+  # Google is logged in to by the system, not in the browser.
+  log_in_system:
+    en: "Log In"
+    zh-TW: "登入"
+    zh-CN: "登录"

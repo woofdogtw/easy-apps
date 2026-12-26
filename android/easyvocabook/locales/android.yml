@@ -1,0 +1,96 @@
+# Texts that differ from the desktop version: no keyboard shortcuts, and "device" instead of
+# "computer". Texts that only Android has come at the end. tools/strings.py merges this over
+# rust/apps/easyvocabook/locales/app.yml.
+app:
+  back:
+    en: "Back"
+    zh-TW: "返回"
+    zh-CN: "返回"
+tip:
+  create:
+    en: "Add a word"
+    zh-TW: "新增一個單字"
+    zh-CN: "新增一个单词"
+  sync:
+    en: "Synchronize the local book and the network book"
+    zh-TW: "同步本機和網路的單字本檔案"
+    zh-CN: "同步本机和网络的单词本文件"
+  delete:
+    en: "Delete this word"
+    zh-TW: "刪除此單字"
+    zh-CN: "删除此单词"
+  view:
+    en: "Show the whole content of this word"
+    zh-TW: "顯示這個單字的完整內容"
+    zh-CN: "显示这个单词的完整内容"
+  stats:
+    en: "Show the statistics of the practice"
+    zh-TW: "顯示練習的統計"
+    zh-CN: "显示练习的统计"
+  find:
+    en: "Search with conditions"
+    zh-TW: "使用條件搜尋"
+    zh-CN: "使用条件搜索"
+book:
+  filter_tip:
+    en: "Quickly match words, readings, forms, meanings and tags"
+    zh-TW: "快速比對單字、讀音、變化形、意思和標籤"
+    zh-CN: "快速比对单词、读音、变化形、意思和标签"
+card:
+  previous:
+    en: "Previous"
+    zh-TW: "上一個"
+    zh-CN: "上一个"
+  next:
+    en: "Next"
+    zh-TW: "下一個"
+    zh-CN: "下一个"
+word:
+  tag_hint:
+    en: "For example: Lesson 3"
+    zh-TW: "例如：第 3 課"
+    zh-CN: "例如：第 3 课"
+sync:
+  backup_note:
+    en: "The answers of both sides are kept. The words that get overwritten are backed up on this device first."
+    zh-TW: "兩邊的練習紀錄都會保留。被覆蓋的單字會先備份在這台裝置。"
+    zh-CN: "两边的练习记录都会保留。被覆盖的单词会先备份在这台设备。"
+# Only on Android.
+reason:
+  one_file:
+    en: "Pick only one file"
+    zh-TW: "一次只能選一個檔案"
+    zh-CN: "一次只能选一个文件"
+picked:
+  word:
+    en: "1 word selected"
+    zh-TW: "已選取 1 個單字"
+    zh-CN: "已选取 1 个单词"
+input:
+  show_password:
+    en: "Show password"
+    zh-TW: "顯示密碼"
+    zh-CN: "显示密码"
+  hide_password:
+    en: "Hide password"
+    zh-TW: "隱藏密碼"
+    zh-CN: "隐藏密码"
+  add_tag:
+    en: "Add"
+    zh-TW: "加入"
+    zh-CN: "加入"
+notify:
+  sync_channel:
+    en: "Synchronization"
+    zh-TW: "單字本同步"
+    zh-CN: "单词本同步"
+  sync_running:
+    en: "Synchronizing %{name}…"
+    zh-TW: "正在同步「%{name}」…"
+    zh-CN: "正在同步“%{name}”…"
+options:
+  # Google is logged in to by the system, not in the browser.
+  log_in_system:
+    en: "Log In"
+    zh-TW: "登入"
+    zh-CN: "登录"

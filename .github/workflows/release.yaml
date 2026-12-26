@@ -131,9 +131,66 @@ jobs:
           name: ${{ env.PACKAGE }}
           path: ${{ env.DIST }}/*
 
+  # The bundle for Google Play, which signs it again with its own key: the Release keeps it with its
+  # R8 mapping, for the record.
+  android:
+    name: Build Android
+    needs: prepare
+    runs-on: ubuntu-26.04
+    env:
+      APP: ${{ needs.prepare.outputs.app }}
+      PREFIX: ${{ needs.prepare.outputs.prefix }}
+      PACKAGE: ${{ needs.prepare.outputs.app }}-${{ needs.prepare.outputs.version }}-android
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Install Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Find the upload key
+        env:
+          KEYSTORE: ${{ secrets[format('{0}_ANDROID_KEYSTORE', needs.prepare.outputs.prefix)] }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.p12"
+            echo "ANDROID_KEYSTORE=$RUNNER_TEMP/upload.p12" >> $GITHUB_ENV
+          elif [ "${{ github.event_name }}" = push ]; then
+            echo "::error::A release needs the upload key in ${PREFIX}_ANDROID_KEYSTORE"
+            exit 1
+          else
+            echo "There is no upload key: the dry run signs with a debug key"
+          fi
+      - name: Build
+        working-directory: android
+        env:
+          ANDROID_STORE_PASSWORD: ${{ secrets[format('{0}_ANDROID_STORE_PASSWORD', needs.prepare.outputs.prefix)] }}
+          ANDROID_KEY_ALIAS: ${{ secrets[format('{0}_ANDROID_KEY_ALIAS', needs.prepare.outputs.prefix)] }}
+          ANDROID_KEY_PASSWORD: ${{ secrets[format('{0}_ANDROID_KEY_PASSWORD', needs.prepare.outputs.prefix)] }}
+          SYNC_MICROSOFT_CLIENT_ID: ${{ secrets[format('{0}_SYNC_MICROSOFT_CLIENT_ID', needs.prepare.outputs.prefix)] }}
+        run: ./gradlew :$APP:bundleRelease
+      - name: Pack
+        run: |
+          mkdir -p $DIST
+          cp android/$APP/build/outputs/bundle/release/$APP-release.aab $DIST/$PACKAGE.aab
+          cp android/$APP/build/outputs/mapping/release/mapping.txt $DIST/$PACKAGE-mapping.txt
+      - name: Remove the upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.p12"
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.PACKAGE }}
+          path: ${{ env.DIST }}/*
+
   release:
     name: Publish GitHub Release
-    needs: [prepare, build]
+    needs: [prepare, build, android]
     runs-on: ubuntu-26.04
     permissions:
       contents: write
@@ -156,4 +213,4 @@ jobs:
         run: |
           gh release create "${{ github.ref_name }}" $DIST/* --repo "${{ github.repository }}" \
             --title "${{ needs.prepare.outputs.app }} ${{ needs.prepare.outputs.version }}" \
-            --notes "Windows 10 or later, Linux with glibc 2.31 or later (Debian 11, Ubuntu 20.04). The Windows program is not signed, so SmartScreen may warn about it."
+            --notes "Windows 10 or later, Linux with glibc 2.31 or later (Debian 11, Ubuntu 20.04). The Windows program is not signed, so SmartScreen may warn about it. Install the Android version from Google Play: the .aab and its R8 mapping are kept here for the record."
