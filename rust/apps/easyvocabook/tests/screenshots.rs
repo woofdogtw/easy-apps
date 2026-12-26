@@ -458,6 +458,11 @@ mod shots {
             .shot("sheet")
             .click("menu-about")
             .shot("about")
+            .click("licenses")
+            .shot("licenses");
+        s.act(|window, cx| window.click(("crate", 0usize), cx))
+            .shot("license")
+            .key("escape")
             .key("escape");
         s.click("menu")
             .click("menu-look")

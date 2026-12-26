@@ -283,7 +283,14 @@ mod shots {
         s.command(Command::Total).shot("total").back();
         s.command(Command::Percent).shot("percent").back();
         s.click("menu").shot("sheet");
-        s.click("menu-about").shot("about").key("escape");
+        s.click("menu-about")
+            .shot("about")
+            .click("licenses")
+            .shot("licenses");
+        s.act(|window, cx| window.click(("crate", 0usize), cx))
+            .shot("license")
+            .key("escape")
+            .key("escape");
         s.click("menu")
             .click("menu-look")
             .shot("look")

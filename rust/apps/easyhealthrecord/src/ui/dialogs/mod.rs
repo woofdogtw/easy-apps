@@ -6,6 +6,7 @@
 pub mod file;
 pub mod import;
 pub mod keyring;
+pub mod licenses;
 pub mod login;
 pub mod look;
 pub mod menu;

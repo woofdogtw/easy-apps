@@ -1,6 +1,6 @@
 //! The menu on the left, and the panel on the right that tells about the program.
 
-use super::{look, options};
+use super::{licenses, look, options};
 use crate::ui::{app::AppView, assets::logo, bar::icon};
 use gpui_kit::{
     AppContext as _, Context, FontWeight, IntoElement, ParentElement as _, Render, Styled as _,
@@ -78,6 +78,14 @@ impl Render for About {
             .label(t!("app.mail").into_owned())
             .tooltip(MAIL)
             .on_click(|_, _, cx| cx.open_url(&format!("mailto:{MAIL}")));
+        // Those of the crates and icons, which their licenses ask to show.
+        let licenses = Button::new("licenses")
+            .link()
+            .label(t!("app.licenses").into_owned())
+            .on_click(|_, window, cx| {
+                window.close_sheet(cx);
+                licenses::open(window, cx);
+            });
         let title = div().text_xl().font_weight(FontWeight::BOLD);
         let copyright = v_flex()
             .child(version.into_owned())
@@ -92,5 +100,6 @@ impl Render for About {
             .child(t!("app.about_text", name = name).into_owned())
             .child(h_flex().child(website))
             .child(h_flex().child(mail))
+            .child(h_flex().child(licenses))
     }
 }
