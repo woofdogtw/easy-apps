@@ -213,4 +213,5 @@ jobs:
         run: |
           gh release create "${{ github.ref_name }}" $DIST/* --repo "${{ github.repository }}" \
             --title "${{ needs.prepare.outputs.app }} ${{ needs.prepare.outputs.version }}" \
+            --latest=false \
             --notes "Windows 10 or later, Linux with glibc 2.31 or later (Debian 11, Ubuntu 20.04). The Windows program is not signed, so SmartScreen may warn about it. Install the Android version from Google Play: the .aab and its R8 mapping are kept here for the record."
