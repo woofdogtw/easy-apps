@@ -2,14 +2,28 @@
 //! `SCREENSHOTS` names a folder:
 //!
 //! `SCREENSHOTS=/tmp/shots cargo test --release --test screenshots`
+//!
+//! With `STORE_DATA` naming the folder of `2013-kyoto.db` and of `fonts/`, the fonts of Windows, it
+//! draws the pictures of the Microsoft Store instead.
 
 #[cfg(target_os = "linux")]
 mod common;
 
 fn main() {
+    // Only the databases of the Store pictures, for those of the Android version.
+    #[cfg(target_os = "linux")]
+    if let (Some(folder), Some(data)) = (
+        std::env::var_os("STORE_EXPORT"),
+        std::env::var_os("STORE_DATA"),
+    ) {
+        return shots::export(folder.as_ref(), data.as_ref());
+    }
     #[cfg(target_os = "linux")]
     if let Some(folder) = std::env::var_os("SCREENSHOTS") {
-        shots::run(folder.as_ref());
+        match std::env::var_os("STORE_DATA") {
+            Some(data) => shots::store(folder.as_ref(), data.as_ref()),
+            None => shots::run(folder.as_ref()),
+        }
     }
 }
 
@@ -17,9 +31,13 @@ fn main() {
 mod shots {
     use super::common::{Fixture, cloud::Cloud, transactions};
     use easycashaccount::{
-        ledger::db,
+        ledger::{Cancel, Date, Entry, Kind, Money, Transaction, db},
         settings::Appearance,
-        sync::{Config, Method, config::Ftp, secret::Place},
+        sync::{
+            Config, Method,
+            config::{Ftp, Sftp},
+            secret::Place,
+        },
         ui::{self, AppView, Command},
     };
     use gpui_kit::{
@@ -39,6 +57,24 @@ mod shots {
         folder: &'a Path,
         name: String,
         fixture: Fixture,
+    }
+
+    /// For the Store: the fonts of Windows from `STORE_DATA/fonts`, which the repository does not
+    /// have. Their Latin letters are those of Segoe UI, so English looks right too.
+    fn windows_fonts(language: &str, cx: &mut App) {
+        let Some(data) = std::env::var_os("STORE_DATA") else {
+            return;
+        };
+        let mut fonts = Vec::new();
+        for entry in std::fs::read_dir(Path::new(&data).join("fonts")).unwrap() {
+            fonts.push(std::fs::read(entry.unwrap().path()).unwrap().into());
+        }
+        cx.text_system().add_fonts(fonts).unwrap();
+        let family = match language {
+            "zh-CN" => "Microsoft YaHei UI",
+            _ => "Microsoft JhengHei UI",
+        };
+        Theme::global_mut(cx).font_family = family.into();
     }
 
     fn ready<T: 'static>(task: Task<T>) -> T {
@@ -75,6 +111,7 @@ mod shots {
                 ui::init(Some(language), cx);
                 cx.set_reduce_motion(true);
                 Theme::change(mode, None, cx);
+                windows_fonts(language, cx);
                 let bounds = Bounds {
                     origin: Default::default(),
                     size: size(px(width), px(height)),
@@ -340,5 +377,163 @@ mod shots {
         s.command(Command::Budget).shot("budget").back();
         let mut s = screen("none", wide, "zh-TW", ThemeMode::Light, Fixture::new());
         s.shot("files");
+    }
+
+    /// The ledgers of the old screenshots: one with the trip from `data`, the others empty.
+    fn ledgers(data: &Path) -> Fixture {
+        let fixture = Fixture::new();
+        let kyoto = fixture.path("2013-kyoto.db");
+        std::fs::copy(data.join("2013-kyoto.db"), &kyoto).unwrap();
+        // Miles borrowed from a friend: nothing to show in a shop.
+        let cancel = Cancel::default();
+        let mut kyoto = db::Database::open(&kyoto).unwrap();
+        let all = kyoto.transactions(&cancel, |_| ()).unwrap();
+        if let Some(miles) = all.iter().find(|t| t.entry.descript == "借Miles") {
+            kyoto.delete(miles.no, &cancel).unwrap();
+        }
+        for (name, descript) in [
+            ("2013.db", "2013年現金帳本"),
+            ("2013-nagoya.db", "2013日本名古屋行"),
+            ("2014.db", "2014現金帳本"),
+            ("2015-san-francisco.db", "2015美國舊金山"),
+            ("2016.db", "2016現金帳本"),
+            ("car.db", "汽車"),
+        ] {
+            fixture.create(name, descript, &[], &[]);
+        }
+        fixture.create("2015.db", "2015現金帳本", &YEAR_TYPES, &year());
+        fixture
+    }
+
+    const YEAR_TYPES: [&str; 6] = ["伙食", "交通", "薪水", "房租", "日用品", "娛樂"];
+
+    /// A made-up year of everyday money, for the list of months: nothing else of it is seen.
+    fn year() -> Vec<Transaction> {
+        let mut items = Vec::new();
+        for month in 1..=12 {
+            let mut add = |day, type_name: &str, kind, money: i64, descript: &str| {
+                items.push(Transaction {
+                    no: 1_420_070_400 + items.len() as i64,
+                    entry: Entry {
+                        date: Date::new(2015, month, day).unwrap(),
+                        type_name: type_name.into(),
+                        kind,
+                        money: Money::from(money),
+                        descript: descript.into(),
+                        location: String::new(),
+                    },
+                })
+            };
+            add(1, "房租", Kind::Expense, 12_000, "房租");
+            add(5, "薪水", Kind::Income, 48_000, "薪水");
+            let m = month as i64;
+            // Each month a little different, as a real one would be.
+            for (i, day) in [2, 6, 9, 13, 16, 20, 23, 27].into_iter().enumerate() {
+                if i < 4 + (month as usize * 3) % 5 {
+                    add(
+                        day,
+                        "伙食",
+                        Kind::Expense,
+                        80 + (m * 37 + day as i64 * 11) % 90,
+                        "午餐",
+                    );
+                    add(
+                        day,
+                        "交通",
+                        Kind::Expense,
+                        20 + (m + day as i64) % 3 * 10,
+                        "捷運",
+                    );
+                }
+            }
+            add(
+                12,
+                "日用品",
+                Kind::Expense,
+                250 + m * 73 % 400,
+                "衛生紙、洗衣精",
+            );
+            add(18, "娛樂", Kind::Expense, 280 + m * 151 % 900, "電影");
+            match month {
+                2 => add(10, "薪水", Kind::Income, 96_000, "年終獎金"),
+                7 => add(15, "娛樂", Kind::Expense, 32_500, "沖繩旅行"),
+                9 => add(27, "伙食", Kind::Expense, 1_280, "中秋烤肉"),
+                _ => {}
+            }
+        }
+        items
+    }
+
+    /// The databases of [`store`] in `folder`.
+    pub fn export(folder: &Path, data: &Path) {
+        let fixture = ledgers(data);
+        std::fs::create_dir_all(folder).unwrap();
+        for entry in std::fs::read_dir(&fixture.paths.databases).unwrap() {
+            let path = entry.unwrap().path();
+            std::fs::copy(&path, folder.join(path.file_name().unwrap())).unwrap();
+        }
+    }
+
+    /// The pictures of the Microsoft Store, in the order of doc/easycashaccount/store: 1280 × 720
+    /// at three times the size (4K), one folder for each language.
+    pub fn store(folder: &Path, data: &Path) {
+        for (language, place) in [("en", "en-US"), ("zh-TW", "zh-TW"), ("zh-CN", "zh-CN")] {
+            let folder = folder.join(place);
+            std::fs::create_dir_all(&folder).unwrap();
+            let screen = |size, mode| {
+                let mut s = Screen::new(&folder, "desktop", size, language, mode, ledgers(data));
+                s.cx.simulate_window_scale_factor_change(s.window, 3.);
+                s.settle();
+                s
+            };
+            let mut s = screen((1280., 720.), ThemeMode::Light);
+            s.click("file:2013-kyoto.db").shot("01-list");
+            s.click("select_files");
+            for file in ["file:2013.db", "file:2014.db", "file:2015.db"] {
+                s.click(file);
+            }
+            // Escape closes the menu and leaves the selection too.
+            s.click("files-more").shot("03-backup").key("escape");
+            s.click("file:2013-kyoto.db");
+            s.key("ctrl-right").shot("04-types").key("ctrl-left");
+            s.command(Command::Budget).shot("05-budget").back();
+            s.command(Command::Percent).shot("06-percent").back();
+            s.key("ctrl-f").shot("07-find").key("escape");
+            let config = Config {
+                method: Method::Sftp,
+                sftp: Sftp {
+                    host: "nas.local".into(),
+                    user: "me".into(),
+                    ..Default::default()
+                },
+                // As on most computers: the panel says nothing about where passwords are.
+                secrets: Place::System,
+                // Google and OneDrive are listed only with a client, which main() gives.
+                test_server: Some("127.0.0.1:9".into()),
+                ..Default::default()
+            };
+            let app = s.app.clone();
+            s.act(|_, cx| app.update(cx, |app, _| app.settings.sync = config));
+            s.click("menu")
+                .click("menu-sync")
+                .shot("08-sync")
+                .key("escape");
+            // Another language and dark against the light of the others, so the change is seen.
+            // The phones choose light instead.
+            let other = if language == "en" {
+                "look-language-3"
+            } else {
+                "look-language-1"
+            };
+            s.click("menu").click("menu-look").click(other);
+            s.click("look-appearance-2").shot("09-look");
+            let mut s = screen((1280., 720.), ThemeMode::Light);
+            s.click("file:2015.db")
+                .command(Command::Month)
+                .shot("02-months");
+            // The Store wants 768 pixels on the short side: 1440 here.
+            let mut s = screen((480., 800.), ThemeMode::Light);
+            s.click("file:2013-kyoto.db").shot("10-narrow");
+        }
     }
 }
