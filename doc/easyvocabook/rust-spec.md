@@ -464,7 +464,7 @@ rust/apps/easyvocabook/
 
 ## 14. 發布
 
-同記帳本規格第 14 節。版本從 1.0.0 開始（原本的實驗版本是 0.1.0）。
+同記帳本規格第 14 節。版本從 1.0.0 開始（原本的實驗版本是 0.1.0）。Microsoft Store 是新的程式，沒有 UWP 版，套件識別是 Partner Center 保留名稱時給的 `62273Chien-HongChan.5837566A0DD95`。圖示由 `doc/easyvocabook/icons/make_icon.py` 產生。
 
 ## 15. 先不做
 
@@ -476,4 +476,4 @@ rust/apps/easyvocabook/
 
 ## 16. 待確認
 
-- Google 和 Microsoft 的用戶端 ID、Microsoft Store 的套件識別：使用者會另外申請。
+- Google 和 Microsoft 的用戶端 ID：使用者會另外申請。

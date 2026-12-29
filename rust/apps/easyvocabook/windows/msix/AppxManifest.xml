@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The package for the Microsoft Store. tools/msix.ps1 sets the version and the architecture. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+  <!-- The identity that Partner Center gave when the name was reserved. -->
+  <Identity Name="62273Chien-HongChan.5837566A0DD95"
+    Publisher="CN=23D2E4BA-B02D-413A-BF46-88B60A9AA549"
+    Version="0.0.0.0" ProcessorArchitecture="x64" />
+  <Properties>
+    <!-- Strings/<language>/Resources.resw: the names reserved in Partner Center. -->
+    <DisplayName>ms-resource:AppName</DisplayName>
+    <PublisherDisplayName>Chien-Hong Chan</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.16299.0"
+      MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <!-- The first is the default. The same languages as the UWP version, whose Store listings they
+       keep. -->
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="zh-Hant" />
+    <Resource Language="zh-Hans" />
+  </Resources>
+  <Applications>
+    <Application Id="App" Executable="easyvocabook.exe"
+      EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="ms-resource:AppName"
+        Description="ms-resource:AppDescription" BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png"
+          Square71x71Logo="Assets\Square71x71Logo.png"
+          Square310x310Logo="Assets\Square310x310Logo.png">
+          <uap:ShowNameOnTiles>
+            <uap:ShowOn Tile="square150x150Logo" />
+            <uap:ShowOn Tile="wide310x150Logo" />
+            <uap:ShowOn Tile="square310x310Logo" />
+          </uap:ShowNameOnTiles>
+        </uap:DefaultTile>
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <!-- A desktop program: it opens the browser to log in and keeps passwords in the Credential
+         Manager. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

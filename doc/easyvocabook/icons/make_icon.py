@@ -62,10 +62,10 @@ G0=x+1
 def stops(n):
     a,b=G0*n/W,G1*n/W;t=round(a) if round(a)+1<=n else n-2;u=max(t+1,round(b))
     return [(0,0),(t,G0),(u,G1),(n,W)]
-def icon(s):
+def icon(s,ratio=None):
     even=lambda v:s-2*int((s-v)/2+.39)   # the same margin on both sides
     # Small ones need the room for the drawing.
-    cw=even((.75 if s>=64 else .85)*s);ch=even(cw*H/W);x0=(s-cw)//2;y0=(s-ch)//2
+    cw=even((ratio or (.75 if s>=64 else .85))*s);ch=even(cw*H/W);x0=(s-cw)//2;y0=(s-ch)//2
     m=shrink(shrink(M,cw,stops(cw) if s<=48 else None),ch)
     px=[[BG]*s for _ in range(s)]
     for y in range(ch):
@@ -88,3 +88,19 @@ D=[(s,png(I[s]) if s>=64 else dib(I[s])) for s in sizes]
 o=6+16*len(D);head=struct.pack('<HHH',0,1,len(D));body=b''
 for s,d in D:head+=struct.pack('<BBBBHHII',s%256,s%256,0,0,1,32,len(d),o+len(body));body+=d
 open(R+'windows/app.ico','wb').write(head+body)
+# The MSIX package: the tiles drawn for UWP, by size, and the Store logo, which ECA and EHR draw at
+# 75% on the background colour at every size.
+A=R+'windows/msix/Assets/';os.makedirs(A,exist_ok=True)
+S=os.path.dirname(os.path.abspath(__file__))+'/'
+scales=(100,125,150,200,400);up=lambda v,k:int(v*k/100+.5)
+tiles={'Square44x44Logo':(44,44),'Square71x71Logo':(71,71),'Square150x150Logo':(150,150),
+       'Square310x310Logo':(310,310),'Wide310x150Logo':(310,150)}
+for name,(w,h) in tiles.items():
+    for k in scales:
+        f=f'{up(w,k)}x{up(h,k)}.png'
+        open(A+f'{name}.scale-{k}.png','wb').write(open(S+f,'rb').read())
+for s in (16,24,48,256):
+    for kind,alt in (('plated',''),('unplated','_altform-unplated')):
+        f=A+f'Square44x44Logo.targetsize-{s}{alt}.png'
+        open(f,'wb').write(open(S+f'{s}x{s}-{kind}.png','rb').read())
+for k in scales:open(A+f'StoreLogo.scale-{k}.png','wb').write(png(icon(up(50,k),.75)))

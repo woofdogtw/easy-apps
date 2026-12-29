@@ -188,6 +188,53 @@ jobs:
           name: ${{ env.PACKAGE }}
           path: ${{ env.DIST }}/*
 
+  # The package for the Microsoft Store, which signs it: Partner Center takes the .msixbundle. It
+  # stays out of the Release, as Windows installs no unsigned package. The test folders install with
+  # Add-AppxPackage -Register in Developer Mode: see rust/tools/msix.ps1.
+  msix:
+    name: Pack for the Microsoft Store
+    needs: [prepare, build]
+    runs-on: windows-2025
+    env:
+      APP: ${{ needs.prepare.outputs.app }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Download the programs
+        uses: actions/download-artifact@v8
+        with:
+          pattern: ${{ needs.prepare.outputs.app }}-${{ needs.prepare.outputs.version }}-windows-*
+          path: programs
+      - name: Pack
+        shell: pwsh
+        run: |
+          $exe = @{}
+          foreach ($arch in 'x64', 'arm64') {
+            $name = "$env:APP-$env:VERSION-windows-$arch"
+            Expand-Archive "programs/$name/$name.zip" "programs/$arch"
+            $exe[$arch] = "programs/$arch/$env:APP.exe"
+          }
+          # The test folders first: they need no identity from Partner Center.
+          rust/tools/msix.ps1 -App $env:APP -Version $env:VERSION -Exe $exe -Out test -Test
+          New-Item -ItemType Directory store | Out-Null
+          foreach ($arch in 'x64', 'arm64') {
+            $name = "$env:APP-$env:VERSION-$arch-test"
+            Compress-Archive "test/$name" "store/$name.zip"
+          }
+          if (Select-String -Quiet RESERVE "rust/apps/$env:APP/windows/msix/AppxManifest.xml") {
+            Write-Output "::warning::$env:APP has no identity from Partner Center: only the test"
+          } else {
+            rust/tools/msix.ps1 -App $env:APP -Version $env:VERSION -Exe $exe -Out store
+          }
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: msix-${{ needs.prepare.outputs.app }}-${{ needs.prepare.outputs.version }}
+          path: store/*
+          if-no-files-found: ignore
+
   release:
     name: Publish GitHub Release
     needs: [prepare, build, android]
@@ -200,6 +247,8 @@ jobs:
       - name: Download packages
         uses: actions/download-artifact@v8
         with:
+          # Not msix-*, which may be there already.
+          pattern: ${{ needs.prepare.outputs.app }}-${{ needs.prepare.outputs.version }}-*
           path: ${{ env.DIST }}
           merge-multiple: true
       - name: Checksums

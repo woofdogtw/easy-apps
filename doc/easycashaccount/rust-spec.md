@@ -32,7 +32,7 @@
 
 | 從哪裡來 | 新版是 Store 版 | 新版是 GitHub 版或 Linux 版 |
 |---|---|---|
-| WinRT 版 | 沿用原本的套件識別更新，直接看到原本的資料庫（待實測） | 用同步或「檔案還原」 |
+| WinRT 版 | 沿用原本的套件識別更新，直接看到原本的資料庫（2026-12-27 確認記帳本和健康紀錄簿的 WinRT 版都放在 `LocalState\databases\`，Store 更新時的保留待上架後確認） | 用同步或「檔案還原」 |
 | Qt 版（`.db` 在使用者自己選的位置） | 用同步或「檔案還原」 | 同左 |
 | GitHub 版 | 用同步或「檔案還原」 | 不需要搬移 |
 
@@ -496,7 +496,19 @@ Windows 版，2026-12-20 量測，都有 strip：
 
 ### 14.4 Microsoft Store
 
-加入 Store 時增加：
+每個程式在 `rust/apps/<app>/windows/msix/` 放打包用的檔案，程式碼不變：
 
-- `AppxManifest.xml`，沿用 WinRT 版的 `Identity` 的 `Name` 和 `Publisher`，宣告 `runFullTrust`。
-- Store 用的圖示，以及 CI 的 MSIX 打包步驟。MSIX 由 Store 簽章，不需要自己買憑證。
+- `AppxManifest.xml`：
+  - `Identity` 的 `Name` 和 `Publisher` 沿用 UWP 版，Store 才會把它當作同一個程式的更新，也看得到原本 `LocalState` 的資料庫。版本和架構由打包腳本填入。
+  - 裝置系列為 `Windows.Desktop`，最低 Windows 10 1709（`10.0.16299.0`）：Rust 支援所有 Windows 10，限制來自 MSIX，再舊的版本無法安裝。
+  - 進入點為 `Windows.FullTrustApplication`，宣告受限的 `runFullTrust`：用系統瀏覽器登入、使用認證管理員。送審時要在備註說明。
+  - 語言和 UWP 版相同：`en-US`（預設）、`zh-Hant`、`zh-Hans`，才能沿用原本的商店頁面。
+- `Strings/<語言>/Resources.resw`：`AppName` 和 `AppDescription`。`AppName` 必須是 Partner Center 保留的名稱，所以帶 `RT`（例如「簡易記帳本RT」），和程式內的名稱不同。
+- `Assets/`：UWP 版上架時的圖示，各種縮放比例和工作列尺寸；不需要啟動畫面。
+
+打包：
+
+- `rust/tools/msix.ps1` 用 Windows SDK 的 `makepri` 產生各語言的名稱和圖示，再用 `makeappx` 把 x64 和 arm64 包成一個 `.msixbundle`。
+- MSIX 版本為 `Cargo.toml` 的版本後加 `.0`，最後一位留給 Store。
+- 不簽章：上傳 Partner Center 後由 Store 簽章，不需要自己買憑證。也因此不放進 GitHub Release，CI 只留在 artifact（`msix-<app>-<版本>`），由使用者下載後上傳。
+- `-Test` 改用另一個身分（`Name` 加 `.Test`，名稱加「(Test)」），產生可直接安裝的資料夾：開啟開發人員模式後以 `Add-AppxPackage -Register <資料夾>\AppxManifest.xml` 安裝。它有自己的 `LocalState`，不影響已安裝的 Store 版和它的資料。
