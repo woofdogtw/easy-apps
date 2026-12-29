@@ -1,4 +1,4 @@
-// The list of transactions: rows of three lines on a phone, a table when there is room.
+// The list of transactions: rows of two lines on a phone, a table when there is room.
 package tw.idv.woofdog.easycashaccount.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -57,7 +57,7 @@ import tw.idv.woofdog.easycashaccount.tr
 
 private val DATE_WIDTH = 112.dp
 private val TYPE_WIDTH = 90.dp
-private val KIND_WIDTH = 64.dp
+private val KIND_WIDTH = 80.dp
 private val MONEY_WIDTH = 110.dp
 
 @Composable
@@ -183,43 +183,38 @@ private fun TransactionRow(model: AppModel, page: ListPage, t: Transaction, wide
                 },
             )
             .bottomLine(palette.border)
-    if (wide) TableRow(t, modifier) else ThreeLines(t, modifier)
+    if (wide) TableRow(t, modifier) else TwoLines(t, modifier)
 }
 
+/**
+ * Two lines in three columns, as the old Android version: the date over the type, the kind over the
+ * amount, the description over the location. All in the color of the text, to be easy to read.
+ */
 @Composable
-private fun ThreeLines(t: Transaction, modifier: Modifier) {
+private fun TwoLines(t: Transaction, modifier: Modifier) {
     val e = t.entry
-    Column(modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                singleLine(e.typeName),
-                Modifier.weight(1f),
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                stringResource(kindRes(e.kind)),
-                Modifier.padding(horizontal = 8.dp)
-                    .border(1.dp, palette.border, RoundedCornerShape(10.dp))
-                    .padding(horizontal = 7.dp),
-                fontSize = 11.sp,
-                color = palette.mutedForeground,
-            )
-            MoneyText(e.money, color = kindColor(e.kind))
+    val line =
+        @Composable { text: String, size: Int ->
+            Text(text, fontSize = size.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        val descript = singleLine(e.descript)
-        if (descript.isNotEmpty()) {
-            Text(descript, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Row(
+        modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(Modifier.weight(0.3f)) {
+            line(dateText(e.date), 13)
+            line(singleLine(e.typeName), 17)
         }
-        val location = singleLine(e.location)
-        Text(
-            if (location.isEmpty()) dateText(e.date) else "${dateText(e.date)} · $location",
-            fontSize = 13.sp,
-            color = palette.mutedForeground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(Modifier.weight(0.24f)) {
+            line(stringResource(kindRes(e.kind)), 13)
+            line(amount(e.money), 17)
+        }
+        Column(Modifier.weight(0.46f)) {
+            // A space keeps the location on the second line when there is no description.
+            line(singleLine(e.descript).ifEmpty { "\u00a0" }, 14)
+            val location = singleLine(e.location)
+            if (location.isNotEmpty()) line("[ $location ]", 13)
+        }
     }
 }
 

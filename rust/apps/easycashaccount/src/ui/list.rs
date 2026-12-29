@@ -1,4 +1,4 @@
-//! The list of transactions: a table when there is room, rows of three lines otherwise.
+//! The list of transactions: a table when there is room, rows of two lines otherwise.
 
 use super::{
     app::AppView,
@@ -14,8 +14,8 @@ use gpui_kit::{
     StatefulInteractiveElement as _, Styled as _, UniformListScrollHandle, Window,
     base::TestSupportExt as _,
     component::{
-        ActiveTheme as _, StyledExt as _, h_flex, menu::ContextMenuExt as _,
-        scroll::ScrollableElement as _, tooltip::Tooltip, v_flex,
+        ActiveTheme as _, h_flex, menu::ContextMenuExt as _, scroll::ScrollableElement as _,
+        tooltip::Tooltip, v_flex,
     },
     div,
     prelude::FluentBuilder as _,
@@ -247,7 +247,7 @@ impl AppView {
         let content = if wide {
             table_row(t, window, cx)
         } else {
-            three_lines(t, cx)
+            two_lines(t)
         };
         let theme = cx.theme();
         let row = content
@@ -382,42 +382,38 @@ fn long_text(
         .into_any_element()
 }
 
-fn three_lines(t: &Transaction, cx: &App) -> gpui_kit::Div {
+/// Two lines in three columns, as the old Android version: the date over the type, the kind over
+/// the amount, the description over the location. All in the color of the text, to be easy to read.
+fn two_lines(t: &Transaction) -> gpui_kit::Div {
     let e = &t.entry;
-    let muted = cx.theme().muted_foreground;
+    let small = |child: AnyElement| div().truncate().child(child);
+    let large = |child: AnyElement| div().truncate().text_lg().child(child);
     let left = v_flex()
         .flex_none()
-        .w(relative(0.26))
-        .text_color(muted)
-        .child(text::date(e.date))
-        .child(kind_text(e.kind, cx));
-    let middle = div()
+        .w(relative(0.3))
+        .min_w_0()
+        .child(small(text::date(e.date).into_any_element()))
+        .child(large(text::single_line(&e.type_name).into_any_element()));
+    let middle = v_flex()
         .flex_none()
-        .w(relative(0.26))
-        .text_lg()
-        .line_clamp(2)
-        .text_ellipsis()
-        .child(text::single_line(&e.type_name));
+        .w(relative(0.24))
+        .min_w_0()
+        .child(small(text::kind(e.kind).into_any_element()))
+        .child(large(text::amount(e.money).into_any_element()));
     let location = text::single_line(&e.location);
+    let descript = text::single_line(&e.descript);
+    // A space keeps the location on the second line when there is no description.
+    let descript = if descript.is_empty() {
+        "\u{a0}".into()
+    } else {
+        descript
+    };
     let right = v_flex()
         .flex_1()
         .min_w_0()
-        .child(div().font_medium().child(money_text(e.money, cx)))
-        .when(!e.descript.trim().is_empty(), |this| {
-            this.child(
-                div()
-                    .line_clamp(2)
-                    .text_ellipsis()
-                    .child(text::single_line(&e.descript)),
-            )
-        })
+        .child(div().truncate().child(descript))
         .when(!location.is_empty(), |this| {
-            this.child(
-                div()
-                    .truncate()
-                    .text_color(muted)
-                    .child(format!("[ {location} ]")),
-            )
+            this.child(small(format!("[ {location} ]").into_any_element()))
         });
     h_flex()
         .w_full()
