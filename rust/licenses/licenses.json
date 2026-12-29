@@ -1,5 +1,5 @@
 {
- "lock": "3f2d1aa3dad450e9d7051ac93390e2a08873421f22f15a6fd0e577988c3a6a7b",
+ "lock": "e180cfdd69c519b477690743c8ef68f207e5e4c15f5581e6a4cc1ffca027ffc7",
  "crates": [
   {
    "name": "accesskit",
@@ -651,7 +651,7 @@
   },
   {
    "name": "async-trait",
-   "version": "0.1.92",
+   "version": "0.1.95",
    "url": "https://github.com/dtolnay/async-trait",
    "licenses": [
     {
@@ -931,7 +931,7 @@
   },
   {
    "name": "bitflags",
-   "version": "2.13.2",
+   "version": "2.13.3",
    "url": "https://github.com/bitflags/bitflags",
    "licenses": [
     {
@@ -1248,7 +1248,7 @@
   },
   {
    "name": "cipher",
-   "version": "0.5.2",
+   "version": "0.5.3",
    "url": "https://github.com/RustCrypto/traits",
    "licenses": [
     {
@@ -1689,7 +1689,7 @@
   },
   {
    "name": "curve25519-dalek",
-   "version": "5.1.0",
+   "version": "5.1.1",
    "url": "https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek",
    "licenses": [
     {
@@ -1746,7 +1746,7 @@
   },
   {
    "name": "data-encoding",
-   "version": "2.11.1",
+   "version": "2.12.0",
    "url": "https://github.com/ia0/data-encoding",
    "licenses": [
     {
@@ -2543,7 +2543,7 @@
   },
   {
    "name": "flate2",
-   "version": "1.1.11",
+   "version": "1.2.0",
    "url": "https://github.com/rust-lang/flate2-rs",
    "licenses": [
     {
@@ -3263,7 +3263,7 @@
   },
   {
    "name": "gpui-base",
-   "version": "1.1.0",
+   "version": "1.2.0",
    "url": "https://github.com/longbridge/gpui-kit",
    "licenses": [
     {
@@ -3282,7 +3282,7 @@
   },
   {
    "name": "gpui-component",
-   "version": "1.1.0",
+   "version": "1.2.0",
    "url": "https://github.com/longbridge/gpui-kit",
    "licenses": [
     {
@@ -3301,7 +3301,7 @@
   },
   {
    "name": "gpui-component-macros",
-   "version": "1.1.0",
+   "version": "1.2.0",
    "url": "",
    "licenses": [
     {
@@ -3320,7 +3320,7 @@
   },
   {
    "name": "gpui-kit",
-   "version": "1.1.0",
+   "version": "1.2.0",
    "url": "https://github.com/longbridge/gpui-kit",
    "licenses": [
     {
@@ -3339,7 +3339,7 @@
   },
   {
    "name": "gpui-kit-assets",
-   "version": "1.1.0",
+   "version": "1.2.0",
    "url": "https://github.com/longbridge/gpui-kit",
    "licenses": [
     {
@@ -4065,7 +4065,7 @@
   },
   {
    "name": "hyper-util",
-   "version": "0.1.22",
+   "version": "0.1.23",
    "url": "https://github.com/hyperium/hyper-util",
    "licenses": [
     {
@@ -4507,7 +4507,7 @@
   },
   {
    "name": "inventory",
-   "version": "0.3.27",
+   "version": "0.3.29",
    "url": "https://github.com/dtolnay/inventory",
    "licenses": [
     {
@@ -4774,7 +4774,7 @@
   },
   {
    "name": "keyring-core",
-   "version": "1.1.0",
+   "version": "1.1.1",
    "url": "https://github.com/open-source-cooperative/keyring-core.git",
    "licenses": [
     {
@@ -6136,7 +6136,7 @@
   },
   {
    "name": "pastey",
-   "version": "0.2.3",
+   "version": "0.2.4",
    "url": "https://github.com/as1100k/pastey",
    "licenses": [
     {
@@ -6739,7 +6739,7 @@
   },
   {
    "name": "proc-macro2",
-   "version": "1.0.107",
+   "version": "1.0.113",
    "url": "https://github.com/dtolnay/proc-macro2",
    "licenses": [
     {
@@ -6796,7 +6796,7 @@
   },
   {
    "name": "pxfm",
-   "version": "0.2.2",
+   "version": "0.2.5",
    "url": "https://github.com/awxkee/pxfm",
    "licenses": [
     {
@@ -7405,7 +7405,7 @@
   },
   {
    "name": "russh",
-   "version": "0.66.2",
+   "version": "0.67.1",
    "url": "https://github.com/warp-tech/russh",
    "licenses": [
     {
@@ -7666,7 +7666,7 @@
   },
   {
    "name": "rustix",
-   "version": "1.1.6",
+   "version": "1.1.7",
    "url": "https://github.com/bytecodealliance/rustix",
    "licenses": [
     {
@@ -8002,8 +8002,8 @@
   },
   {
    "name": "secret-service",
-   "version": "5.2.0",
-   "url": "https://github.com/hwchen/secret-service-rs.git",
+   "version": "6.0.0",
+   "url": "https://github.com/open-source-cooperative/secret-service-rs.git",
    "licenses": [
     {
      "name": "MIT License",
@@ -8411,7 +8411,7 @@
   },
   {
    "name": "siphasher",
-   "version": "1.0.5",
+   "version": "1.0.6",
    "url": "https://github.com/jedisct1/rust-siphash",
    "licenses": [
     {
@@ -8687,7 +8687,7 @@
   },
   {
    "name": "ssh-derive",
-   "version": "0.4.2",
+   "version": "0.4.3",
    "url": "https://github.com/RustCrypto/SSH",
    "licenses": [
     {
@@ -8706,7 +8706,7 @@
   },
   {
    "name": "ssh-encoding",
-   "version": "0.4.2",
+   "version": "0.4.4",
    "url": "https://github.com/RustCrypto/SSH",
    "licenses": [
     {
@@ -8988,7 +8988,7 @@
   },
   {
    "name": "syn",
-   "version": "3.0.10",
+   "version": "3.0.12",
    "url": "https://github.com/dtolnay/syn",
    "licenses": [
     {
@@ -9159,7 +9159,7 @@
   },
   {
    "name": "thiserror",
-   "version": "2.0.21",
+   "version": "2.0.27",
    "url": "https://github.com/dtolnay/thiserror",
    "licenses": [
     {
@@ -9197,7 +9197,7 @@
   },
   {
    "name": "thiserror-impl",
-   "version": "2.0.21",
+   "version": "2.0.27",
    "url": "https://github.com/dtolnay/thiserror",
    "licenses": [
     {
@@ -9327,7 +9327,7 @@
   },
   {
    "name": "tokio",
-   "version": "1.55.0",
+   "version": "1.55.1",
    "url": "https://github.com/tokio-rs/tokio",
    "licenses": [
     {
@@ -10095,7 +10095,7 @@
   },
   {
    "name": "uuid",
-   "version": "1.29.3",
+   "version": "1.30.0",
    "url": "https://github.com/uuid-rs/uuid",
    "licenses": [
     {
@@ -11111,7 +11111,7 @@
   },
   {
    "name": "zbus",
-   "version": "5.19.0",
+   "version": "5.19.2",
    "url": "https://github.com/z-galaxy/zbus/",
    "licenses": [
     {
@@ -11127,7 +11127,7 @@
   },
   {
    "name": "zbus",
-   "version": "6.8.0",
+   "version": "6.10.0",
    "url": "https://github.com/z-galaxy/zbus/",
    "licenses": [
     {
@@ -11175,7 +11175,7 @@
   },
   {
    "name": "zbus-secret-service-keyring-store",
-   "version": "1.0.1",
+   "version": "2.1.0",
    "url": "https://github.com/open-source-cooperative/zbus-secret-service-keyring-store.git",
    "licenses": [
     {
@@ -11191,7 +11191,7 @@
   },
   {
    "name": "zbus_macros",
-   "version": "5.19.0",
+   "version": "5.19.2",
    "url": "https://github.com/z-galaxy/zbus/",
    "licenses": [
     {
@@ -11207,7 +11207,7 @@
   },
   {
    "name": "zbus_macros",
-   "version": "6.8.0",
+   "version": "6.10.0",
    "url": "https://github.com/z-galaxy/zbus/",
    "licenses": [
     {
@@ -11239,7 +11239,7 @@
   },
   {
    "name": "zbus_utils",
-   "version": "6.2.0",
+   "version": "6.2.1",
    "url": "https://github.com/z-galaxy/zbus/",
    "licenses": [
     {
@@ -11589,7 +11589,7 @@
   },
   {
    "name": "zocket",
-   "version": "0.2.1",
+   "version": "0.2.3",
    "url": "https://github.com/z-galaxy/zocket",
    "licenses": [
     {
@@ -11620,13 +11620,29 @@
    ]
   },
   {
-   "name": "zune-core",
-   "version": "0.5.5",
-   "url": "https://github.com/etemesi254/zune-image",
+   "name": "zruntime",
+   "version": "0.3.0",
+   "url": "https://github.com/z-galaxy/zruntime",
    "licenses": [
     {
      "name": "MIT License",
      "text": 281
+    }
+   ],
+   "in": [
+    "easycashaccount/linux",
+    "easyhealthrecord/linux",
+    "easyvocabook/linux"
+   ]
+  },
+  {
+   "name": "zune-core",
+   "version": "0.5.6",
+   "url": "https://github.com/etemesi254/zune-image",
+   "licenses": [
+    {
+     "name": "MIT License",
+     "text": 282
     }
    ],
    "in": [
@@ -11640,12 +11656,12 @@
   },
   {
    "name": "zune-inflate",
-   "version": "0.2.55",
+   "version": "0.2.56",
    "url": "https://github.com/etemesi254/zune-image/tree/dev/crates/zune-inflate",
    "licenses": [
     {
      "name": "MIT License",
-     "text": 281
+     "text": 282
     }
    ],
    "in": [
@@ -11659,12 +11675,12 @@
   },
   {
    "name": "zune-jpeg",
-   "version": "0.5.17",
+   "version": "0.5.19",
    "url": "https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg",
    "licenses": [
     {
      "name": "MIT License",
-     "text": 281
+     "text": 282
     }
    ],
    "in": [
@@ -11678,7 +11694,7 @@
   },
   {
    "name": "zvariant",
-   "version": "5.15.1",
+   "version": "5.15.2",
    "url": "https://github.com/z-galaxy/zbus/",
    "licenses": [
     {
@@ -11710,7 +11726,7 @@
   },
   {
    "name": "zvariant_utils",
-   "version": "4.2.0",
+   "version": "4.2.1",
    "url": "https://github.com/z-galaxy/zbus/",
    "licenses": [
     {
@@ -11781,9 +11797,9 @@
   "Copyright (c) 2021-2026 RustCrypto Developers\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
   "Copyright 2022-* Bogdan Opanchuk\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
   "Copyright (c) 2025-2026 The RustCrypto Project Developers\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
-  "Copyright (c) 2016-2021 isis agora lovecruft. All rights reserved.\nCopyright (c) 2016-2021 Henry de Valence. All rights reserved.\nCopyright (c) 2025-2026 The Beneficial AI Foundation. All rights reserved.\n\nRedistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.\n\n2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.\n\n3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
+  "Copyright (c) 2016-2021 isis agora lovecruft. All rights reserved.\nCopyright (c) 2016-2021 Henry de Valence. All rights reserved.\nCopyright (c) 2022-2026 Tony Arcieri. All rights reserved.\nCopyright (c) 2022-2026 Michael Rosenberg. All rights reserved.\nCopyright (c) 2025-2026 The Beneficial AI Foundation. All rights reserved.\n\nRedistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.\n\n2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.\n\n3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
   "MIT License\n\nCopyright (c) 2019 Acrimon\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
-  "The MIT License (MIT)\n\nCopyright (c) 2015-2020 Julien Cretin\nCopyright (c) 2017-2020 Google Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+  "The MIT License (MIT)\n\nCopyright (c) 2015 Julien Cretin\nCopyright (c) 2017 Google Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
   "Copyright (c) 2013-2025 The rust-url developers\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
   "The MIT License (MIT)\n\nCopyright (c) 2016 Jelte Fennema\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
   "Copyright (c) 2017-2025 RustCrypto Developers\nCopyright (c) 2017 Artyom Pavlov\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
@@ -12007,6 +12023,7 @@
   "Copyright (c) 2026 Zeeshan Ali Khan & zgvariant contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
   "Copyright (c) 2026 Zeeshan Ali Khan & zocket contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
   "Copyright (c) 2026 Zeeshan Ali Khan & zruntime contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nThe broadcast channel (`src/broadcast.rs`), its tests (`src/tests/broadcast.rs`) and its benchmark (`benches/broadcast.rs`) come from the async-broadcast crate (https://github.com/smol-rs/async-broadcast), under the license above and this notice:\n\nCopyright (c) 2020 Yoshua Wuyts, Stjepan Glavina & Zeeshan Ali Khan",
+  "Copyright (c) 2026 Zeeshan Ali Khan & zruntime contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nThe broadcast channel (`src/broadcast/` and `src/sync/broadcast.rs`), its tests (`src/tests/broadcast.rs`) and its benchmark (`benches/broadcast.rs`) come from the async-broadcast crate (https://github.com/smol-rs/async-broadcast), under the license above and this notice:\n\nCopyright (c) 2020 Yoshua Wuyts, Stjepan Glavina & Zeeshan Ali Khan",
   "MIT License\n\nCopyright (c) zune-image developers\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
  ]
 }
