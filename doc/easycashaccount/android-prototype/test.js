@@ -46,7 +46,7 @@ ok(title().startsWith("已選取"),"long press selects");click('[data-act="edit"
 setCase("tx-list");click('[data-act="months"].mon, .mon');ok(!!q(".months"),"month grid");const mk=q(".months button").dataset.v;click('.months button');ok(!q(".months"),"jump back to list");{const l=q('[data-k="list"]');ok(Math.abs(q("#m-"+mk).getBoundingClientRect().top-l.getBoundingClientRect().top)<2,"jumped to the month")}
 setCase("tx-list");const top0=q('[data-k="list"]').scrollTop;click('[data-act="tab"][data-v="types"]');click('[data-act="tab"][data-v="trans"]');ok(top0>0&&q('[data-k="list"]').scrollTop===top0,"the list keeps its scroll");
 setCase("tx-list");click('[data-act="more"]');ok(!!q(".pop")&&q(".cmd.open"),"more shows labels and menu");click('.pop [data-act="range"]');ok(S.dlg?.k==="range","range from the menu");click('[data-act="dlgOk"]');ok(!!S.range,"range applied");
-setCase("tx-list");click('[data-act="stats"]');click('.pop [data-v="percent"]');ok(title()==="百分比分析","stats page");click('[data-act="ptab"][data-v="0"]');ok(text().includes("薪水"),"income tab");
+setCase("tx-list");click('[data-act="more"]');click('.pop [data-v="percent"]');ok(title()==="百分比分析","stats page");click('[data-act="ptab"][data-v="0"]');ok(text().includes("薪水"),"income tab");
 setCase("files-ro");click('[data-act="txNew"]');ok(S.snack&&S.snack.includes("舊版"),"disabled tells why");
 setCase("ty-dup");ok(text().includes("已經存在"),"duplicate type");
 setCase("ty-used");type("#y-name","餐飲");ok(text().includes("合併"),"merge warning");click('[data-act="dlgOk"]');ok(!cur().types.includes("書籍"),"merged");

@@ -377,7 +377,8 @@ private fun practiceCommands(
     val kinds =
         Cmd(R.drawable.ic_sliders_horizontal, R.string.command_kinds, busy) { model.openKinds() }
     val stats = Cmd(R.drawable.ic_chart_column, R.string.command_stats, empty) { model.showStats() }
-    if (isPage) return listOf(skip, kinds) to listOf(stats)
+    // The four places of the bar, as the CommandBar of WinRT.
+    if (isPage) return listOf(skip, kinds, stats) to emptyList()
     val sync = Cmd(R.drawable.ic_refresh_cw, R.string.command_sync, busy) { model.openSync() }
-    return listOf(skip, kinds, sync) to listOf(stats, clear)
+    return listOf(skip, kinds, stats, sync) to listOf(clear)
 }

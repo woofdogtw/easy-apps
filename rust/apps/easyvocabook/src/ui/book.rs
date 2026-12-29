@@ -621,10 +621,12 @@ impl AppView {
             let has_question = book.quiz().is_some_and(QuizPage::has_question);
             let skip = Item::new(Command::Skip, reason(!has_question, "no_question"));
             let kinds = Item::new(Command::Kinds, busy.clone());
-            let (mut main, mut more) = (vec![skip, kinds], Vec::new());
+            // The four places of the bar, as the CommandBar of WinRT.
+            let stats = Item::new(Command::Stats, empty());
+            let (mut main, mut more) = (vec![skip, kinds, stats], Vec::new());
             if !is_page {
                 main.push(Item::new(Command::Sync, busy.clone()));
-                more = vec![Item::new(Command::Stats, empty()), clear];
+                more = vec![clear];
             }
             return Items { main, more };
         }

@@ -2,6 +2,8 @@
 //! `SCREENSHOTS` names a folder:
 //!
 //! `SCREENSHOTS=/tmp/shots cargo test --release --test screenshots`
+//!
+//! With `STORE_DATA` too, the pictures of the Microsoft Store instead: see `shots::store`.
 
 #[cfg(target_os = "linux")]
 mod common;
@@ -9,7 +11,10 @@ mod common;
 fn main() {
     #[cfg(target_os = "linux")]
     if let Some(folder) = std::env::var_os("SCREENSHOTS") {
-        shots::run(folder.as_ref());
+        match std::env::var_os("STORE_DATA") {
+            Some(data) => shots::store(folder.as_ref(), data.as_ref()),
+            None => shots::run(folder.as_ref()),
+        }
     }
 }
 
@@ -18,7 +23,11 @@ mod shots {
     use super::common::{Fixture, cloud::Cloud, id, run_sql};
     use easyvocabook::{
         settings::Appearance,
-        sync::{Config, Method, config::Ftp, secret::Place},
+        sync::{
+            Config, Method,
+            config::{Ftp, Sftp},
+            secret::Place,
+        },
         ui::{self, AppView, Command},
         vocab::{
             PAIR, Transitivity,
@@ -45,6 +54,24 @@ mod shots {
         folder: &'a Path,
         name: String,
         fixture: Fixture,
+    }
+
+    /// For the Store: the fonts of Windows from `STORE_DATA/fonts`, which the repository does not
+    /// have. Their Latin letters are those of Segoe UI, so English looks right too.
+    fn windows_fonts(language: &str, cx: &mut App) {
+        let Some(data) = std::env::var_os("STORE_DATA") else {
+            return;
+        };
+        let mut fonts = Vec::new();
+        for entry in std::fs::read_dir(Path::new(&data).join("fonts")).unwrap() {
+            fonts.push(std::fs::read(entry.unwrap().path()).unwrap().into());
+        }
+        cx.text_system().add_fonts(fonts).unwrap();
+        let family = match language {
+            "zh-CN" => "Microsoft YaHei UI",
+            _ => "Microsoft JhengHei UI",
+        };
+        Theme::global_mut(cx).font_family = family.into();
     }
 
     fn ready<T: 'static>(task: Task<T>) -> T {
@@ -81,6 +108,7 @@ mod shots {
                 ui::init(Some(language), cx);
                 cx.set_reduce_motion(true);
                 Theme::change(mode, None, cx);
+                windows_fonts(language, cx);
                 let bounds = Bounds {
                     origin: Default::default(),
                     size: size(px(width), px(height)),
@@ -548,5 +576,143 @@ mod shots {
         s.click("delete_files").shot("delete").key("escape");
         s.command(Command::CancelSelection);
         s.click("file:future.db").shot("too-new");
+    }
+
+    /// The books of `STORE_DATA/evb`, which are not in the repository: those of the prototype with
+    /// some practice, and a textbook. In English those of `evb-en`, made by
+    /// `STORE_DATA/make-evb-en.py`: the same in English, without the textbook.
+    fn store_books(data: &Path, language: &str) -> Fixture {
+        let fixture = Fixture::new();
+        let books = if language == "en" { "evb-en" } else { "evb" };
+        for entry in std::fs::read_dir(data.join(books)).unwrap() {
+            let path = entry.unwrap().path();
+            let name = path.file_name().unwrap().to_str().unwrap();
+            std::fs::copy(&path, fixture.path(name)).unwrap();
+        }
+        if language != "en" {
+            // "[No name]" in the list of books looks like a mistake.
+            fixture.sql("toeic.db", "UPDATE db_info SET descript = 'TOEIC'");
+        }
+        fixture
+    }
+
+    /// The pictures of the Microsoft Store, in the order of doc/easyvocabook/store: 1280 x 720 at
+    /// three times the size (4K), one folder for each language.
+    pub fn store(folder: &Path, data: &Path) {
+        for (language, place) in [("en", "en-US"), ("zh-TW", "zh-TW"), ("zh-CN", "zh-CN")] {
+            let folder = folder.join(place);
+            std::fs::create_dir_all(&folder).unwrap();
+            let mut s = Screen::new(
+                &folder,
+                "desktop",
+                (1280., 720.),
+                language,
+                ThemeMode::Light,
+                store_books(data, language),
+            );
+            s.cx.simulate_window_scale_factor_change(s.window, 3.);
+            s.settle();
+            let english = language == "en";
+            // The textbook has a thousand words, but only in Chinese.
+            let list = if english {
+                "file:japanese.db"
+            } else {
+                "file:lesson.db"
+            };
+            s.click(list).key("ctrl-2").shot("01-list");
+            s.click("file:japanese.db").key("ctrl-2");
+            s.click_word(1).key("enter").shot("02-view").key("escape");
+            s.key("ctrl-n");
+            s.type_into("word", "\u{6025}\u{3050}")
+                .type_into("reading", "\u{3044}\u{305d}\u{3050}");
+            s.choose("class", 2);
+            s.act(|window, cx| window.click(("verb-group", 0usize), cx));
+            let hurry = match language {
+                "zh-TW" => "\u{8d95}\u{5feb}",
+                "zh-CN" => "\u{8d76}\u{5feb}",
+                _ => "to hurry",
+            };
+            s.click("suggest").type_into("meanings", hurry);
+            let lesson = if english {
+                "Lesson 7"
+            } else {
+                "\u{7b2c} 7 \u{8ab2}"
+            };
+            s.type_into("tag", lesson).key("enter");
+            s.shot("03-create").key("escape");
+            s.command(Command::Find).shot("04-search").key("escape");
+            // To open, which is one verb with an object and another one without.
+            let open = quiz::Task::Write {
+                meaning: if english {
+                    "to open"
+                } else {
+                    "\u{6253}\u{958b}"
+                }
+                .into(),
+                hint: Some(Transitivity::Transitive),
+                extra: Some("te_form"),
+            };
+            s.key("ctrl-1").ask(1, open);
+            s.answer(
+                Some("\u{3042}\u{3051}\u{308b}"),
+                Some("\u{3042}\u{3051}\u{3066}"),
+            )
+            .shot("05-write");
+            s.key("ctrl-g").shot("07-stats").back();
+            s.click("file:english.db");
+            // Those of a run, a bank and a receipt.
+            let options = if english {
+                [
+                    "an act of running",
+                    "a place that keeps money",
+                    "the land along a river",
+                    "a paper that shows you paid",
+                ]
+            } else {
+                [
+                    "\u{8dd1}\u{6b65}",
+                    "\u{9280}\u{884c}",
+                    "\u{6cb3}\u{5cb8}",
+                    "\u{6536}\u{64da}",
+                ]
+            };
+            let options = options.map(String::from).to_vec();
+            s.ask(7, quiz::Task::Choose { options });
+            // Both meanings of a bank, before they are sent.
+            s.key("2").key("3").shot("06-choose");
+            s.click("file:trip.db").command(Command::Import);
+            s.key("enter").key("down").key("enter");
+            s.click("dialog-ok").shot("08-import");
+            s.key("escape").key("escape");
+            let config = Config {
+                method: Method::Sftp,
+                sftp: Sftp {
+                    host: "nas.local".into(),
+                    user: "me".into(),
+                    ..Default::default()
+                },
+                // As on most computers: the panel says nothing about where passwords are.
+                secrets: Place::System,
+                // Google and OneDrive are listed only with a client, which main() gives.
+                test_server: Some("127.0.0.1:9".into()),
+                ..Default::default()
+            };
+            let app = s.app.clone();
+            s.act(|_, cx| app.update(cx, |app, _| app.settings.sync = config));
+            s.click("file:japanese.db").key("ctrl-2");
+            s.click("menu")
+                .click("menu-sync")
+                .shot("09-sync")
+                .key("escape");
+            // Another language and dark against the light of the others, so the change is seen.
+            // The phones choose light instead.
+            let other = if language == "en" {
+                "look-language-3"
+            } else {
+                "look-language-1"
+            };
+            s.click("menu").click("menu-look").click(other);
+            s.click("look-appearance-2").shot("10-look");
+        }
     }
 }

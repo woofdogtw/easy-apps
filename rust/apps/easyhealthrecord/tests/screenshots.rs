@@ -2,14 +2,24 @@
 //! `SCREENSHOTS` names a folder:
 //!
 //! `SCREENSHOTS=/tmp/shots cargo test --release --test screenshots`
+//!
+//! With `STORE_DATA` too, the pictures of the Microsoft Store instead: see `shots::store`.
 
 #[cfg(target_os = "linux")]
 mod common;
 
 fn main() {
+    // Only the databases of the Store pictures, for those of the Android version.
+    #[cfg(target_os = "linux")]
+    if let Some(folder) = std::env::var_os("STORE_EXPORT") {
+        return shots::export(folder.as_ref());
+    }
     #[cfg(target_os = "linux")]
     if let Some(folder) = std::env::var_os("SCREENSHOTS") {
-        shots::run(folder.as_ref());
+        match std::env::var_os("STORE_DATA") {
+            Some(_) => shots::store(folder.as_ref()),
+            None => shots::run(folder.as_ref()),
+        }
     }
 }
 
@@ -17,9 +27,13 @@ fn main() {
 mod shots {
     use super::common::{Fixture, cloud::Cloud, record};
     use easyhealthrecord::{
-        health::{Kind, db},
+        health::{Date, Entry, Kind, Meal, Moment, Number, Record, Records, db},
         settings::Appearance,
-        sync::{Config, Method, config::Ftp, secret::Place},
+        sync::{
+            Config, Method,
+            config::{Ftp, Sftp},
+            secret::Place,
+        },
         ui::{self, AppView, Command},
     };
     use gpui_kit::{
@@ -39,6 +53,24 @@ mod shots {
         folder: &'a Path,
         name: String,
         fixture: Fixture,
+    }
+
+    /// For the Store: the fonts of Windows from `STORE_DATA/fonts`, which the repository does not
+    /// have. Their Latin letters are those of Segoe UI, so English looks right too.
+    fn windows_fonts(language: &str, cx: &mut App) {
+        let Some(data) = std::env::var_os("STORE_DATA") else {
+            return;
+        };
+        let mut fonts = Vec::new();
+        for entry in std::fs::read_dir(Path::new(&data).join("fonts")).unwrap() {
+            fonts.push(std::fs::read(entry.unwrap().path()).unwrap().into());
+        }
+        cx.text_system().add_fonts(fonts).unwrap();
+        let family = match language {
+            "zh-CN" => "Microsoft YaHei UI",
+            _ => "Microsoft JhengHei UI",
+        };
+        Theme::global_mut(cx).font_family = family.into();
     }
 
     fn ready<T: 'static>(task: Task<T>) -> T {
@@ -75,6 +107,7 @@ mod shots {
                 ui::init(Some(language), cx);
                 cx.set_reduce_motion(true);
                 Theme::change(mode, None, cx);
+                windows_fonts(language, cx);
                 let bounds = Bounds {
                     origin: Default::default(),
                     size: size(px(width), px(height)),
@@ -361,5 +394,209 @@ mod shots {
             .shot("glucose");
         let mut s = screen("none", wide, "zh-TW", ThemeMode::Light, Fixture::new());
         s.shot("files");
+    }
+
+    /// The texts of the made-up people, in the language of the picture.
+    struct People {
+        me: &'static str,
+        dad: &'static str,
+        mom: &'static str,
+        notes: [&'static str; 4],
+    }
+
+    fn people(language: &str) -> People {
+        match language {
+            "zh-TW" => People {
+                me: "\u{6211}\u{7684}\u{5065}\u{5eb7}\u{7d00}\u{9304}",
+                dad: "\u{7238}\u{7238}",
+                mom: "\u{5abd}\u{5abd}",
+                notes: [
+                    "\u{805a}\u{9910}\u{5f8c}",
+                    "\u{8dd1}\u{6b65} 5 \u{516c}\u{91cc}\u{5f8c}",
+                    "\u{7761}\u{4e0d}\u{597d}",
+                    "\u{611f}\u{5192}",
+                ],
+            },
+            "zh-CN" => People {
+                me: "\u{6211}\u{7684}\u{5065}\u{5eb7}\u{8bb0}\u{5f55}",
+                dad: "\u{7238}\u{7238}",
+                mom: "\u{5988}\u{5988}",
+                notes: [
+                    "\u{805a}\u{9910}\u{540e}",
+                    "\u{8dd1}\u{6b65} 5 \u{516c}\u{91cc}\u{540e}",
+                    "\u{6ca1}\u{7761}\u{597d}",
+                    "\u{611f}\u{5192}",
+                ],
+            },
+            _ => People {
+                me: "My health",
+                dad: "Dad",
+                mom: "Mom",
+                notes: [
+                    "After a dinner party",
+                    "After a 5 km run",
+                    "Slept badly",
+                    "A cold",
+                ],
+            },
+        }
+    }
+
+    /// A made-up year of someone who loses weight slowly, every three days from January 2026.
+    /// `base` moves all the numbers, for other people.
+    fn year(count: usize, base: i64, notes: &[&str; 4]) -> Records {
+        let mut records = Records::default();
+        for i in 0..count {
+            let (month, day) = (i as i32 / 10, i as i32 % 10 * 3 + 1);
+            let date = Date::new(2026, month + 1, day).unwrap();
+            // Up and down a little, without a pattern: -5 to 5.
+            let wave = ((i as u64 + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 32) as i64 % 11 - 5;
+            let progress = i as i64 * 100 / count as i64;
+            let one = |n: i64| Number::new(n, 1);
+            let note = match i % 17 {
+                3 => notes[0],
+                9 => notes[1],
+                _ => "",
+            };
+            let weight = 742 + base * 10 - progress * 56 / 100 + wave;
+            let height = 170 + base;
+            let mut add = |kind: Kind, hour, values: Vec<Number>, meal, comment: &str| {
+                records[kind].push(Record {
+                    id: 1_767_225_600 + i as i64,
+                    entry: Entry {
+                        time: Moment::new(date, hour, 10 + (i % 4 * 12) as i8),
+                        values,
+                        meal,
+                        comment: comment.into(),
+                    },
+                })
+            };
+            let fat = 262 - progress * 4 / 10 + wave / 2;
+            add(
+                Kind::Weight,
+                7,
+                vec![
+                    one(weight),
+                    one(fat),
+                    one(100 - progress * 2 / 10),
+                    one(weight * 10000 / (height * height)),
+                    one(880 - progress * 6 / 10 + wave),
+                    one(29),
+                    one(318 + progress * 2 / 10),
+                    one(521 + progress * 3 / 10),
+                    (1590 - progress / 2 + wave).into(),
+                    (42 - progress / 25).into(),
+                ],
+                Meal::Normal,
+                note,
+            );
+            let note = match i % 23 {
+                5 => notes[2],
+                14 => notes[3],
+                _ => "",
+            };
+            add(
+                Kind::Pressure,
+                if i % 3 == 2 { 21 } else { 7 },
+                vec![
+                    (128 + base - progress / 10 + wave).into(),
+                    (84 + base - progress / 12 + wave / 2).into(),
+                    (72 - progress / 20 + wave).into(),
+                ],
+                Meal::Normal,
+                note,
+            );
+            let (hour, meal, glucose) = match i % 3 {
+                0 => (7, Meal::Before, 102 + base - progress / 20 + wave),
+                1 => (13, Meal::After, 136 + base - progress / 10 + wave * 2),
+                _ => (19, Meal::After, 128 + base - progress / 10 + wave * 2),
+            };
+            add(Kind::Glucose, hour, vec![glucose.into()], meal, "");
+        }
+        records
+    }
+
+    fn family(language: &str) -> Fixture {
+        let fixture = Fixture::new();
+        let people = people(language);
+        // To the end of December 2026. The names put mine first in the list.
+        fixture.create("health.db", people.me, &year(118, 0, &people.notes));
+        fixture.create("papa.db", people.dad, &year(60, 6, &people.notes));
+        fixture.create("mama.db", people.mom, &year(45, -8, &people.notes));
+        fixture
+    }
+
+    /// The databases of [`store`] in `folder`, one folder for each language.
+    pub fn export(folder: &Path) {
+        for (language, place) in [("en", "en-US"), ("zh-TW", "zh-TW"), ("zh-CN", "zh-CN")] {
+            let fixture = family(language);
+            let folder = folder.join(place);
+            std::fs::create_dir_all(&folder).unwrap();
+            for entry in std::fs::read_dir(&fixture.paths.databases).unwrap() {
+                let path = entry.unwrap().path();
+                std::fs::copy(&path, folder.join(path.file_name().unwrap())).unwrap();
+            }
+        }
+    }
+
+    /// The pictures of the Microsoft Store, in the order of doc/easyhealthrecord/store: 1280 x 720
+    /// at three times the size (4K), one folder for each language.
+    pub fn store(folder: &Path) {
+        for (language, place) in [("en", "en-US"), ("zh-TW", "zh-TW"), ("zh-CN", "zh-CN")] {
+            let folder = folder.join(place);
+            std::fs::create_dir_all(&folder).unwrap();
+            let screen = |size, mode| {
+                let mut s = Screen::new(&folder, "desktop", size, language, mode, family(language));
+                s.cx.simulate_window_scale_factor_change(s.window, 3.);
+                s.settle();
+                s
+            };
+            let mut s = screen((1280., 720.), ThemeMode::Light);
+            s.click("file:health.db").shot("01-list");
+            s.command(Command::Month).shot("02-months");
+            s.command(Command::Month);
+            s.key("ctrl-2").shot("03-pressure");
+            s.key("ctrl-3").shot("04-glucose");
+            s.key("ctrl-1").key("ctrl-g").shot("05-stats").back();
+            s.click("select_files");
+            for file in ["file:mama.db", "file:papa.db"] {
+                s.click(file);
+            }
+            // Escape closes the menu and leaves the selection too.
+            s.click("files-more").shot("06-backup").key("escape");
+            s.click("file:health.db");
+            s.command(Command::Range).shot("07-range").key("escape");
+            let config = Config {
+                method: Method::Sftp,
+                sftp: Sftp {
+                    host: "nas.local".into(),
+                    user: "me".into(),
+                    ..Default::default()
+                },
+                // As on most computers: the panel says nothing about where passwords are.
+                secrets: Place::System,
+                // Google and OneDrive are listed only with a client, which main() gives.
+                test_server: Some("127.0.0.1:9".into()),
+                ..Default::default()
+            };
+            let app = s.app.clone();
+            s.act(|_, cx| app.update(cx, |app, _| app.settings.sync = config));
+            s.click("menu")
+                .click("menu-sync")
+                .shot("08-sync")
+                .key("escape");
+            // Another language and dark against the light of the others, so the change is seen.
+            // The phones choose light instead.
+            let other = if language == "en" {
+                "look-language-3"
+            } else {
+                "look-language-1"
+            };
+            s.click("menu").click("menu-look").click(other);
+            s.click("look-appearance-2").shot("09-look");
+            // The Store wants 768 pixels on the short side: 1440 here.
+            let mut s = screen((480., 800.), ThemeMode::Light);
+            s.click("file:health.db").shot("10-narrow");
+        }
     }
 }

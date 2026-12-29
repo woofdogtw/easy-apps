@@ -332,23 +332,8 @@ private fun commands(model: AppModel, book: Book): Pair<List<Cmd>, List<Cmd>> {
             } else null
     }
     val found = book.pages.size > 1
-    val stats =
-        Cmd(
-            R.drawable.ic_chart_column,
-            R.string.command_stats,
-            empty(false),
-            menu =
-                listOf(R.string.command_budget, R.string.command_total, R.string.command_percent)
-                    .mapIndexed { i, label ->
-                        Cmd(R.drawable.ic_chart_column, label) { model.showStats(i) }
-                    },
-        )
+    // At most four, as the CommandBar of WinRT and the desktop version: the rest behind "…".
     val main = buildList {
-        add(
-            Cmd(R.drawable.ic_calendar, R.string.command_month, empty(false)) {
-                model.showMonths(page?.byMonth != true)
-            },
-        )
         if (!found) {
             add(
                 Cmd(R.drawable.ic_plus, R.string.command_create, locked) {
@@ -357,13 +342,17 @@ private fun commands(model: AppModel, book: Book): Pair<List<Cmd>, List<Cmd>> {
             )
         }
         add(
+            Cmd(R.drawable.ic_calendar, R.string.command_month, empty(false)) {
+                model.showMonths(page?.byMonth != true)
+            },
+        )
+        add(
             Cmd(R.drawable.ic_search, R.string.command_find, empty(true)) {
                 model.form = FindForm()
             },
         )
         if (!found)
             add(Cmd(R.drawable.ic_refresh_cw, R.string.command_sync, loading) { sync(model) })
-        add(stats)
     }
     val more = buildList {
         add(Cmd(R.drawable.ic_funnel, R.string.command_range, empty(true)) { model.openRange() })
@@ -379,6 +368,10 @@ private fun commands(model: AppModel, book: Book): Pair<List<Cmd>, List<Cmd>> {
                 model.exportCsv()
             },
         )
+        listOf(R.string.command_budget, R.string.command_total, R.string.command_percent)
+            .forEachIndexed { i, label ->
+                add(Cmd(R.drawable.ic_chart_column, label, empty(false)) { model.showStats(i) })
+            }
     }
     return main to more
 }

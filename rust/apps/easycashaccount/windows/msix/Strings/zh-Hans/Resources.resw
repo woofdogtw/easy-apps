@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>简易记账本RT</value>
+  </data>
+  <data name="AppDescription" xml:space="preserve">
+    <value>简易的现金账本程序。</value>
+  </data>
+</root>
