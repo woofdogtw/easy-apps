@@ -407,16 +407,26 @@ mod shots {
     fn people(language: &str) -> People {
         match language {
             "zh-TW" => People {
-                me: "我的健康紀錄",
-                dad: "爸爸",
-                mom: "媽媽",
-                notes: ["聚餐後", "跑步 5 公里後", "睡不好", "感冒"],
+                me: "\u{6211}\u{7684}\u{5065}\u{5eb7}\u{7d00}\u{9304}",
+                dad: "\u{7238}\u{7238}",
+                mom: "\u{5abd}\u{5abd}",
+                notes: [
+                    "\u{805a}\u{9910}\u{5f8c}",
+                    "\u{8dd1}\u{6b65} 5 \u{516c}\u{91cc}\u{5f8c}",
+                    "\u{7761}\u{4e0d}\u{597d}",
+                    "\u{611f}\u{5192}",
+                ],
             },
             "zh-CN" => People {
-                me: "我的健康记录",
-                dad: "爸爸",
-                mom: "妈妈",
-                notes: ["聚餐后", "跑步 5 公里后", "没睡好", "感冒"],
+                me: "\u{6211}\u{7684}\u{5065}\u{5eb7}\u{8bb0}\u{5f55}",
+                dad: "\u{7238}\u{7238}",
+                mom: "\u{5988}\u{5988}",
+                notes: [
+                    "\u{805a}\u{9910}\u{540e}",
+                    "\u{8dd1}\u{6b65} 5 \u{516c}\u{91cc}\u{540e}",
+                    "\u{6ca1}\u{7761}\u{597d}",
+                    "\u{611f}\u{5192}",
+                ],
             },
             _ => People {
                 me: "My health",
@@ -529,7 +539,7 @@ mod shots {
         }
     }
 
-    /// The pictures of the Microsoft Store, in the order of doc/easyhealthrecord/store: 1280 × 720
+    /// The pictures of the Microsoft Store, in the order of doc/easyhealthrecord/store: 1280 x 720
     /// at three times the size (4K), one folder for each language.
     pub fn store(folder: &Path) {
         for (language, place) in [("en", "en-US"), ("zh-TW", "zh-TW"), ("zh-CN", "zh-CN")] {

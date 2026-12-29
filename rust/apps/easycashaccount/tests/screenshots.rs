@@ -388,24 +388,42 @@ mod shots {
         let cancel = Cancel::default();
         let mut kyoto = db::Database::open(&kyoto).unwrap();
         let all = kyoto.transactions(&cancel, |_| ()).unwrap();
-        if let Some(miles) = all.iter().find(|t| t.entry.descript == "借Miles") {
+        if let Some(miles) = all.iter().find(|t| t.entry.descript == "\u{501f}Miles") {
             kyoto.delete(miles.no, &cancel).unwrap();
         }
         for (name, descript) in [
-            ("2013.db", "2013年現金帳本"),
-            ("2013-nagoya.db", "2013日本名古屋行"),
-            ("2014.db", "2014現金帳本"),
-            ("2015-san-francisco.db", "2015美國舊金山"),
-            ("2016.db", "2016現金帳本"),
-            ("car.db", "汽車"),
+            ("2013.db", "2013\u{5e74}\u{73fe}\u{91d1}\u{5e33}\u{672c}"),
+            (
+                "2013-nagoya.db",
+                "2013\u{65e5}\u{672c}\u{540d}\u{53e4}\u{5c4b}\u{884c}",
+            ),
+            ("2014.db", "2014\u{73fe}\u{91d1}\u{5e33}\u{672c}"),
+            (
+                "2015-san-francisco.db",
+                "2015\u{7f8e}\u{570b}\u{820a}\u{91d1}\u{5c71}",
+            ),
+            ("2016.db", "2016\u{73fe}\u{91d1}\u{5e33}\u{672c}"),
+            ("car.db", "\u{6c7d}\u{8eca}"),
         ] {
             fixture.create(name, descript, &[], &[]);
         }
-        fixture.create("2015.db", "2015現金帳本", &YEAR_TYPES, &year());
+        fixture.create(
+            "2015.db",
+            "2015\u{73fe}\u{91d1}\u{5e33}\u{672c}",
+            &YEAR_TYPES,
+            &year(),
+        );
         fixture
     }
 
-    const YEAR_TYPES: [&str; 6] = ["伙食", "交通", "薪水", "房租", "日用品", "娛樂"];
+    const YEAR_TYPES: [&str; 6] = [
+        "\u{4f19}\u{98df}",
+        "\u{4ea4}\u{901a}",
+        "\u{85aa}\u{6c34}",
+        "\u{623f}\u{79df}",
+        "\u{65e5}\u{7528}\u{54c1}",
+        "\u{5a1b}\u{6a02}",
+    ];
 
     /// A made-up year of everyday money, for the list of months: nothing else of it is seen.
     fn year() -> Vec<Transaction> {
@@ -424,40 +442,76 @@ mod shots {
                     },
                 })
             };
-            add(1, "房租", Kind::Expense, 12_000, "房租");
-            add(5, "薪水", Kind::Income, 48_000, "薪水");
+            add(
+                1,
+                "\u{623f}\u{79df}",
+                Kind::Expense,
+                12_000,
+                "\u{623f}\u{79df}",
+            );
+            add(
+                5,
+                "\u{85aa}\u{6c34}",
+                Kind::Income,
+                48_000,
+                "\u{85aa}\u{6c34}",
+            );
             let m = month as i64;
             // Each month a little different, as a real one would be.
             for (i, day) in [2, 6, 9, 13, 16, 20, 23, 27].into_iter().enumerate() {
                 if i < 4 + (month as usize * 3) % 5 {
                     add(
                         day,
-                        "伙食",
+                        "\u{4f19}\u{98df}",
                         Kind::Expense,
                         80 + (m * 37 + day as i64 * 11) % 90,
-                        "午餐",
+                        "\u{5348}\u{9910}",
                     );
                     add(
                         day,
-                        "交通",
+                        "\u{4ea4}\u{901a}",
                         Kind::Expense,
                         20 + (m + day as i64) % 3 * 10,
-                        "捷運",
+                        "\u{6377}\u{904b}",
                     );
                 }
             }
             add(
                 12,
-                "日用品",
+                "\u{65e5}\u{7528}\u{54c1}",
                 Kind::Expense,
                 250 + m * 73 % 400,
-                "衛生紙、洗衣精",
+                "\u{885b}\u{751f}\u{7d19}\u{3001}\u{6d17}\u{8863}\u{7cbe}",
             );
-            add(18, "娛樂", Kind::Expense, 280 + m * 151 % 900, "電影");
+            add(
+                18,
+                "\u{5a1b}\u{6a02}",
+                Kind::Expense,
+                280 + m * 151 % 900,
+                "\u{96fb}\u{5f71}",
+            );
             match month {
-                2 => add(10, "薪水", Kind::Income, 96_000, "年終獎金"),
-                7 => add(15, "娛樂", Kind::Expense, 32_500, "沖繩旅行"),
-                9 => add(27, "伙食", Kind::Expense, 1_280, "中秋烤肉"),
+                2 => add(
+                    10,
+                    "\u{85aa}\u{6c34}",
+                    Kind::Income,
+                    96_000,
+                    "\u{5e74}\u{7d42}\u{734e}\u{91d1}",
+                ),
+                7 => add(
+                    15,
+                    "\u{5a1b}\u{6a02}",
+                    Kind::Expense,
+                    32_500,
+                    "\u{6c96}\u{7e69}\u{65c5}\u{884c}",
+                ),
+                9 => add(
+                    27,
+                    "\u{4f19}\u{98df}",
+                    Kind::Expense,
+                    1_280,
+                    "\u{4e2d}\u{79cb}\u{70e4}\u{8089}",
+                ),
                 _ => {}
             }
         }
@@ -474,7 +528,7 @@ mod shots {
         }
     }
 
-    /// The pictures of the Microsoft Store, in the order of doc/easycashaccount/store: 1280 × 720
+    /// The pictures of the Microsoft Store, in the order of doc/easycashaccount/store: 1280 x 720
     /// at three times the size (4K), one folder for each language.
     pub fn store(folder: &Path, data: &Path) {
         for (language, place) in [("en", "en-US"), ("zh-TW", "zh-TW"), ("zh-CN", "zh-CN")] {

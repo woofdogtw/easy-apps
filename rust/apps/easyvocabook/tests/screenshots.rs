@@ -596,7 +596,7 @@ mod shots {
         fixture
     }
 
-    /// The pictures of the Microsoft Store, in the order of doc/easyvocabook/store: 1280 × 720 at
+    /// The pictures of the Microsoft Store, in the order of doc/easyvocabook/store: 1280 x 720 at
     /// three times the size (4K), one folder for each language.
     pub fn store(folder: &Path, data: &Path) {
         for (language, place) in [("en", "en-US"), ("zh-TW", "zh-TW"), ("zh-CN", "zh-CN")] {
