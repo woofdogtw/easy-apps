@@ -9,14 +9,14 @@ easy-sync = { path = "crates/sync" }
 
 base64 = "0.23.1"
 embed-resource = "3.0.12"
-flate2 = "1.1.11"
+flate2 = "1.2.0"
 getrandom = "0.4.4"
-gpui-kit = "1.1.0"
+gpui-kit = "1.2.0"
 icu_collator = "2.4.1"
 icu_locale_core = "2.4.0"
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 jiff = "1.1.1"
-keyring-core = "1.1.0"
+keyring-core = "1.1.1"
 raw-window-handle = "0.6.2"
 reqwest = { version = "0.13.5", default-features = false, features = [
     "form",
@@ -26,7 +26,7 @@ reqwest = { version = "0.13.5", default-features = false, features = [
     "system-proxy",
 ] }
 rusqlite = { version = "0.44.0", features = ["bundled", "hooks"] }
-russh = { version = "0.66.2", default-features = false, features = [
+russh = { version = "0.67.1", default-features = false, features = [
     "ring",
     "key-rsa",
     "key-ecdsa",
@@ -38,7 +38,7 @@ rust_decimal = { version = "1.43.0", default-features = false, features = ["std"
 rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
 rustls-platform-verifier = "0.7.1"
 # The version that zbus-secret-service-keyring-store uses too.
-secret-service = { version = "5.2.0", default-features = false }
+secret-service = { version = "6.0.0", default-features = false }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 sha2 = "0.11.3"
@@ -48,8 +48,8 @@ suppaftp = { version = "13.1.0", default-features = false, features = [
 ] }
 sys-locale = "0.3.2"
 tempfile = "3.27.0"
-thiserror = "2.0.21"
-tokio = { version = "1.55.0", features = ["rt", "net", "time", "io-util", "macros", "sync"] }
+thiserror = "2.0.27"
+tokio = { version = "1.55.1", features = ["rt", "net", "time", "io-util", "macros", "sync"] }
 tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
 unicode-normalization = "0.1.26"
 windows-native-keyring-store = "1.1.0"
@@ -58,7 +58,7 @@ windows-sys = { version = "0.101.0", features = [
     "Win32_System_LibraryLoader",
     "Win32_UI_WindowsAndMessaging",
 ] }
-zbus-secret-service-keyring-store = { version = "1.0.1", features = ["crypto-rust"] }
+zbus-secret-service-keyring-store = { version = "2.1.0", features = ["crypto-rust"] }
 
 [profile.release]
 strip = true

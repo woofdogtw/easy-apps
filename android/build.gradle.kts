@@ -11,4 +11,12 @@ plugins {
 subprojects {
     apply(plugin = "com.ncorti.ktfmt.gradle")
     extensions.configure<com.ncorti.ktfmt.gradle.KtfmtExtension> { kotlinLangStyle() }
+
+    // What each app is released with is kept in <app>/gradle.lockfile, which the audit of the
+    // releases (.github/workflows/audit.yaml) checks for security advisories, as Cargo.lock. The
+    // release build fails when the dependencies change without it; to write it again:
+    // `./gradlew :<app>:dependencies --configuration releaseRuntimeClasspath --write-locks`.
+    configurations
+        .matching { it.name == "releaseRuntimeClasspath" }
+        .configureEach { resolutionStrategy.activateDependencyLocking() }
 }
