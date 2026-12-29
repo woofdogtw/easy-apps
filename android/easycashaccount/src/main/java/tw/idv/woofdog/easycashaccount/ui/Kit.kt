@@ -179,8 +179,6 @@ class Cmd(
     @param:DrawableRes val icon: Int,
     @param:StringRes val label: Int,
     val reason: Txt? = null,
-    /** Commands that open from this one, such as the kinds of statistics. */
-    val menu: List<Cmd> = emptyList(),
     val run: () -> Unit = {},
 )
 
@@ -223,20 +221,7 @@ fun CommandBar(
             Spacer(Modifier.weight(1f))
         }
         for (cmd in main) {
-            if (cmd.menu.isEmpty()) {
-                CommandButton(cmd.icon, cmd.label, cmd.reason != null, expanded) { run(cmd) }
-                continue
-            }
-            Box {
-                var open by remember { mutableStateOf(false) }
-                CommandButton(cmd.icon, cmd.label, cmd.reason != null, expanded) {
-                    if (cmd.reason != null) run(cmd) else open = true
-                }
-                CommandMenu(cmd.menu, open, { open = false }) {
-                    open = false
-                    run(it)
-                }
-            }
+            CommandButton(cmd.icon, cmd.label, cmd.reason != null, expanded) { run(cmd) }
         }
         Box {
             CommandButton(R.drawable.ic_ellipsis, R.string.app_more, false, expanded) {

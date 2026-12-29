@@ -294,19 +294,17 @@ private fun commands(model: AppModel, book: Book): Pair<List<Cmd>, List<Cmd>> {
     val empty = { isEmpty: Boolean -> loading ?: if (isEmpty) txt(R.string.reason_empty) else null }
     val shown = content?.shown.isNullOrEmpty()
     val none = book.pages.all { it.content.all.isEmpty() }
+    // At most four, as the CommandBar of WinRT and the desktop version: the rest behind "…".
     val main =
         listOf(
-            Cmd(R.drawable.ic_calendar, R.string.command_month, empty(shown)) {
-                model.showMonths(page?.byMonth != true)
-            },
             Cmd(R.drawable.ic_plus, R.string.command_create, locked) {
                 model.openRecord(RecordMode.CREATE)
             },
+            Cmd(R.drawable.ic_calendar, R.string.command_month, empty(shown)) {
+                model.showMonths(page?.byMonth != true)
+            },
             Cmd(R.drawable.ic_funnel, R.string.command_range, empty(none)) { model.openRange() },
             Cmd(R.drawable.ic_refresh_cw, R.string.command_sync, loading) { model.openSync() },
-            Cmd(R.drawable.ic_chart_column, R.string.command_stats, empty(shown)) {
-                model.showStats()
-            },
         )
     val more =
         listOf(
@@ -318,6 +316,9 @@ private fun commands(model: AppModel, book: Book): Pair<List<Cmd>, List<Cmd>> {
                 empty(content?.all.isNullOrEmpty()),
             ) {
                 model.exportCsv()
+            },
+            Cmd(R.drawable.ic_chart_column, R.string.command_stats, empty(shown)) {
+                model.showStats()
             },
         )
     return main to more

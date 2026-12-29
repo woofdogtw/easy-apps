@@ -72,7 +72,7 @@ setCase("st-bg");ok([...$$(".dt.st tbody td:first-child",scr)].map(x=>x.textCont
 click('[data-act="back"]');ok(title()==="爸爸","back from stats");
 // others
 setCase("rec-empty");ok(text().includes("還沒有體重紀錄")&&!!q('.empty [data-act="sync"]'),"empty new database");
-setCase("rec-empty");click('[data-act="stats"]');ok(S.snack==="沒有紀錄","stats disabled");
+setCase("rec-empty");click('[data-act="more"]');click('.pop [data-act="stats"]');ok(S.snack==="沒有紀錄","stats disabled");
 setCase("files-ro");ok(!!q('[data-act="recNew"].off')&&text().includes("只能檢視"),"read only");
 setCase("rec-list");click('[data-act="more"]');ok(!!q(".pop")&&q(".cmd.open"),"more menu");click('.pop [data-act="csv"]');ok(S.snack.includes("me-weight.csv"),"csv name");
 setCase("rec-list");click('[data-act="more"]');click('.pop [data-act="import"]');ok(S.dlg?.k==="msg"&&text().includes("血壓：加入"),"import asks");click('[data-act="importOk"]');ok(!S.dlg&&S.snack.includes("已匯入"),"imported");

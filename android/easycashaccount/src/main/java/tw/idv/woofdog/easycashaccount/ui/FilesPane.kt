@@ -82,9 +82,9 @@ private fun fileCommands(model: AppModel): List<Cmd> {
     if (model.files == null) {
         val loading = txt(R.string.reason_loading)
         return listOf(
+            Cmd(R.drawable.ic_list_checks, R.string.command_select_files, loading),
             Cmd(R.drawable.ic_plus, R.string.command_create_file, loading),
             Cmd(R.drawable.ic_archive_restore, R.string.command_restore, loading),
-            Cmd(R.drawable.ic_list_checks, R.string.command_select_files, loading),
         )
     }
     val picked = model.picked
@@ -116,14 +116,14 @@ private fun fileCommands(model: AppModel): List<Cmd> {
     }
     val none = if (model.files.isNullOrEmpty()) txt(R.string.reason_no_files) else null
     return listOf(
+        Cmd(R.drawable.ic_list_checks, R.string.command_select_files, none) {
+            model.pickFiles(true)
+        },
         Cmd(R.drawable.ic_plus, R.string.command_create_file) {
             model.openFileForm(FileMode.Create)
         },
         Cmd(R.drawable.ic_archive_restore, R.string.command_restore) {
             model.request = Request.Restore
-        },
-        Cmd(R.drawable.ic_list_checks, R.string.command_select_files, none) {
-            model.pickFiles(true)
         },
     )
 }

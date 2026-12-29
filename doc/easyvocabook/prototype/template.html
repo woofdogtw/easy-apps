@@ -718,7 +718,7 @@ function listView(){
  const done=l.filter(w=>w.log.length).length,lead=!S.narrow&&!S.zoom&&n&&!S.dload?`<div class="lead"><span>${p.q?n.toLocaleString()+" / ":""}${pool().length.toLocaleString()} 個單字</span><span>練習過 <b>${done.toLocaleString()}</b></span></div>`:"";
  return filter+h+cmdbar("t",pri,sec,4,lead);
 }
-function quizPage(){const z=zq();return quizView()+cmdbar("t",topPage().k==="db"?["qSkip","qOpt","sync"]:["qSkip","qOpt"],topPage().k==="db"?["stats","clearStat"]:[],17,z&&z.n?`<div class="lead"><span>這次 <b>${z.n}</b> 題</span><span>答對 <b>${z.ok}</b></span></div>`:`<div class="lead"><span>從 ${qpool().length.toLocaleString()} 個單字出題</span><span data-n="25">該複習 <b>${qpool().filter(w=>dueIn(w)<=0).length.toLocaleString()}</b></span></div>`)}
+function quizPage(){const z=zq();return quizView()+cmdbar("t",topPage().k==="db"?["qSkip","qOpt","stats","sync"]:["qSkip","qOpt","stats"],topPage().k==="db"?["clearStat"]:[],17,z&&z.n?`<div class="lead"><span>這次 <b>${z.n}</b> 題</span><span>答對 <b>${z.ok}</b></span></div>`:`<div class="lead"><span>從 ${qpool().length.toLocaleString()} 個單字出題</span><span data-n="25">該複習 <b>${qpool().filter(w=>dueIn(w)<=0).length.toLocaleString()}</b></span></div>`)}
 /* ---------- 統計 ---------- */
 const weakest=()=>pool().filter(w=>w.log.length&&rate(w)<Q.RULE.known).sort((a,b)=>rate(a)-rate(b)||times(b)-times(a)||a.id-b.id).slice(0,10);
 function statView(){const l=pool(),m=new Map();[...l].sort((a,b)=>cmp(GR.class(a)[0],GR.class(b)[0])).forEach(w=>{const k=className(w);m.set(k,[...(m.get(k)||[]),w])});
@@ -878,7 +878,7 @@ const CASES=[
  ["qz-pick","看單字選意思","可以按數字鍵 1–5 選擇。所有正確的都要選到。","",()=>goQ(()=>quizOn("bank","pick"),0)],
  ["qz-opt","練習方式","按指令列的「練習方式」才會出現。預設全部勾選，每題隨機選一種；記住上次的選擇。沒有改變時，按確定不會換題。英文單字本沒有第三種。","",()=>goQ(()=>{quizOn("開く","mate");A.qOpt()})],
  ["qz-empty","還沒有單字","剛建立的單字本，切到「練習」時。","",()=>{S.dbs.push({file:"new.db",desc:"商用英文",lang:"en",words:[]});goQ(null,4)}],
- ["st-all","練習統計","在練習的「…」裡，或按 Ctrl+G。「練習這些」會拿最不熟的 10 個出題。","",()=>goQ(()=>A.stats())],
+ ["st-all","練習統計","在練習的指令列上，或按 Ctrl+G。「練習這些」會拿最不熟的 10 個出題。","",()=>goQ(()=>A.stats())],
  ["st-clear","清除練習紀錄","只清除練習紀錄，單字不變。","",()=>goQ(()=>A.clearStat())]]],
 ["單字",[
  ["w-ja","日文單字","點欄位標題可以排序；點「あ」「か」這種分組標題會縮小成索引。清單上方可以快速比對。","",()=>go()],

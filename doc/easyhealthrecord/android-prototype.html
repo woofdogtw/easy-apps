@@ -311,9 +311,9 @@ const MORE={};
 const empty=(text,extra="",icon="")=>`<div class="empty">${icon?`<div class="big">${ic(icon)}</div>`:""}<div>${text}</div>${extra}</div>`;
 
 function filesView(){
- if(S.loading)return `<div class="empty" data-n="3"><div class="spin"></div><div>讀取資料庫 ${S.loading.n} / ${S.loading.total}</div></div>`+cmd("files",[["dbNew","plus","新增","讀取中"],["restore","archive-restore","還原","讀取中"],["fselStart","list-checks","選擇","讀取中"]]);
+ if(S.loading)return `<div class="empty" data-n="3"><div class="spin"></div><div>讀取資料庫 ${S.loading.n} / ${S.loading.total}</div></div>`+cmd("files",[["fselStart","list-checks","選擇","讀取中"],["dbNew","plus","新增","讀取中"],["restore","archive-restore","還原","讀取中"]]);
  const bar=S.fsel?cmd("files",[["fDel","trash","刪除",S.fsel.size?"":"請先選擇檔案"],["fBackup","save","備份",S.fsel.size?"":"請先選擇檔案"],["fRename","pencil","改名",S.fsel.size===1?"":"一次只能改一個檔案的名稱"],["fDesc","file-text","說明",S.fsel.size===1?"":"一次只能編輯一個檔案的說明"]])
-  :cmd("files",[["dbNew","plus","新增"],["restore","archive-restore","還原"],["fselStart","list-checks","選擇",S.dbs.length?"":"還沒有資料庫"]]);
+  :cmd("files",[["fselStart","list-checks","選擇",S.dbs.length?"":"還沒有資料庫"],["dbNew","plus","新增"],["restore","archive-restore","還原"]]);
  if(!S.dbs.length)return empty("還沒有資料庫。<br>按下方的 ＋ 新增一個，或從備份還原。","","heart-pulse")+bar;
  const open=S.pages[1]?.db;
  return `<div class="scroll" data-k="files">${S.dbs.map((d,i)=>{const on=S.fsel?.has(i);
@@ -332,14 +332,14 @@ function recList(list){const k=S.tab,fs=KIND[k].f,dec=decs(list,fs),bg=k==="bg",
 function bookView(){const d=cur(),ro=isRO()?RO:"",K=KIND[S.tab];
  if(d.ver>2)return `<div class="empty" data-n="12"><div class="big warn">${ic("triangle-alert")}</div><b style="color:var(--fg)">請更新程式才能開啟這個檔案</b><div>「${esc(d.file)}」是由較新版本的程式建立的。為了避免顯示錯誤的數值，這個版本不會讀取它的內容，檔案也不會被更改。</div><div>檔案格式：版本 3　這個程式支援到：版本 2</div><button class="btn p" data-act="getUpdate">${ic("external-link")}前往下載頁</button></div>`;
  const tabs=`<div class="piv" role="tablist" data-n="5">${KS.map(v=>`<button role="tab" data-act="tab" data-v="${v}" aria-selected="${S.tab===v}">${ic(KIND[v].ic)}${KIND[v].n}</button>`).join("")}</div>`;
- if(S.dload){const w="讀取中，請稍候";return tabs+`<div class="empty"><div class="spin"></div><div>讀取紀錄中…</div><div>已讀取 ${S.dload.n} 筆</div></div>`+cmd("book",[["months","calendar","月份",w],["recNew","plus","新增",w],["range","funnel","範圍",w],["sync","refresh-cw","同步",w],["stats","chart-column","統計",w]])}
+ if(S.dload){const w="讀取中，請稍候";return tabs+`<div class="empty"><div class="spin"></div><div>讀取紀錄中…</div><div>已讀取 ${S.dload.n} 筆</div></div>`+cmd("book",[["recNew","plus","新增",w],["months","calendar","月份",w],["range","funnel","範圍",w],["sync","refresh-cw","同步",w]],[["import","import","匯入",w],["saveAs","save","另存資料庫",w],["csv","file-text","匯出 CSV",w],["stats","chart-column","統計",w]])}
  const ban=ro?`<div class="ban">${ic("lock")}<div style="flex:1">${RO}。</div><button class="tb" data-act="saveAs">另存</button></div>`:"";
  const rng=S.range?`<div class="ban">${ic("funnel")}<div style="flex:1">顯示範圍：${dText(S.range[0])} – ${dText(S.range[1])}</div><button class="ib" data-act="rangeClear" aria-label="清除範圍">${ic("x")}</button></div>`:"";
  const list=recs(),none=list.length?"":"沒有紀錄",fr=!total(d)&&!ro;
  const body=list.length?recList(list):d.rec[S.tab].length?empty("這個範圍沒有紀錄。"):empty(`還沒有${K.n}紀錄。<br>按下方的 ＋ 新增第一筆${fr?"，或從遠端取回":""}。`,fr?`<button class="btn" data-act="sync">${ic("refresh-cw")}從遠端同步</button>`:"",K.ic);
  const bar=S.sel?cmd("book",[["copyAs","copy-plus","以此建立",ro],["edit","pencil","修改",ro],["del","trash","刪除",ro]])
-  :cmd("book",[["months","calendar","月份",none],["recNew","plus","新增",ro],["range","funnel","範圍",total(d)?"":"沒有紀錄"],["sync","refresh-cw","同步",ro],["stats","chart-column","統計",none]],
-   [["import","import","匯入",ro],["saveAs","save","另存資料庫"],["csv","file-text",`匯出 CSV（${K.n}）`,d.rec[S.tab].length?"":`沒有${K.n}紀錄`]],
+  :cmd("book",[["recNew","plus","新增",ro],["months","calendar","月份",none],["range","funnel","範圍",total(d)?"":"沒有紀錄"],["sync","refresh-cw","同步",ro]],
+   [["import","import","匯入",ro],["saveAs","save","另存資料庫"],["csv","file-text",`匯出 CSV（${K.n}）`,d.rec[S.tab].length?"":`沒有${K.n}紀錄`],["stats","chart-column","統計",none]],
    phone()||!list.length?"":`${list.length} 筆 · 最新 ${brief(S.tab,list[list.length-1])}`);
  return tabs+ban+rng+body+bar}
 

@@ -271,9 +271,9 @@ const MORE={};
 const empty=(text,extra="",icon="")=>`<div class="empty">${icon?`<div class="big">${ic(icon)}</div>`:""}<div>${text}</div>${extra}</div>`;
 
 function filesView(){
- if(S.loading)return `<div class="empty" data-n="3"><div class="spin"></div><div>讀取資料庫 ${S.loading.n} / ${S.loading.total}</div></div>`+cmd("files",[["dbNew","plus","新增","讀取中"],["restore","archive-restore","還原","讀取中"],["fselStart","list-checks","選擇","讀取中"]]);
+ if(S.loading)return `<div class="empty" data-n="3"><div class="spin"></div><div>讀取資料庫 ${S.loading.n} / ${S.loading.total}</div></div>`+cmd("files",[["fselStart","list-checks","選擇","讀取中"],["dbNew","plus","新增","讀取中"],["restore","archive-restore","還原","讀取中"]]);
  const bar=S.fsel?cmd("files",[["fDel","trash","刪除",S.fsel.size?"":"請先選擇檔案"],["fBackup","save","備份",S.fsel.size?"":"請先選擇檔案"],["fRename","pencil","改名",S.fsel.size===1?"":"一次只能改一個檔案的名稱"],["fDesc","file-text","說明",S.fsel.size===1?"":"一次只能編輯一個檔案的說明"]])
-  :cmd("files",[["dbNew","plus","新增"],["restore","archive-restore","還原"],["fselStart","list-checks","選擇",S.dbs.length?"":"還沒有資料庫"]]);
+  :cmd("files",[["fselStart","list-checks","選擇",S.dbs.length?"":"還沒有資料庫"],["dbNew","plus","新增"],["restore","archive-restore","還原"]]);
  if(!S.dbs.length)return empty("還沒有資料庫。<br>按下方的 ＋ 新增一個，或從備份還原。","","wallet")+bar;
  const open=S.pages[1]?.db;
  return `<div class="scroll" data-k="files">${S.dbs.map((d,i)=>{const on=S.fsel?.has(i);
@@ -300,12 +300,14 @@ function bookView(){const d=cur(),ro=isRO()?RO:"";
  const rng=S.range?`<div class="ban">${ic("funnel")}<div style="flex:1">顯示範圍：${dText(S.range[0])} – ${dText(S.range[1])}</div><button class="ib" data-act="rangeClear" aria-label="清除範圍">${ic("x")}</button></div>`:"";
  const body=list.length?transView(list):d.trans.length?empty("這個範圍沒有交易。"):empty("還沒有交易。<br>按下方的 ＋ 新增第一筆。",`<button class="btn" data-act="sync">${ic("refresh-cw")}從遠端同步</button>`);
  const bar=S.sel?cmd("book",[["copyAs","copy-plus","以此建立",ro],["edit","pencil","修改",ro],["del","trash","刪除",ro]])
-  :cmd("book",[["months","calendar","月份",none],["txNew","plus","新增",ro],["find","search","搜尋",d.trans.length?"":"沒有交易"],["sync","refresh-cw","同步",ro],["stats","chart-column","統計",none]],
-   [["range","funnel","顯示範圍",d.trans.length?"":"沒有交易"],["import","import","匯入",ro],["saveAs","save","另存資料庫"],["csv","file-text","匯出 CSV",d.trans.length?"":"沒有交易"]],
+  :cmd("book",[["txNew","plus","新增",ro],["months","calendar","月份",none],["find","search","搜尋",d.trans.length?"":"沒有交易"],["sync","refresh-cw","同步",ro]],
+   [["range","funnel","顯示範圍",d.trans.length?"":"沒有交易"],["import","import","匯入",ro],["saveAs","save","另存資料庫"],["csv","file-text","匯出 CSV",d.trans.length?"":"沒有交易"],...statsCmds(none)],
    phone()?"":`${list.length} 筆 · 收入 ${fmt(s[0])} · 支出 ${fmt(s[1])} · 預算 ${fmt(s[2])} · 總和 ${fmt(remain(s))}`);
  return tabs+ban+rng+body+bar}
 function foundView(p){return `<div class="ban">${ic("search")}<div>${p.list.length} 筆，只能檢視</div></div>`+(p.list.length?transView(p.list):empty("沒有符合的交易。"))
- +cmd("book",[["find","search","搜尋"],["stats","chart-column","統計",p.list.length?"":"沒有交易"]],[["csv","file-text","匯出 CSV",p.list.length?"":"沒有交易"]])}
+ +cmd("book",[["find","search","搜尋"]],[["csv","file-text","匯出 CSV",p.list.length?"":"沒有交易"],...statsCmds(p.list.length?"":"沒有交易")])}
+// At most four commands in the bar, as the CommandBar of WinRT: the statistics are behind "…".
+const statsCmds=why=>[["st","chart-column","預算分析",why,"budget"],["st","chart-column","總和分析",why,"total"],["st","chart-column","百分比分析",why,"percent"]];
 function statsView(p){const l=p.list,types=sortTypes([...new Set(l.map(t=>t.type))]),by=t=>sums(l.filter(x=>x.type===t)),s=sums(l);
  const from=p.range?p.range[0]:l[0].date,to=p.range?p.range[1]:l[l.length-1].date;
  const days=p.range&&p.range[1]>=TODAY?Math.round((new Date(p.range[1])-new Date(TODAY))/864e5)+1:0;
@@ -410,7 +412,6 @@ const A={
  openPanel(el){S.drawer=false;S.panel=el.dataset.v;if(S.panel==="sync"){S.of={...S.opt};S.ofDirty=false}log("導覽",el.textContent,"右側面板")},
  panelClose(){S.panel=null},
  more(el){const k=el.dataset.v;if(S.open===k){S.open=null;S.pop=null;return}S.open=k;const m=MORE[k];if(m.length)placePop(el,m);log("更多","展開文字",m.length?"並開啟其他指令":"沒有其他指令")},
- stats(el){placePop(el,[["st","chart-column","預算分析","","budget"],["st","chart-column","總和分析","","total"],["st","chart-column","百分比分析","","percent"]])},
  st(el){pushStats(el.dataset.v)},ptab(el){S.ptab=+el.dataset.v},
  fileTap(el){const i=+el.dataset.v;if(S.fsel){S.fsel.has(i)?S.fsel.delete(i):S.fsel.add(i);return}openDb(i);log("開啟資料庫",S.dbs[i].file,phone()?"進入交易頁":"右欄顯示")},
  fileHold(el){S.fsel=new Set([+el.dataset.v]);log("長按",S.dbs[+el.dataset.v].file,"進入多選")},

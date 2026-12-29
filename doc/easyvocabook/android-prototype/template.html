@@ -434,9 +434,9 @@ const MORE={};
 const empty=(text,extra="",icon="")=>`<div class="empty">${icon?`<div class="big">${ic(icon)}</div>`:""}<div>${text}</div>${extra}</div>`;
 
 function filesView(){
- if(S.loading)return `<div class="empty" data-n="3"><div class="spin"></div><div>讀取單字本 ${S.loading.n} / ${S.loading.total}</div></div>`+cmd("files",[["dbNew","plus","新增","讀取中"],["restore","archive-restore","還原","讀取中"],["fselStart","list-checks","選擇","讀取中"]]);
+ if(S.loading)return `<div class="empty" data-n="3"><div class="spin"></div><div>讀取單字本 ${S.loading.n} / ${S.loading.total}</div></div>`+cmd("files",[["fselStart","list-checks","選擇","讀取中"],["dbNew","plus","新增","讀取中"],["restore","archive-restore","還原","讀取中"]]);
  const bar=S.fsel?cmd("files",[["fDel","trash","刪除",S.fsel.size?"":"請先選擇檔案"],["fBackup","save","備份",S.fsel.size?"":"請先選擇檔案"],["fRename","pencil","改名",S.fsel.size===1?"":"一次只能改一個檔案的名稱"],["fDesc","file-text","說明",S.fsel.size===1?"":"一次只能編輯一個檔案的說明"]])
-  :cmd("files",[["dbNew","plus","新增"],["restore","archive-restore","還原"],["fselStart","list-checks","選擇",S.dbs.length?"":"還沒有單字本"]]);
+  :cmd("files",[["fselStart","list-checks","選擇",S.dbs.length?"":"還沒有單字本"],["dbNew","plus","新增"],["restore","archive-restore","還原"]]);
  if(!S.dbs.length)return empty("還沒有單字本。<br>按下方的 ＋ 新增一本，或從備份還原。","","book-open-text")+bar;
  const open=S.pages[1]?.db;
  return `<div class="scroll" data-k="files">${S.dbs.map((d,i)=>{const on=S.fsel?.has(i);
@@ -465,8 +465,8 @@ function quizView(){const z=zq(),q=z&&z.q,w=q&&word(q.id);
 function quizPage(){const z=zq(),book=topPage().k==="book",qp=qpool(),due=qp.filter(w=>dueIn(w)<=0).length;
  if(S.kb)return quizView();
  const sum=z&&z.n?`這次 ${z.n} 題，答對 ${z.ok}`:phone()?`該複習 ${due} 個`:`從 ${qp.length} 個單字出題 · 該複習 ${due} 個`,none=z?.q?"":"沒有題目";
- return quizView()+cmd("quiz",[["qSkip","skip-forward","跳過",none],["qOpt","sliders-horizontal","練習方式"],...(book?[["sync","refresh-cw","同步"]]:[])],
-  [["stats","chart-column","統計",pool().length?"":"還沒有單字"],...(book?[["clearStat","eraser","清除練習紀錄",db().words.some(w=>w.log.length)?"":"還沒有練習紀錄"]]:[])],sum)}
+ return quizView()+cmd("quiz",[["qSkip","skip-forward","跳過",none],["qOpt","sliders-horizontal","練習方式"],["stats","chart-column","統計",pool().length?"":"還沒有單字"],...(book?[["sync","refresh-cw","同步"]]:[])],
+  [...(book?[["clearStat","eraser","清除練習紀錄",db().words.some(w=>w.log.length)?"":"還沒有練習紀錄"]]:[])],sum)}
 
 // ---------- 單字清單 ----------
 // Smallest width of the table, from the desktop spec; the right pane of a tablet is about 660dp.
@@ -493,7 +493,7 @@ function listView(){const p=topPage(),found=p.k==="find",l=recs(),n=l.length,has
 function bookView(){const d=db(),p=topPage();
  if(tooNew(d))return `<div class="empty" data-n="12"><div class="big warn">${ic("triangle-alert")}</div><b style="color:var(--fg)">請更新程式才能開啟這個檔案</b><div>「${esc(d.file)}」是由較新版本的程式建立的。為了避免顯示錯誤的內容，這個版本不會讀取它的內容，檔案也不會被更改。</div><div>檔案格式：版本 ${d.ver}　這個程式支援到：版本 ${VER}</div><button class="btn p" data-act="getUpdate">${ic("external-link")}前往下載頁</button></div>`;
  const tabs=p.k==="book"?`<div class="piv" role="tablist" data-n="5">${[["quiz","graduation-cap","練習"],["words","book-open-text","單字"]].map(([v,i,t])=>`<button role="tab" data-act="tab" data-v="${v}" aria-selected="${S.tab===v}">${ic(i)}${t}</button>`).join("")}</div>`:"";
- if(S.dload&&S.tab==="quiz")return tabs+`<div class="empty"><div class="spin"></div><div>讀取單字中…</div><div>已讀取 ${S.dload.n.toLocaleString()} 個</div></div>`+cmd("quiz",[["qSkip","skip-forward","跳過","讀取中"],["qOpt","sliders-horizontal","練習方式","讀取中"],["sync","refresh-cw","同步","讀取中"]]);
+ if(S.dload&&S.tab==="quiz")return tabs+`<div class="empty"><div class="spin"></div><div>讀取單字中…</div><div>已讀取 ${S.dload.n.toLocaleString()} 個</div></div>`+cmd("quiz",[["qSkip","skip-forward","跳過","讀取中"],["qOpt","sliders-horizontal","練習方式","讀取中"],["stats","chart-column","統計","讀取中"],["sync","refresh-cw","同步","讀取中"]],[["clearStat","eraser","清除練習紀錄","讀取中"]]);
  return tabs+(onQuiz()?quizPage():listView())}
 
 // ---------- 統計 ----------
